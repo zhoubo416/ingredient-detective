@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/analysis_history_item.dart';
 import '../models/user_health_profile.dart';
@@ -902,6 +903,17 @@ class _ProfilePageState extends State<ProfilePage> {
                                 builder: (context) => const PrivacyPolicyPage(),
                               ),
                             ),
+                          ),
+                          _buildActionTile(
+                            icon: Icons.verified_user_outlined,
+                            title: '备案信息',
+                            subtitle: '鲁ICP备2026019011号-2A',
+                            onTap: () async {
+                              final uri = Uri.parse('https://beian.miit.gov.cn/');
+                              if (await canLaunchUrl(uri)) {
+                                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              }
+                            },
                           ),
                           _buildActionTile(
                             icon: Icons.logout_rounded,

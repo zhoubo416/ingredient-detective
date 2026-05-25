@@ -95,6 +95,84 @@ REVENUECAT_API_KEY=
    - `http://127.0.0.1:3000/auth/confirm`
    - `http://127.0.0.1:3000/auth/reset-password`
 
+## 发布
+
+### iOS 发布到 App Store
+
+#### 1. 确保 iPhone-only（不需要 iPad 截屏）
+
+修改 `ios/Runner.xcodeproj/project.pbxproj`，所有 `TARGETED_DEVICE_FAMILY` 设置为 `"1"`：
+
+```
+TARGETED_DEVICE_FAMILY = "1";
+```
+
+删除 `ios/Runner/Info.plist` 中的 `UISupportedInterfaceOrientations~ipad` 整个 key。
+
+> 只改 TARGETED_DEVICE_FAMILY 不够，Info.plist 里的 `~ipad` 键也会让 App Store Connect 认为支持 iPad，要求上传 iPad 截屏。
+
+#### 2. 构建 IPA
+
+```bash
+flutter build ipa
+```
+
+输出：`build/ios/ipa/配料侦探.ipa`
+
+#### 3. 上传到 App Store Connect
+
+**方式 A：Apple ID + 应用专用密码**（推荐，简单直接）
+
+先去 [appleid.apple.com](https://appleid.apple.com) → 安全 → App 专用密码，生成一个密码。
+
+```bash
+xcrun altool --upload-app --type ios \
+  -f build/ios/ipa/*.ipa \
+  -u <Apple ID 邮箱> \
+  -p <应用专用密码>
+```
+
+**方式 B：API 密钥**
+
+需在 [App Store Connect → 集成 → API](https://appstoreconnect.apple.com/access/integrations/api) 生成密钥，下载 `.p8` 文件放到 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`。
+
+```bash
+xcrun altool --upload-app --type ios \
+  -f build/ios/ipa/*.ipa \
+  --apiKey <KEY_ID> \
+  --apiIssuer <ISSUER_ID>
+```
+
+> 注意：API 密钥容易因过期、权限不足（需 App Manager）等原因认证失败。普通密码 + 应用专用密码更稳定。
+
+#### 4. App Store Connect 填写清单
+
+上传后需在网页端完成以下项目才能提交审核：
+
+| 项目 | 位置 | 说明 |
+|------|------|------|
+| 版权信息 | App 信息 | 如 `Copyright © 2026 Bo Zhou` |
+| 年龄分级 | App 信息 → 年龄分级 | 按提示回答问题 |
+| 隐私政策 URL | App 隐私 | `https://i9d8.top/privacy-policy` |
+| App 隐私 | App 隐私 | 填数据收集情况说明 |
+| 定价 | 定价与分销 | 免费选 0 元 |
+| iPhone 截屏 | 准备提交 | 6.7 寸 + 6.5 寸或5.5寸，共 2 套 |
+
+### Android 发布
+
+```bash
+flutter build apk --release     # APK，输出 build/app/outputs/flutter-apk/
+flutter build appbundle --release # AAB，输出 build/app/outputs/bundle/
+```
+
+APK 上传国内应用商店，AAB 上传 Google Play。
+
+### ICP 备案信息
+
+- 备案号：`鲁ICP备2026019011号-2A`
+- 显示位置：登录页底部、个人资料页「备案信息」
+- 链接：https://beian.miit.gov.cn/
+
 ## 常见问题
 
 **iPhone 连不上后端** → Nuxt 启动是否用了 `--host 0.0.0.0`？`assets/.env` 是否指向电脑局域网 IP？

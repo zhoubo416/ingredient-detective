@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../config/api_config.dart';
 import '../models/auth_feedback.dart';
 import '../services/auth_service.dart';
@@ -17,16 +18,20 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final AuthService _authService = AuthService();
 
   bool _isSignUp = false;
   bool _isSubmitting = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   String? _message;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -102,8 +107,66 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  Future<void> _handleForgotPassword() async {
+    final emailController = TextEditingController();
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('找回密码'),
+        content: TextField(
+          controller: emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: '邮箱',
+            hintText: '输入你的注册邮箱',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('发送重置邮件'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != true) return;
+    final email = emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _message = '请输入有效的邮箱地址');
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+      _message = null;
+    });
+
+    try {
+      await _authService.resetPasswordForEmail(email: email);
+      if (!mounted) return;
+      setState(() => _message = AuthFeedback.resetPasswordSuccess());
+    } catch (e) {
+      setState(() => _message = AuthFeedback.fromError(e));
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    // Extra check: confirm password must match on sign up
+    if (_isSignUp && _passwordController.text != _confirmPasswordController.text) {
+      setState(() => _message = '两次输入的密码不一致');
       return;
     }
 
@@ -227,13 +290,20 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: _passwordController,
-                              obscureText: true,
+                              obscureText: _obscurePassword,
                               decoration: InputDecoration(
                                 labelText: '密码',
                                 hintText: '至少 6 位',
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                                 fillColor: Colors.white,
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                    size: 20,
+                                  ),
+                                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                ),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
@@ -245,6 +315,47 @@ class _LoginPageState extends State<LoginPage> {
                                 return null;
                               },
                             ),
+                            if (_isSignUp) ...[
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _confirmPasswordController,
+                                obscureText: _obscureConfirmPassword,
+                                decoration: InputDecoration(
+                                  labelText: '确认密码',
+                                  hintText: '再次输入密码',
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                                      size: 20,
+                                    ),
+                                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return '请再次输入密码';
+                                  }
+                                  if (value != _passwordController.text) {
+                                    return '两次输入的密码不一致';
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ],
+                            if (!_isSignUp)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _isSubmitting ? null : _handleForgotPassword,
+                                  child: Text(
+                                    '忘记密码？',
+                                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                  ),
+                                ),
+                              ),
                             if (_message != null) ...[
                               const SizedBox(height: 16),
                               Container(
@@ -291,6 +402,9 @@ class _LoginPageState extends State<LoginPage> {
                                   setState(() {
                                     _isSignUp = !_isSignUp;
                                     _message = null;
+                                    _confirmPasswordController.clear();
+                                    _obscurePassword = true;
+                                    _obscureConfirmPassword = true;
                                   });
                                 },
                                 child: Text(
@@ -328,6 +442,20 @@ class _LoginPageState extends State<LoginPage> {
                                   child: const Text('《隐私政策》', style: TextStyle(fontSize: 12)),
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: 12),
+                            GestureDetector(
+                              onTap: () async {
+                                final uri = Uri.parse('https://beian.miit.gov.cn/');
+                                if (await canLaunchUrl(uri)) {
+                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                }
+                              },
+                              child: Text(
+                                '鲁ICP备2026019011号-2A',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey[400], fontSize: 11),
+                              ),
                             ),
                           ],
                         ),
