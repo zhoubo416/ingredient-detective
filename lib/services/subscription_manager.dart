@@ -25,6 +25,10 @@ class SubscriptionManager with ChangeNotifier {
       _isLoading = true;
       notifyListeners();
 
+      // 将当前 Supabase 用户关联到 RevenueCat，确保购买可追溯
+      final userId = _authService.currentUser?.id;
+      await _revenueCatService.syncCurrentUser(userId);
+
       await _loadStatus();
       _errorMessage = null;
     } catch (e) {
@@ -40,6 +44,13 @@ class SubscriptionManager with ChangeNotifier {
     if (!_isInitialized) {
       await _initialize();
     }
+  }
+
+  void reset() {
+    _isInitialized = false;
+    _status = null;
+    _errorMessage = null;
+    _revenueCatService.syncCurrentUser(null);
   }
 
   Future<void> _loadStatus() async {

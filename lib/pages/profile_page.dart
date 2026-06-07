@@ -142,7 +142,73 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (confirmed != true || !mounted) return;
     await _authService.signOut();
+    _subscriptionManager.reset();
     if (mounted) setState(() {});
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('注销账号'),
+        content: const Text(
+          '注销后，你的账号、所有分析历史记录和个人健康信息将被永久删除，且无法恢复。确定要注销账号吗？',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
+            child: const Text('确认注销'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    // 二次确认
+    final doubleCheck = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('最终确认'),
+        content: const Text('此操作不可撤销。确认注销将立即删除你的账号及所有数据。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('我再想想'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
+            child: const Text('确认注销'),
+          ),
+        ],
+      ),
+    );
+
+    if (doubleCheck != true || !mounted) return;
+
+    try {
+      await _backendApiService.deleteAccount();
+      await _authService.signOut();
+      _subscriptionManager.reset();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('账号已注销')),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('注销失败: $e')),
+        );
+      }
+    }
   }
 
   String _healthSummary() {
@@ -914,6 +980,13 @@ class _ProfilePageState extends State<ProfilePage> {
                                 await launchUrl(uri, mode: LaunchMode.externalApplication);
                               }
                             },
+                          ),
+                          _buildActionTile(
+                            icon: Icons.delete_forever_outlined,
+                            title: '注销账号',
+                            subtitle: '永久删除账号及所有分析历史数据',
+                            onTap: _deleteAccount,
+                            danger: true,
                           ),
                           _buildActionTile(
                             icon: Icons.logout_rounded,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' as rc;
+import '../services/backend_api_service.dart';
 import '../services/revenuecat_service.dart';
+import '../services/subscription_manager.dart';
 import 'privacy_policy_page.dart';
 import 'terms_of_service_page.dart';
 
@@ -43,7 +45,14 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         rc.PurchaseParams.package(package),
       );
       if (result.customerInfo.entitlements.active.isNotEmpty && mounted) {
-        Navigator.of(context).pop(true);
+        await BackendApiService().syncSubscriptionStatus(
+          isPro: true,
+          source: 'revenuecat',
+          subscriptionStatus: result.customerInfo.entitlements.active.values.first.identifier,
+          expirationDate: result.customerInfo.entitlements.active.values.first.expirationDate,
+        );
+        await SubscriptionManager().reloadSubscriptionStatus();
+        if (mounted) Navigator.of(context).pop(true);
       }
     } on PlatformException catch (e) {
       if (!mounted) return;
@@ -102,15 +111,22 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     if (id.contains('year') || id.contains('annual')) {
       return _PlanInfo(
         title: '年度会员',
-        subtitle: '全年无限次配料分析，平均每月更优惠',
+        subtitle: '全年无限次拍照分析、相册上传和手动输入配料，含个性化健康提醒',
         duration: '1年',
         badge: '最划算',
+      );
+    }
+    if (id.contains('three_month')) {
+      return _PlanInfo(
+        title: '季度会员',
+        subtitle: '三个月无限次拍照分析、相册上传和手动输入配料',
+        duration: '3个月',
       );
     }
     if (id.contains('month')) {
       return _PlanInfo(
         title: '月度会员',
-        subtitle: '按月订阅，随时可取消',
+        subtitle: '无限次拍照分析、相册上传和手动输入配料',
         duration: '1个月',
       );
     }
@@ -228,6 +244,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ),
               const SizedBox(height: 8),
               Text(
+                '订阅后可解锁：拍照分析、相册上传分析、手动输入配料分析。\n'
                 '确认购买后，将从你的 iTunes 账户扣款。'
                 '订阅会在当前周期结束前 24 小时内自动续费，'
                 '你可以在 iTunes 账户设置中管理或取消自动续费。',

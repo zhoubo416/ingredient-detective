@@ -508,7 +508,8 @@ async function analyzeBatch(
 - 安全: [合规✅/⚠️/❌] [加工度 低/中/高] [风险emoji+一句话说明，20字内]
 - 提醒: [如有不良影响或建议写在此，如果是添加剂要提示用户可能的风险，无则写"无特别提醒"，25字内]
 
-[为每个配料重复上面的格式]`
+[为每个配料重复上面的格式]
+- 依据: [如涉及食品添加剂安全性，引用 GB 2760 相关条目]`
 
   const healthPrompt = buildUserHealthContextPrompt(userHealthProfile)
   const userPrompt = `产品"${productName}"的配料：${ingredientBatch.join(', ')}。

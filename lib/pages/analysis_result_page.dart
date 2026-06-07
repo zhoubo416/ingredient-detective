@@ -1118,6 +1118,48 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
+  Widget _buildDisclaimer() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.info_outline, size: 14, color: Color(0xFF9CA3AF)),
+              SizedBox(width: 6),
+              Text(
+                '免责声明',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF9CA3AF),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '本分析由 AI 模型生成，仅供参考，不构成医疗建议。\n'
+            '食品添加剂评估依据《GB 2760-2024 食品添加剂使用标准》。\n'
+            '营养成分参考《中国居民膳食指南（2022）》。\n'
+            '如有特殊健康状况，请咨询专业医生或营养师。',
+            style: TextStyle(
+              fontSize: 11,
+              height: 1.7,
+              color: Colors.grey[500],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final markdown = _reportMarkdown();
@@ -1164,6 +1206,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                             const SizedBox(height: 12),
                             _buildReportCard(markdown),
                           ],
+                          const SizedBox(height: 12),
+                          _buildDisclaimer(),
                         ],
                       ),
                     ),

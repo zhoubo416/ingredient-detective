@@ -301,6 +301,22 @@ class BackendApiService {
     }
   }
 
+  Future<void> deleteAccount() async {
+    if (!ApiConfig.isBackendConfigured) {
+      throw Exception('BACKEND_API_URL 未配置');
+    }
+
+    final response = await http.delete(
+      _buildUri('/api/user'),
+      headers: await _authorizedHeaders(),
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      throw Exception(payload['statusMessage']?.toString() ?? '注销账号失败');
+    }
+  }
+
   Future<SubscriptionStatus> getSubscriptionStatus() async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
