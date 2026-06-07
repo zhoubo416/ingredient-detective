@@ -54,7 +54,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     final previous = _controller;
     final controller = CameraController(
       _cameras[index],
-      ResolutionPreset.high,
+      ResolutionPreset.medium,
       enableAudio: false,
       imageFormatGroup: ImageFormatGroup.jpeg,
     );

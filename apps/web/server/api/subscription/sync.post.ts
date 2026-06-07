@@ -15,6 +15,14 @@ export default defineEventHandler(async event => {
   const rawBody = await readBody(event)
   const body = bodySchema.parse(rawBody)
 
+  console.log('[subscription:sync]', JSON.stringify({
+    userId: user.id,
+    isPro: body.isPro,
+    source: body.source,
+    subscriptionStatus: body.subscriptionStatus,
+    expirationDate: body.expirationDate,
+  }))
+
   return updateSubscriptionStatusForUser(user.id, {
     isPro: body.isPro,
     source: body.source,

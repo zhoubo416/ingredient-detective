@@ -67,7 +67,7 @@ class RevenueCatService {
     if (!_isConfigured) {
       throw Exception('RevenueCat未配置，无法购买');
     }
-    await rc.Purchases.purchasePackage(package);
+    await rc.Purchases.purchase(rc.PurchaseParams.package(package));
   }
 
   Future<rc.CustomerInfo> restorePurchases() async {

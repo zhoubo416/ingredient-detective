@@ -138,6 +138,27 @@ class SubscriptionManager with ChangeNotifier {
     }
   }
 
+  /// 乐观更新：购买成功后立即让 UI 显示 Pro 状态，不等网络请求
+  void applyOptimisticPro() {
+    _status = SubscriptionStatus(
+      isPro: true,
+      entitlementId: 'pro_access',
+      source: 'optimistic',
+      subscriptionStatus: 'active',
+      expirationDate: null,
+      syncedAt: DateTime.now().toIso8601String(),
+    );
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  /// 用服务器返回的状态直接更新，无需额外的 GET 请求
+  void applyStatus(SubscriptionStatus status) {
+    _status = status;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   void clearError() {
     _errorMessage = null;
     notifyListeners();

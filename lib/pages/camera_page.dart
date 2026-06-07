@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart' show availableCameras;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
@@ -42,6 +43,7 @@ class _CameraPageState extends State<CameraPage> {
     super.initState();
     _subscriptionManager.addListener(_handleSubscriptionChanged);
     _warmUpSubscriptionStatus();
+    _warmUpCamera();
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
       if (mounted) setState(() {});
     });
@@ -67,6 +69,16 @@ class _CameraPageState extends State<CameraPage> {
     } catch (_) {
       // 忽略预热失败，实际使用时再提示。
     }
+  }
+
+  static bool _cameraWarmedUp = false;
+
+  Future<void> _warmUpCamera() async {
+    if (_cameraWarmedUp) return;
+    _cameraWarmedUp = true;
+    try {
+      await availableCameras();
+    } catch (_) {}
   }
 
   /// 确保用户已登录 → 再检查 Pro 权限
@@ -125,7 +137,12 @@ class _CameraPageState extends State<CameraPage> {
       if (loggedIn != true || !mounted) return false;
     }
 
-    // 登录后检查 Pro
+    // 已缓存的 Pro 状态直接使用，避免阻塞等待网络请求
+    if (_subscriptionManager.isInitialized && _subscriptionManager.isProUser) {
+      return true;
+    }
+
+    // 首次加载或非 Pro 用户才查服务器
     setState(() => _isLoading = true);
     try {
       await _subscriptionManager.reloadSubscriptionStatus();
@@ -198,10 +215,6 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   Future<void> _captureFromCameraPreview() async {
-    setState(() {
-      _isLoading = true;
-    });
-
     try {
       final image = await Navigator.of(context).push<XFile>(
         MaterialPageRoute(builder: (context) => const CameraCapturePage()),
@@ -218,12 +231,6 @@ class _CameraPageState extends State<CameraPage> {
         builder: (context) =>
             const PermissionGuideDialog(permissionType: 'camera'),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
     }
   }
 

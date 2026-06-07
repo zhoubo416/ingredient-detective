@@ -32,9 +32,25 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       final offerings = await rc.Purchases.getOfferings();
       final current = offerings.current;
       if (current != null && current.availablePackages.isNotEmpty) {
+        for (final pkg in current.availablePackages) {
+          final intro = pkg.storeProduct.introductoryPrice;
+          debugPrint(
+            '[SubscriptionPage] package=${pkg.identifier} '
+            'hasIntroPrice=${intro != null} '
+            'introPrice=${intro?.price} '
+            'introPeriod=${intro?.period} '
+            'introUnit=${intro?.periodUnit} '
+            'introNumUnits=${intro?.periodNumberOfUnits} '
+            'introCycles=${intro?.cycles}',
+          );
+        }
         return current.availablePackages;
       }
-    } catch (_) {}
+      debugPrint('[SubscriptionPage] offerings empty: current=$current');
+    } catch (e, stack) {
+      debugPrint('[SubscriptionPage] loadOfferings error: $e');
+      debugPrintStack(stackTrace: stack);
+    }
     return [];
   }
 
@@ -44,26 +60,37 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       final result = await rc.Purchases.purchase(
         rc.PurchaseParams.package(package),
       );
-      if (result.customerInfo.entitlements.active.isNotEmpty && mounted) {
-        await BackendApiService().syncSubscriptionStatus(
-          isPro: true,
-          source: 'revenuecat',
-          subscriptionStatus: result.customerInfo.entitlements.active.values.first.identifier,
-          expirationDate: result.customerInfo.entitlements.active.values.first.expirationDate,
-        );
-        await SubscriptionManager().reloadSubscriptionStatus();
-        if (mounted) Navigator.of(context).pop(true);
+
+      final hasActiveEntitlement =
+          result.customerInfo.entitlements.active.isNotEmpty;
+
+      if (!mounted) return;
+
+      if (hasActiveEntitlement) {
+        Navigator.of(context).pop(true);
+
+        // 后台同步到后端，失败不影响已完成的购买
+        _syncSubscriptionToBackend(result);
       }
-    } on PlatformException catch (e) {
+    } on PlatformException catch (e, stack) {
+      debugPrint(
+        '[SubscriptionPage] RevenueCat PlatformException: '
+        'code=${rc.PurchasesErrorHelper.getErrorCode(e)}, '
+        'message=${e.message}, '
+        'details=${e.details}',
+      );
+      debugPrintStack(stackTrace: stack);
       if (!mounted) return;
       final errorCode = rc.PurchasesErrorHelper.getErrorCode(e);
       final message = errorCode == rc.PurchasesErrorCode.purchaseCancelledError
           ? '购买已取消'
-          : '购买失败';
+          : '购买失败，请稍后重试';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('[SubscriptionPage] purchase error: $e');
+      debugPrintStack(stackTrace: stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('购买失败: $e')),
@@ -71,6 +98,28 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       }
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
+    }
+  }
+
+  Future<void> _syncSubscriptionToBackend(rc.PurchaseResult result) async {
+    // 乐观更新：UI 立即显示 Pro 状态
+    SubscriptionManager().applyOptimisticPro();
+
+    try {
+      final status = await BackendApiService().syncSubscriptionStatus(
+        isPro: true,
+        source: 'revenuecat',
+        subscriptionStatus:
+            result.customerInfo.entitlements.active.values.first.identifier,
+        expirationDate:
+            result.customerInfo.entitlements.active.values.first.expirationDate,
+      );
+      // 用服务器返回的真实数据覆盖乐观更新
+      SubscriptionManager().applyStatus(status);
+    } catch (e) {
+      debugPrint('[SubscriptionPage] backend sync failed, reverting: $e');
+      // 同步失败则回退到服务器端的真实状态
+      SubscriptionManager().reloadSubscriptionStatus();
     }
   }
 
@@ -89,12 +138,20 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           const SnackBar(content: Text('没有找到可恢复的购买记录')),
         );
       }
-    } on PlatformException catch (_) {
+    } on PlatformException catch (e, stack) {
+      debugPrint(
+        '[SubscriptionPage] restore PlatformException: '
+        'code=${rc.PurchasesErrorHelper.getErrorCode(e)}, '
+        'message=${e.message}',
+      );
+      debugPrintStack(stackTrace: stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('恢复购买失败')),
+        const SnackBar(content: Text('恢复购买失败，请稍后重试')),
       );
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('[SubscriptionPage] restore error: $e');
+      debugPrintStack(stackTrace: stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('恢复购买失败: $e')),
@@ -108,12 +165,15 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   /// 根据 RevenueCat package identifier 返回中文套餐信息
   _PlanInfo _getPlanInfo(rc.Package package) {
     final id = package.identifier.toLowerCase();
+    final trial = _parseTrial(package.storeProduct.introductoryPrice);
+
     if (id.contains('year') || id.contains('annual')) {
       return _PlanInfo(
         title: '年度会员',
         subtitle: '全年无限次拍照分析、相册上传和手动输入配料，含个性化健康提醒',
         duration: '1年',
         badge: '最划算',
+        trialInfo: trial,
       );
     }
     if (id.contains('three_month')) {
@@ -121,6 +181,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         title: '季度会员',
         subtitle: '三个月无限次拍照分析、相册上传和手动输入配料',
         duration: '3个月',
+        trialInfo: trial,
       );
     }
     if (id.contains('month')) {
@@ -128,6 +189,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         title: '月度会员',
         subtitle: '无限次拍照分析、相册上传和手动输入配料',
         duration: '1个月',
+        trialInfo: trial,
       );
     }
     // 兜底：直接用 RevenueCat 返回的标题
@@ -135,7 +197,23 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       title: package.storeProduct.title,
       subtitle: package.storeProduct.description,
       duration: '',
+      trialInfo: trial,
     );
+  }
+
+  String? _parseTrial(rc.IntroductoryPrice? introPrice) {
+    if (introPrice == null) return null;
+    // price == 0 说明是免费试用
+    if (introPrice.price != 0.0) return null;
+    final unit = introPrice.periodNumberOfUnits;
+    final unitText = switch (introPrice.periodUnit) {
+      rc.PeriodUnit.day => '$unit 天',
+      rc.PeriodUnit.week => '$unit 周',
+      rc.PeriodUnit.month => '$unit 个月',
+      rc.PeriodUnit.year => '$unit 年',
+      _ => '$unit 天',
+    };
+    return '免费试用 $unitText';
   }
 
   @override
@@ -346,11 +424,13 @@ class _PlanInfo {
   final String subtitle;
   final String duration;
   final String? badge;
+  final String? trialInfo;
   const _PlanInfo({
     required this.title,
     required this.subtitle,
     required this.duration,
     this.badge,
+    this.trialInfo,
   });
 }
 
@@ -441,15 +521,47 @@ class _PackageCard extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // 价格
-            Text(
-              price,
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.green[700],
-              ),
+            // 价格 + 免费试用标签（同一行）
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  price,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green[700],
+                  ),
+                ),
+                if (planInfo.trialInfo != null) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.orange[50],
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      planInfo.trialInfo!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.orange[700],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
+
+            // 试用说明
+            if (planInfo.trialInfo != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${planInfo.trialInfo!}，之后按 $price 续费，可随时取消',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+              ),
+            ],
 
             const SizedBox(height: 16),
 
