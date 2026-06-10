@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
+const { t } = useI18n()
 const { signIn, signUp } = useAuthActions()
 const {
   getSignUpSuccessMessage,
@@ -48,12 +49,12 @@ async function handleSubmit() {
       <div class="space-y-4">
         <span class="eyebrow">
           <UIcon name="i-lucide-user-round-check" />
-          用户认证
+          {{ $t('auth.badge') }}
         </span>
         <div>
-          <h1 class="text-3xl font-semibold text-slate-900">登录后才能调用分析能力</h1>
+          <h1 class="text-3xl font-semibold text-slate-900">{{ $t('auth.heading') }}</h1>
           <p class="mt-3 text-sm leading-6 text-slate-600">
-            登录成功后，网站会开放 OCR、AI 分析和历史记录接口。
+            {{ $t('auth.description') }}
           </p>
         </div>
       </div>
@@ -64,7 +65,7 @@ async function handleSubmit() {
         v-if="errorMessage"
         color="error"
         variant="soft"
-        title="请求失败"
+        :title="$t('auth.errorTitle')"
         :description="errorMessage"
       />
 
@@ -72,33 +73,33 @@ async function handleSubmit() {
         v-if="successMessage"
         color="success"
         variant="soft"
-        title="操作成功"
+        :title="$t('auth.successTitle')"
         :description="successMessage"
       />
 
       <form class="space-y-4" @submit.prevent="handleSubmit">
         <div class="space-y-2">
-          <label class="text-sm font-medium text-slate-700" for="email">邮箱</label>
+          <label class="text-sm font-medium text-slate-700" for="email">{{ $t('auth.emailLabel') }}</label>
           <UInput
             id="email"
             v-model="email"
             class="w-full"
             type="email"
             size="xl"
-            placeholder="name@example.com"
+            :placeholder="$t('auth.emailPlaceholder')"
             required
           />
         </div>
 
         <div class="space-y-2">
-          <label class="text-sm font-medium text-slate-700" for="password">密码</label>
+          <label class="text-sm font-medium text-slate-700" for="password">{{ $t('auth.passwordLabel') }}</label>
           <UInput
             id="password"
             v-model="password"
             class="w-full"
             type="password"
             size="xl"
-            placeholder="至少 6 位"
+            :placeholder="$t('auth.passwordPlaceholder')"
             required
           />
         </div>
@@ -110,7 +111,7 @@ async function handleSubmit() {
           :loading="pending"
           :color="isSignUp ? 'success' : 'primary'"
         >
-          {{ isSignUp ? '创建账号' : '登录并进入后台' }}
+          {{ isSignUp ? $t('auth.signUpButton') : $t('auth.signInButton') }}
         </UButton>
 
         <div class="flex items-center justify-between">
@@ -121,15 +122,15 @@ async function handleSubmit() {
             size="sm"
             @click="isSignUp = !isSignUp"
           >
-            {{ isSignUp ? '已有账号？去登录' : '没有账号？去注册' }}
+            {{ isSignUp ? $t('auth.toggleSignIn') : $t('auth.toggleSignUp') }}
           </UButton>
         </div>
 
         <p class="text-xs leading-6 text-slate-500">
-          {{ isSignUp ? '注册即表示你已阅读并同意' : '继续登录即表示你已阅读并同意' }}
-          <NuxtLink class="apple-link" to="/terms">《用户协议》</NuxtLink>
-          与
-          <NuxtLink class="apple-link" to="/privacy-policy">《隐私政策》</NuxtLink>
+          {{ isSignUp ? $t('auth.agreementSignUp') : $t('auth.agreementSignIn') }}
+          <NuxtLink class="apple-link" to="/terms">{{ $t('auth.termsLink') }}</NuxtLink>
+          {{ $t('auth.agreementAnd') }}
+          <NuxtLink class="apple-link" to="/privacy-policy">{{ $t('auth.privacyLink') }}</NuxtLink>
         </p>
       </form>
     </div>
