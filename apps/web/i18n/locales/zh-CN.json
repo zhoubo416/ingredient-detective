@@ -44,5 +44,11 @@
   "error.missing_ingredient_input": "请提供配料表或上传包装图片。",
   "error.unauthorized": "登录已失效，请重新登录",
   "error.forbidden": "当前账号暂无权限执行该操作",
-  "error.unknown": "处理请求时出错"
+  "error.unknown": "处理请求时出错",
+  "login.seoTitle": "登录",
+  "login.seoDescription": "登录配料侦探，使用 Google、Apple 或邮箱账号登录，即可享受 AI 智能食品成分分析服务。",
+  "login.ogTitle": "登录 · 配料侦探",
+  "login.badge": "用户认证",
+  "login.heading": "先登录，再调用食品配料识别与分析",
+  "login.description": "登录之后，分析请求会以当前 Supabase 用户身份进入后端，结果同时写入数据库，供你在任何设备查看历史记录。"
 }

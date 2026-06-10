@@ -44,5 +44,11 @@
   "error.missing_ingredient_input": "Provide an ingredient list or upload a package image.",
   "error.unauthorized": "Session expired. Please sign in again.",
   "error.forbidden": "You do not have permission for this action.",
-  "error.unknown": "An error occurred while processing your request."
+  "error.unknown": "An error occurred while processing your request.",
+  "login.seoTitle": "Sign In",
+  "login.seoDescription": "Sign in to Ingredient Detective using Google, Apple, or email to enjoy AI-powered food ingredient analysis.",
+  "login.ogTitle": "Sign In · Ingredient Detective",
+  "login.badge": "Authentication",
+  "login.heading": "Sign in to start analyzing food ingredients",
+  "login.description": "After signing in, analysis requests will be processed as your Supabase user. Results are saved to the database for viewing history on any device."
 }

@@ -44,5 +44,11 @@
   "error.missing_ingredient_input": "성분 목록을 입력하거나 포장 이미지를 업로드해 주세요.",
   "error.unauthorized": "세션이 만료되었습니다. 다시 로그인해 주세요.",
   "error.forbidden": "이 작업에 대한 권한이 없습니다.",
-  "error.unknown": "요청 처리 중 오류가 발생했습니다."
+  "error.unknown": "요청 처리 중 오류가 발생했습니다.",
+  "login.seoTitle": "로그인",
+  "login.seoDescription": "Google, Apple 또는 이메일로 배합 탐정에 로그인하여 AI 식품 성분 분석 서비스를 이용하세요.",
+  "login.ogTitle": "로그인 · 배합 탐정",
+  "login.badge": "인증",
+  "login.heading": "로그인 후 식품 성분 분석 시작",
+  "login.description": "로그인 후 분석 요청은 현재 Supabase 사용자로 처리되며, 결과는 데이터베이스에 저장되어 모든 기기에서 기록을 확인할 수 있습니다."
 }

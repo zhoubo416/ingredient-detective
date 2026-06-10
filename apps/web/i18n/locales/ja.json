@@ -44,5 +44,11 @@
   "error.missing_ingredient_input": "成分リストを入力するか、包装画像をアップロードしてください。",
   "error.unauthorized": "セッションの有効期限が切れました。再ログインしてください。",
   "error.forbidden": "この操作の権限がありません。",
-  "error.unknown": "リクエスト処理中にエラーが発生しました。"
+  "error.unknown": "リクエスト処理中にエラーが発生しました。",
+  "login.seoTitle": "ログイン",
+  "login.seoDescription": "配料探偵にログイン（Google、Apple、メール）して、AI食品成分分析サービスをご利用ください。",
+  "login.ogTitle": "ログイン · 配料探偵",
+  "login.badge": "認証",
+  "login.heading": "ログインして食品成分の分析を始める",
+  "login.description": "ログイン後、分析リクエストは現在のSupabaseユーザーとして処理され、結果はデータベースに保存されてどのデバイスでも履歴を確認できます。"
 }
