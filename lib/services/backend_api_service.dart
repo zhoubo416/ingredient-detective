@@ -7,6 +7,7 @@ import '../models/analysis_history_item.dart';
 import '../models/ingredient_analysis.dart';
 import '../models/subscription_status.dart';
 import 'auth_service.dart';
+import 'locale_provider.dart';
 
 class BackendApiService {
   static final BackendApiService _instance = BackendApiService._internal();
@@ -16,6 +17,15 @@ class BackendApiService {
   BackendApiService._internal();
 
   final AuthService _authService = AuthService();
+
+  Map<String, String> _langHeader() {
+    try {
+      final locale = LocaleProvider.instance.currentLocale;
+      return {'Accept-Language': locale.toLanguageTag()};
+    } catch (_) {
+      return {'Accept-Language': 'zh'};
+    }
+  }
 
   Uri _buildUri(String path, [Map<String, String>? queryParameters]) {
     final baseUri = Uri.parse(ApiConfig.backendApiUrl);
@@ -89,6 +99,7 @@ class BackendApiService {
     final request = http.MultipartRequest('POST', _buildUri('/api/analysis'));
 
     request.headers.addAll(await _authorizedHeaders());
+    request.headers.addAll(_langHeader());
 
     if (productName != null && productName.trim().isNotEmpty) {
       request.fields['productName'] = productName.trim();
@@ -199,6 +210,7 @@ class BackendApiService {
       headers: {
         'Content-Type': 'application/json',
         ...await _authorizedHeaders(),
+        ..._langHeader(),
       },
       body: jsonEncode({
         'ingredientsText': ingredientsText,
@@ -261,7 +273,10 @@ class BackendApiService {
     final uri = _buildUri('/api/history', {'limit': '$limit'});
     debugPrint('[fetchHistory] GET $uri');
 
-    final response = await http.get(uri, headers: await _authorizedHeaders());
+    final response = await http.get(uri, headers: {
+      ...await _authorizedHeaders(),
+      ..._langHeader(),
+    });
 
     debugPrint(
       '[fetchHistory] status=${response.statusCode} bodyLength=${response.body.length}',
@@ -292,7 +307,10 @@ class BackendApiService {
 
     final response = await http.delete(
       _buildUri('/api/history/$id'),
-      headers: await _authorizedHeaders(),
+      headers: {
+        ...await _authorizedHeaders(),
+        ..._langHeader(),
+      },
     );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -308,7 +326,10 @@ class BackendApiService {
 
     final response = await http.delete(
       _buildUri('/api/user'),
-      headers: await _authorizedHeaders(),
+      headers: {
+        ...await _authorizedHeaders(),
+        ..._langHeader(),
+      },
     );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -324,7 +345,10 @@ class BackendApiService {
 
     final response = await http.get(
       _buildUri('/api/subscription/status'),
-      headers: await _authorizedHeaders(),
+      headers: {
+        ...await _authorizedHeaders(),
+        ..._langHeader(),
+      },
     );
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
 
@@ -355,6 +379,7 @@ class BackendApiService {
       headers: {
         'Content-Type': 'application/json',
         ...await _authorizedHeaders(),
+        ..._langHeader(),
       },
       body: jsonEncode({
         'isPro': isPro,
@@ -388,7 +413,10 @@ class BackendApiService {
 
     final response = await http.get(
       _buildUri('/api/analysis/$analysisId'),
-      headers: await _authorizedHeaders(),
+      headers: {
+        ...await _authorizedHeaders(),
+        ..._langHeader(),
+      },
     );
 
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
