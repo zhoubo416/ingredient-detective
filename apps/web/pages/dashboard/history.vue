@@ -5,11 +5,13 @@ definePageMeta({
   middleware: 'auth'
 })
 
+const { t } = useI18n()
+
 useSeoMeta({
-  title: '历史记录',
-  description: '检索和回看你的食品配料分析历史，支持食品名、配料关键词搜索，追踪健康评分变化。',
-  ogTitle: '历史记录 · 配料侦探',
-  ogDescription: '检索和回看你的食品配料分析历史，支持食品名、配料关键词搜索，追踪健康评分变化。'
+  title: t('history.seoTitle'),
+  description: t('history.seoDescription'),
+  ogTitle: t('history.ogTitle'),
+  ogDescription: t('history.seoDescription')
 })
 
 const items = ref<AnalysisHistoryItem[]>([])
@@ -84,22 +86,22 @@ onMounted(loadHistory)
         <div>
           <span class="eyebrow">
             <UIcon name="i-lucide-history" />
-            历史查询
+            {{ $t('history.badge') }}
           </span>
-          <h1 class="mt-4 text-4xl font-semibold text-slate-900">历史记录中心</h1>
+          <h1 class="mt-4 text-4xl font-semibold text-slate-900">{{ $t('history.heading') }}</h1>
           <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-            输入食品名或配料关键词，快速回看过往分析结果。
+            {{ $t('history.description') }}
           </p>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="metric-card min-w-[140px]">
             <strong>{{ filteredItems.length }}</strong>
-            <p class="text-xs text-slate-500">当前匹配记录</p>
+            <p class="text-xs text-slate-500">{{ $t('history.matchedCountLabel') }}</p>
           </div>
           <div class="metric-card min-w-[140px]">
             <strong>{{ averageScore || '--' }}</strong>
-            <p class="text-xs text-slate-500">匹配记录均分</p>
+            <p class="text-xs text-slate-500">{{ $t('history.averageScoreLabel') }}</p>
           </div>
         </div>
       </div>
@@ -112,27 +114,27 @@ onMounted(loadHistory)
           icon="i-lucide-search"
           size="xl"
           class="w-full"
-          placeholder="搜索：食品名 / 配料关键词 / 结论关键词"
+          :placeholder="$t('history.searchPlaceholder')"
         />
         <UButton color="neutral" variant="soft" icon="i-lucide-rotate-ccw" @click="loadHistory">
-          刷新
+          {{ $t('history.refresh') }}
         </UButton>
       </div>
       <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
-        <span class="promo-chip">支持食品名关键词</span>
-        <span class="promo-chip">支持配料关键词</span>
-        <span class="promo-chip">支持结论关键词</span>
+        <span class="promo-chip">{{ $t('history.chipFoodName') }}</span>
+        <span class="promo-chip">{{ $t('history.chipIngredient') }}</span>
+        <span class="promo-chip">{{ $t('history.chipAssessment') }}</span>
       </div>
     </div>
 
     <section class="space-y-4 reveal-up delay-1">
       <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-semibold text-slate-900">查询结果</h2>
-        <span class="text-sm text-slate-500">{{ filteredItems.length }} 条</span>
+        <h2 class="text-2xl font-semibold text-slate-900">{{ $t('history.resultsHeading') }}</h2>
+        <span class="text-sm text-slate-500">{{ $t('history.resultCount', { count: filteredItems.length }) }}</span>
       </div>
 
       <div v-if="loading" class="rounded-[1.5rem] bg-white/80 px-6 py-10 text-sm text-slate-500">
-        正在加载…
+        {{ $t('common.loading') }}
       </div>
 
       <HistoryList

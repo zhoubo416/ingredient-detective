@@ -61,5 +61,20 @@
   "download.androidDesc": "使用安卓相机或浏览器扫描下方二维码下载安装包",
   "download.androidButton": "下载 Android APK",
   "download.placeholder": "占位图",
-  "download.qrAlt": "{platform} 下载二维码"
+  "download.qrAlt": "{platform} 下载二维码",
+  "history.seoTitle": "历史记录",
+  "history.seoDescription": "检索和回看你的食品配料分析历史，支持食品名、配料关键词搜索，追踪健康评分变化。",
+  "history.ogTitle": "历史记录 · 配料侦探",
+  "history.badge": "历史查询",
+  "history.heading": "历史记录中心",
+  "history.description": "输入食品名或配料关键词，快速回看过往分析结果。",
+  "history.matchedCountLabel": "当前匹配记录",
+  "history.averageScoreLabel": "匹配记录均分",
+  "history.searchPlaceholder": "搜索：食品名 / 配料关键词 / 结论关键词",
+  "history.refresh": "刷新",
+  "history.chipFoodName": "支持食品名关键词",
+  "history.chipIngredient": "支持配料关键词",
+  "history.chipAssessment": "支持结论关键词",
+  "history.resultsHeading": "查询结果",
+  "history.resultCount": "{count} 条"
 }

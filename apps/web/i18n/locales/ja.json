@@ -61,5 +61,20 @@
   "download.androidDesc": "Androidカメラまたはブラウザで下のQRコードをスキャンしてAPKをダウンロード",
   "download.androidButton": "Android APKをダウンロード",
   "download.placeholder": "プレースホルダー",
-  "download.qrAlt": "{platform} ダウンロードQRコード"
+  "download.qrAlt": "{platform} ダウンロードQRコード",
+  "history.seoTitle": "履歴",
+  "history.seoDescription": "食品成分分析の履歴を検索して確認。食品名や成分キーワードで検索し、健康スコアの変化を追跡。",
+  "history.ogTitle": "履歴 · 配料探偵",
+  "history.badge": "履歴検索",
+  "history.heading": "履歴センター",
+  "history.description": "食品名または成分キーワードを入力して過去の分析結果をすばやく確認。",
+  "history.matchedCountLabel": "一致する記録",
+  "history.averageScoreLabel": "平均スコア",
+  "history.searchPlaceholder": "検索：食品名 / 成分 / 評価キーワード",
+  "history.refresh": "更新",
+  "history.chipFoodName": "食品名で検索",
+  "history.chipIngredient": "成分で検索",
+  "history.chipAssessment": "評価で検索",
+  "history.resultsHeading": "検索結果",
+  "history.resultCount": "{count} 件"
 }

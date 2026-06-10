@@ -61,5 +61,20 @@
   "download.androidDesc": "Scan the QR code below with your Android camera or browser to download the APK",
   "download.androidButton": "Download Android APK",
   "download.placeholder": "Placeholder",
-  "download.qrAlt": "QR code for {platform} download"
+  "download.qrAlt": "QR code for {platform} download",
+  "history.seoTitle": "History",
+  "history.seoDescription": "Browse and search your food ingredient analysis history by food name or ingredient keyword. Track health score changes.",
+  "history.ogTitle": "History · Ingredient Detective",
+  "history.badge": "History",
+  "history.heading": "History Center",
+  "history.description": "Enter a food name or ingredient keyword to quickly review past analysis results.",
+  "history.matchedCountLabel": "Matched Records",
+  "history.averageScoreLabel": "Average Score",
+  "history.searchPlaceholder": "Search: food name / ingredient / assessment keyword",
+  "history.refresh": "Refresh",
+  "history.chipFoodName": "by food name",
+  "history.chipIngredient": "by ingredient",
+  "history.chipAssessment": "by assessment",
+  "history.resultsHeading": "Results",
+  "history.resultCount": "{count} records"
 }
