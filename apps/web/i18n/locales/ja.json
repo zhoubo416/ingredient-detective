@@ -50,5 +50,16 @@
   "login.ogTitle": "ログイン · 配料探偵",
   "login.badge": "認証",
   "login.heading": "ログインして食品成分の分析を始める",
-  "login.description": "ログイン後、分析リクエストは現在のSupabaseユーザーとして処理され、結果はデータベースに保存されてどのデバイスでも履歴を確認できます。"
+  "login.description": "ログイン後、分析リクエストは現在のSupabaseユーザーとして処理され、結果はデータベースに保存されてどのデバイスでも履歴を確認できます。",
+  "download.seoTitle": "アプリをダウンロード · 配料探偵",
+  "download.seoDescription": "QRコードをスキャンして配料探偵 iOS / Android アプリをダウンロード。写真を撮って成分を識別し健康スコアを取得。",
+  "download.badge": "モバイルダウンロード",
+  "download.heading": "配料探偵アプリをダウンロード",
+  "download.description": "Web版は履歴表示のみ対応。iOSまたはAndroid版アプリをダウンロードし、Proに登録すると写真認識、AI健康スコアなどの全機能をご利用いただけます。同じアカウントでログインすると分析記録が自動同期されます。",
+  "download.iOSDesc": "iPhoneカメラで下のQRコードをスキャンしてApp Storeからダウンロード",
+  "download.iOSButton": "App Storeへ",
+  "download.androidDesc": "Androidカメラまたはブラウザで下のQRコードをスキャンしてAPKをダウンロード",
+  "download.androidButton": "Android APKをダウンロード",
+  "download.placeholder": "プレースホルダー",
+  "download.qrAlt": "{platform} ダウンロードQRコード"
 }

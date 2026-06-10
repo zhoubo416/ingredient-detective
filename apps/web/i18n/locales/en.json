@@ -50,5 +50,16 @@
   "login.ogTitle": "Sign In · Ingredient Detective",
   "login.badge": "Authentication",
   "login.heading": "Sign in to start analyzing food ingredients",
-  "login.description": "After signing in, analysis requests will be processed as your Supabase user. Results are saved to the database for viewing history on any device."
+  "login.description": "After signing in, analysis requests will be processed as your Supabase user. Results are saved to the database for viewing history on any device.",
+  "download.seoTitle": "Download App · Ingredient Detective",
+  "download.seoDescription": "Scan the QR code to download the Ingredient Detective iOS / Android app. Take photos to identify ingredients and get health scores.",
+  "download.badge": "Mobile Download",
+  "download.heading": "Download Ingredient Detective App",
+  "download.description": "The web version only supports history viewing. Download the iOS or Android app, subscribe to Pro for full features including photo recognition, AI health scoring, and more. Use the same account to sync analysis records automatically.",
+  "download.iOSDesc": "Scan the QR code below with your iPhone camera to download from the App Store",
+  "download.iOSButton": "Go to App Store",
+  "download.androidDesc": "Scan the QR code below with your Android camera or browser to download the APK",
+  "download.androidButton": "Download Android APK",
+  "download.placeholder": "Placeholder",
+  "download.qrAlt": "QR code for {platform} download"
 }

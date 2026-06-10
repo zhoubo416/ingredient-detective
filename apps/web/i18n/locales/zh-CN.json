@@ -50,5 +50,16 @@
   "login.ogTitle": "登录 · 配料侦探",
   "login.badge": "用户认证",
   "login.heading": "先登录，再调用食品配料识别与分析",
-  "login.description": "登录之后，分析请求会以当前 Supabase 用户身份进入后端，结果同时写入数据库，供你在任何设备查看历史记录。"
+  "login.description": "登录之后，分析请求会以当前 Supabase 用户身份进入后端，结果同时写入数据库，供你在任何设备查看历史记录。",
+  "download.seoTitle": "下载 App · 配料侦探",
+  "download.seoDescription": "扫描二维码下载配料侦探 iOS / Android 客户端，随手拍照即可识别配料并获取健康评分。",
+  "download.badge": "移动端下载",
+  "download.heading": "下载配料侦探 App",
+  "download.description": "网页端仅提供历史记录查看。请在 iOS 或 Android 端下载 App，开通 Pro 后使用拍照识别配料、AI 健康评分等完整功能。下载后请使用同一账号登录，分析记录会自动同步到此处。",
+  "download.iOSDesc": "使用 iPhone 相机扫描下方二维码，前往 App Store 下载",
+  "download.iOSButton": "前往 App Store",
+  "download.androidDesc": "使用安卓相机或浏览器扫描下方二维码下载安装包",
+  "download.androidButton": "下载 Android APK",
+  "download.placeholder": "占位图",
+  "download.qrAlt": "{platform} 下载二维码"
 }
