@@ -11,6 +11,8 @@ import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
 import '../services/subscription_manager.dart';
 import '../services/user_health_profile_service.dart';
+import '../l10n/app_localizations.dart';
+import '../services/locale_provider.dart';
 import 'login_page.dart';
 import 'privacy_policy_page.dart';
 import 'subscription_page.dart';
@@ -752,6 +754,59 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void _showLanguagePicker() {
+    final l10n = AppLocalizations.of(context)!;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    l10n.profile_language,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                _buildLanguageOption(ctx, '中文', const Locale('zh')),
+                _buildLanguageOption(ctx, 'English', const Locale('en')),
+                _buildLanguageOption(ctx, '日本語', const Locale('ja')),
+                _buildLanguageOption(ctx, '한국어', const Locale('ko')),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _selectLanguage(Locale locale) {
+    LocaleProvider.instance.setLocale(locale);
+    Navigator.pop(context);
+  }
+
+  Widget _buildLanguageOption(BuildContext ctx, String label, Locale locale) {
+    final isSelected = Localizations.localeOf(context).languageCode == locale.languageCode;
+    return ListTile(
+      title: Text(label),
+      trailing: isSelected
+          ? const Icon(Icons.check_circle, color: Color(0xFF2F7D32))
+          : null,
+      onTap: () => _selectLanguage(locale),
+    );
+  }
+
   void _showHelpDialog() {
     showDialog(
       context: context,
@@ -888,6 +943,12 @@ class _ProfilePageState extends State<ProfilePage> {
                         title: '账号与服务',
                         subtitle: '管理个人账号、查看说明和了解数据使用方式。',
                         children: [
+                          _buildActionTile(
+                            icon: Icons.language_rounded,
+                            title: AppLocalizations.of(context)!.profile_language,
+                            subtitle: '中文 / English / 日本語 / 한국어',
+                            onTap: _showLanguagePicker,
+                          ),
                           _buildActionTile(
                             icon: Icons.mail_outline_rounded,
                             title: '账号邮箱',

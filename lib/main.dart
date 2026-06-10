@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/api_config.dart';
 import 'pages/splash_page.dart';
+import 'services/locale_provider.dart';
+import 'l10n/app_localizations.dart';
 
 void main() async {
-  // 确保Widgets绑定已初始化
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   try {
     await dotenv.load(fileName: 'assets/.env');
   } catch (_) {
-    // 允许本地缺少配置文件，页面内再给出明确提示。
+    // Allow local builds without the env file.
   }
 
   if (ApiConfig.isSupabaseConfigured) {
@@ -20,7 +22,9 @@ void main() async {
       anonKey: ApiConfig.supabaseAnonKey,
     );
   }
-  
+
+  await LocaleProvider.initialize();
+
   runApp(const MyApp());
 }
 
@@ -29,18 +33,33 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '配料侦探',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.green,
-          foregroundColor: Colors.white,
-        ),
-      ),
-      home: const SplashPage(),
-      debugShowCheckedModeBanner: false,
+    final localeProvider = LocaleProvider.instance;
+
+    return ListenableBuilder(
+      listenable: localeProvider,
+      builder: (context, _) {
+        return MaterialApp(
+          title: '配料侦探',
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+            useMaterial3: true,
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+            ),
+          ),
+          locale: localeProvider.currentLocale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const SplashPage(),
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }
