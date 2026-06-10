@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@nuxt/ui": "latest",
+    "@nuxtjs/i18n": "^10.4.0",
     "@nuxtjs/supabase": "latest",
     "@supabase/supabase-js": "^2.57.4",
     "marked": "^17.0.5",

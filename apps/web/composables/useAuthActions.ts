@@ -1,13 +1,15 @@
 export function useAuthActions() {
   const client = useSupabaseClient()
   const config = useRuntimeConfig()
+  const localePath = useLocalePath()
 
   function buildRedirectUrl(path: string) {
+    const localizedPath = localePath(path)
     if (import.meta.client) {
-      return new URL(path, window.location.origin).toString()
+      return new URL(localizedPath, window.location.origin).toString()
     }
     const base = config.public.marketingSiteUrl || 'http://localhost:3000'
-    return new URL(path, base).toString()
+    return new URL(localizedPath, base).toString()
   }
 
   async function signIn(email: string, password: string) {

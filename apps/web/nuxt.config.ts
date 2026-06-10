@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-03-29',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
-  modules: ['@nuxt/ui', '@nuxtjs/supabase'],
+  modules: ['@nuxt/ui', '@nuxtjs/supabase', '@nuxtjs/i18n'],
   ui: {
     fonts: false
   },
@@ -66,5 +66,22 @@ export default defineNuxtConfig({
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production'
     }
+  },
+  i18n: {
+    strategy: 'prefix_except_default',
+    defaultLocale: 'zh-CN',
+    locales: [
+      { code: 'zh-CN', name: '中文', iso: 'zh-CN', file: 'zh-CN.json' },
+      { code: 'en',    name: 'English', iso: 'en', file: 'en.json' },
+      { code: 'ja',    name: '日本語', iso: 'ja', file: 'ja.json' },
+      { code: 'ko',    name: '한국어', iso: 'ko', file: 'ko.json' },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      alwaysRedirect: false,
+      fallbackLocale: 'zh-CN',
+    },
+    vueI18n: './i18n/i18n.config.ts',
   }
 })
