@@ -9,6 +9,7 @@ import type {
 import { useRuntimeConfig } from '#imports'
 import type { TimingMap } from '~/server/utils/timing'
 import { recordTiming } from '~/server/utils/timing'
+import { getPromptSet } from './prompts'
 
 const REQUEST_TIMEOUT_MS = 90_000
 const DASHSCOPE_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
@@ -339,7 +340,8 @@ export async function analyzeQuickMetrics(
   ingredients: string[],
   productName: string,
   userHealthProfile?: UserHealthProfileContext | null,
-  timings?: TimingMap
+  timings?: TimingMap,
+  lang: string = 'zh-CN'
 ): Promise<QuickAnalysisResult> {
   const llm = resolveLlmConfig()
 
@@ -347,21 +349,10 @@ export async function analyzeQuickMetrics(
     throw new Error('LLM is not configured')
   }
 
-  const systemPrompt = `你是食品营养快速评估师。必须返回有效的 JSON 对象格式，json 格式如下，不包含逐项配料分析：
-{
-  "foodName": "食品类型",
-  "healthScore": 0-10 数值,
-  "overallAssessment": "一句话总体评价",
-  "compliance": {"status": "合规/不合规/待确认", "description": "简述"},
-  "processing": {"level": "轻/中/高", "score": 1-5},
-  "recommendations": "2-3句个性化建议，结合用户健康情况（如有），点明哪些配料/成分对'你'具体意味着什么，给出明确的避免/适量/可选的判断"
-}`
-
+  const promptSet = getPromptSet(lang)
   const healthPrompt = buildUserHealthContextPrompt(userHealthProfile)
-  const userPrompt = `快速评估产品 "${productName}" 的配料：${ingredients.join(', ')}。
-${healthPrompt || '无额外用户健康信息。'}
-如果未提供商品名称，请根据配料判断并返回一个准确、克制的食品名称或品类。
-在 overallAssessment 和 recommendations 中体现个性化提醒：如果提供了用户健康信息，recommendations 要具体到'你的XX情况'，点明哪些配料对你影响最大。只返回 JSON，无其他文本。`
+  const systemPrompt = promptSet.quick.system
+  const userPrompt = promptSet.quick.buildUserPrompt(ingredients, productName, healthPrompt)
 
   const { signal, clear } = createTimeoutSignal()
 
@@ -426,7 +417,8 @@ export async function analyzeIngredients(
   ingredients: string[],
   productName: string,
   userHealthProfile?: UserHealthProfileContext | null,
-  timings?: TimingMap
+  timings?: TimingMap,
+  lang: string = 'zh-CN'
 ): Promise<FoodAnalysisResult> {
   const llm = resolveLlmConfig()
   if (!llm) {
@@ -451,7 +443,7 @@ export async function analyzeIngredients(
   const batchResults = await Promise.all(
     batches.map(async (batch, index) => {
       const batchStart = Date.now()
-      const content = await analyzeBatch(batch, productName, userHealthProfile)
+      const content = await analyzeBatch(batch, productName, userHealthProfile, lang)
       const batchDuration = Date.now() - batchStart
       batchTimings[index] = batchDuration
       console.info(`[detailed-analysis-batch-${index}]`, {
@@ -494,32 +486,18 @@ export async function analyzeIngredients(
 async function analyzeBatch(
   ingredientBatch: string[],
   productName: string,
-  userHealthProfile?: UserHealthProfileContext | null
+  userHealthProfile?: UserHealthProfileContext | null,
+  lang: string = 'zh-CN'
 ): Promise<string> {
   const llm = resolveLlmConfig()
   if (!llm) {
     throw new Error('LLM is not configured')
   }
 
-  const systemPrompt = `你是配料分析工具。直接输出分析结果，禁止任何开场白、自我介绍、寒暄或总结语。第一行必须是"## "开头的配料标题。严格按以下 Markdown 格式逐个分析配料：
-
-## 配料名称
-- 作用: [作用与营养价值，25字内]
-- 安全: [合规✅/⚠️/❌] [加工度 低/中/高] [风险emoji+一句话说明，20字内]
-- 提醒: [如有不良影响或建议写在此，如果是添加剂要提示用户可能的风险，无则写"无特别提醒"，25字内]
-
-[为每个配料重复上面的格式]
-- 依据: [如涉及食品添加剂安全性，引用 GB 2760 相关条目]`
-
+  const promptSet = getPromptSet(lang)
   const healthPrompt = buildUserHealthContextPrompt(userHealthProfile)
-  const userPrompt = `产品"${productName}"的配料：${ingredientBatch.join(', ')}。
-${healthPrompt || ''}
-
-【要求】
-- 直接输出配料分析，不要任何开场白或引言（如"好的"、"我来分析"、"作为分析师"等）
-- 只分析上面列出的真实配料，忽略产品标准号、生产许可证等非配料内容
-- 每个配料严格只输出3行（作用、安全、提醒），保持简洁
-- 按 Markdown 格式输出，每个配料都要有所有字段`
+  const systemPrompt = promptSet.detailed.system
+  const userPrompt = promptSet.detailed.buildUserPrompt(ingredientBatch, productName, healthPrompt)
 
   const { signal, clear } = createTimeoutSignal()
 

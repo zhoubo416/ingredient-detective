@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { readBody, readMultipartFormData, setResponseHeader } from 'h3'
+import { getHeader, readBody, readMultipartFormData, setResponseHeader } from 'h3'
 import { z } from 'zod'
 import type { AnalysisResponse, AnalysisSourceType, FoodAnalysisResult } from '~/shared/analysis'
 import { normalizeIngredientLines } from '~/shared/analysis'
@@ -63,6 +63,17 @@ export default defineEventHandler(async event => {
   const timings: TimingMap = {}
   const user = await measureTiming(timings, 'auth', () => requireApiUser(event))
   await measureTiming(timings, 'subscription', () => requireProAccess(user.id))
+
+  const acceptLang = getHeader(event, 'accept-language') ?? 'zh-CN'
+
+  function parseAcceptLanguage(header: string): string {
+    const primary = header.split(',')[0]!.trim()
+    const code = primary.split('-')[0]!.toLowerCase()
+    const supported = ['zh', 'en', 'ja', 'ko']
+    return supported.includes(code) ? (code === 'zh' ? 'zh-CN' : code) : 'zh-CN'
+  }
+
+  const lang = parseAcceptLanguage(acceptLang)
   const contentType = event.node.req.headers['content-type'] ?? ''
 
   let productName = ''
@@ -134,7 +145,7 @@ export default defineEventHandler(async event => {
   if (ingredientLines.length === 0) {
     throw createError({
       statusCode: 422,
-      statusMessage: 'Provide an ingredient list or upload a package image.'
+      statusMessage: 'missing_ingredient_input'
     })
   }
 
@@ -143,10 +154,10 @@ export default defineEventHandler(async event => {
 
   const [quick, detailed] = await Promise.all([
     measureTiming(timings, 'ai.quick', () =>
-      analyzeQuickMetrics(ingredientLines, resolvedProductName, userHealthProfile, timings)
+      analyzeQuickMetrics(ingredientLines, resolvedProductName, userHealthProfile, timings, lang)
     ),
     measureTiming(timings, 'ai.detailed', () =>
-      analyzeIngredients(ingredientLines, resolvedProductName, userHealthProfile, detailedTimings)
+      analyzeIngredients(ingredientLines, resolvedProductName, userHealthProfile, detailedTimings, lang)
     )
   ])
 
