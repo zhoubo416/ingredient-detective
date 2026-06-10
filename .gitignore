@@ -39,6 +39,9 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Worktrees
+.worktrees/
+
 # Environment Variables
 .env
 .env.local
