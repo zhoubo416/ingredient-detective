@@ -2,6 +2,8 @@
 import type { AnalysisHistoryItem } from '~/shared/analysis'
 import { getScoreTone } from '~/shared/analysis'
 
+const { locale } = useI18n()
+
 defineProps<{
   items: AnalysisHistoryItem[]
   compact?: boolean
@@ -65,7 +67,7 @@ function parseIngredients(md: string | undefined): ParsedIngredient[] {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -89,7 +91,7 @@ function formatDate(value: string) {
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-900 truncate">{{ item.foodName }}</h3>
             <UBadge color="neutral" variant="soft" size="sm">
-              {{ item.sourceType === 'image' ? '图片' : '手动' }}
+              {{ item.sourceType === 'image' ? $t('history_list.sourceImage') : $t('history_list.sourceManual') }}
             </UBadge>
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -106,7 +108,7 @@ function formatDate(value: string) {
               {{ item.result.compliance.status }}
             </span>
             <span v-if="item.result.processing?.level" class="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-600">
-              加工 {{ item.result.processing.level }}
+              {{ $t('history_list.processingPrefix') }}{{ item.result.processing.level }}
             </span>
             <span class="text-xs text-slate-400">{{ formatDate(item.createdAt) }}</span>
           </div>
@@ -151,11 +153,11 @@ function formatDate(value: string) {
             <div class="shrink-0 flex items-center gap-1">
               <span v-if="ingredient.safety.includes('合规')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[10px]">
                 <UIcon name="i-lucide-check-circle" class="size-2.5" />
-                合规
+                {{ $t('history_list.safe') }}
               </span>
               <span v-else-if="ingredient.safety.includes('⚠️')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium text-[10px]">
                 <UIcon name="i-lucide-alert-circle" class="size-2.5" />
-                注意
+                {{ $t('history_list.caution') }}
               </span>
             </div>
           </div>
@@ -163,15 +165,15 @@ function formatDate(value: string) {
           <!-- Details -->
           <div class="space-y-1 text-[11px] text-slate-600">
             <div class="flex gap-1.5">
-              <span class="shrink-0 font-semibold text-slate-700 w-10">作用：</span>
+              <span class="shrink-0 font-semibold text-slate-700 w-10">{{ $t('history_list.labelFunction') }}</span>
               <span class="flex-1 leading-relaxed">{{ ingredient.function || '—' }}</span>
             </div>
             <div class="flex gap-1.5">
-              <span class="shrink-0 font-semibold text-slate-700 w-10">安全：</span>
+              <span class="shrink-0 font-semibold text-slate-700 w-10">{{ $t('history_list.labelSafety') }}</span>
               <span class="flex-1 leading-relaxed line-clamp-1">{{ ingredient.safety || '—' }}</span>
             </div>
             <div v-if="ingredient.reminder && ingredient.reminder !== '无特别提醒'" class="flex gap-1.5 pt-0.5">
-              <span class="shrink-0 font-semibold text-amber-700 w-14">⚠️ 提醒：</span>
+              <span class="shrink-0 font-semibold text-amber-700 w-14">{{ $t('history_list.labelReminder') }}</span>
               <span class="flex-1 leading-relaxed text-amber-700">{{ ingredient.reminder }}</span>
             </div>
           </div>
@@ -183,7 +185,7 @@ function formatDate(value: string) {
       v-if="items.length === 0"
       class="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-10 text-sm text-slate-500"
     >
-      暂无历史记录。创建一次分析后，这里会自动出现。
+      {{ $t('history_list.empty') }}
     </div>
   </div>
 </template>
