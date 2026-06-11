@@ -68,7 +68,7 @@ export default defineNuxtConfig({
     }
   },
   i18n: {
-    strategy: 'prefix_except_default',
+    strategy: 'no_prefix',
     defaultLocale: 'zh-CN',
     locales: [
       { code: 'zh-CN', name: '中文', iso: 'zh-CN', file: 'zh-CN.json' },
