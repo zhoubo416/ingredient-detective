@@ -1,18 +1,20 @@
 <script setup lang="ts">
-const timeline = [
+const { t } = useI18n()
+
+const timeline = computed(() => [
   {
-    title: '上传图片',
-    copy: '拍照上传食品包装图，系统自动识别配料表。'
+    title: t('showcase.timelineUploadTitle'),
+    copy: t('showcase.timelineUploadCopy'),
   },
   {
-    title: '生成结论',
-    copy: '快速给出健康分、总体判断和关键风险点。'
+    title: t('showcase.timelineResultTitle'),
+    copy: t('showcase.timelineResultCopy'),
   },
   {
-    title: '沉淀历史',
-    copy: '结果自动进入历史记录，方便后续检索和比较。'
-  }
-] as const
+    title: t('showcase.timelineHistoryTitle'),
+    copy: t('showcase.timelineHistoryCopy'),
+  },
+])
 
 const historyExpanded = ref(false)
 </script>
@@ -23,11 +25,11 @@ const historyExpanded = ref(false)
       <div class="mx-auto max-w-3xl space-y-4 text-center reveal-up">
         <span class="eyebrow">
           <UIcon name="i-lucide-smartphone" />
-          产品展示
+          {{ $t('showcase.badge') }}
         </span>
-        <h2 class="section-title text-4xl">页面不是空讲概念，而是直接展示产品实际交付结果</h2>
+        <h2 class="section-title text-4xl">{{ $t('showcase.heading') }}</h2>
         <p class="section-copy">
-          首页应该先把结果长什么样讲清楚。下面这组示意，展示了用户最关心的两件事：分析结论和历史复盘。
+          {{ $t('showcase.description') }}
         </p>
       </div>
 
@@ -36,9 +38,9 @@ const historyExpanded = ref(false)
           <div class="flex items-center justify-between">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Screen 01</p>
-              <h3 class="mt-2 text-2xl font-semibold text-slate-900">分析结果页</h3>
+              <h3 class="mt-2 text-2xl font-semibold text-slate-900">{{ $t('showcase.analysisTitle') }}</h3>
             </div>
-            <span class="promo-chip">首屏结论 + 配料解释</span>
+            <span class="promo-chip">{{ $t('showcase.analysisBadge') }}</span>
           </div>
 
           <div class="mt-6 grid gap-5 lg:grid-cols-[0.52fr_0.48fr]">
@@ -47,84 +49,81 @@ const historyExpanded = ref(false)
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-xs uppercase tracking-[0.14em] text-slate-400">Analysis</p>
-                    <p class="mt-1 text-lg font-semibold text-slate-900">风味酸乳</p>
+                    <p class="mt-1 text-lg font-semibold text-slate-900">{{ $t('showcase.demoFood1') }}</p>
                   </div>
                   <div class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700">
-                    5.0 分
+                    {{ $t('showcase.demoScore5') }}
                   </div>
                 </div>
 
                 <div class="rounded-2xl bg-emerald-950 px-4 py-5 text-white">
-                  <p class="text-xs uppercase tracking-[0.16em] text-emerald-200">总体判断</p>
+                  <p class="text-xs uppercase tracking-[0.16em] text-emerald-200">{{ $t('showcase.demoVerdict') }}</p>
                   <p class="mt-3 text-sm leading-6 text-emerald-50/90">
-                    含糖和多种添加剂，偶尔食用可以，不适合作为日常高频乳制品。
+                    {{ $t('showcase.demoVerdictText') }}
                   </p>
                 </div>
 
                 <div class="space-y-2">
-                  <!-- White sugar -->
                   <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                     <div class="flex items-start justify-between gap-2 mb-1.5">
-                      <p class="text-xs font-semibold text-slate-900 flex-1">白砂糖</p>
+                      <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientSugar') }}</p>
                       <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium text-[10px]">
                         <UIcon name="i-lucide-alert-circle" class="size-2.5" />
-                        注意
+                        {{ $t('showcase.labelCaution') }}
                       </span>
                     </div>
                     <div class="space-y-0.5 text-[11px] text-slate-600">
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                        <span class="flex-1 leading-snug">提供甜味和能量</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                        <span class="flex-1 leading-snug">{{ $t('showcase.funcSugar') }}</span>
                       </div>
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                        <span class="flex-1 leading-snug line-clamp-1">常见甜味剂，需控制量</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                        <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetySugar') }}</span>
                       </div>
                       <div class="flex gap-1.5 pt-0.5">
                         <span class="shrink-0 font-semibold text-amber-700 w-9">⚠️：</span>
-                        <span class="flex-1 leading-snug text-amber-700">过量摄入不利健康</span>
+                        <span class="flex-1 leading-snug text-amber-700">{{ $t('showcase.warningSugar') }}</span>
                       </div>
                     </div>
                   </div>
-                  
-                  <!-- Pectin -->
+
                   <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                     <div class="flex items-start justify-between gap-2 mb-1.5">
-                      <p class="text-xs font-semibold text-slate-900 flex-1">果胶</p>
+                      <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientPectin') }}</p>
                       <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[10px]">
                         <UIcon name="i-lucide-check-circle" class="size-2.5" />
-                        合规
+                        {{ $t('showcase.labelCompliant') }}
                       </span>
                     </div>
                     <div class="space-y-0.5 text-[11px] text-slate-600">
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                        <span class="flex-1 leading-snug">增稠剂、胶凝剂</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                        <span class="flex-1 leading-snug">{{ $t('showcase.funcPectin') }}</span>
                       </div>
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                        <span class="flex-1 leading-snug line-clamp-1">天然提取物，安全</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                        <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetyPectin') }}</span>
                       </div>
                     </div>
                   </div>
-                  
-                  <!-- Food flavor -->
+
                   <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                     <div class="flex items-start justify-between gap-2 mb-1.5">
-                      <p class="text-xs font-semibold text-slate-900 flex-1">食用香精</p>
+                      <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientFlavor') }}</p>
                       <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[10px]">
                         <UIcon name="i-lucide-check-circle" class="size-2.5" />
-                        合规
+                        {{ $t('showcase.labelCompliant') }}
                       </span>
                     </div>
                     <div class="space-y-0.5 text-[11px] text-slate-600">
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                        <span class="flex-1 leading-snug">增强产品风味</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                        <span class="flex-1 leading-snug">{{ $t('showcase.funcFlavor') }}</span>
                       </div>
                       <div class="flex gap-1.5">
-                        <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                        <span class="flex-1 leading-snug line-clamp-1">人工调配，合规使用安全</span>
+                        <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                        <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetyFlavor') }}</span>
                       </div>
                     </div>
                   </div>
@@ -149,17 +148,17 @@ const historyExpanded = ref(false)
           <div class="flex items-center justify-between">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Screen 02</p>
-              <h3 class="mt-2 text-2xl font-semibold text-slate-900">历史记录页</h3>
+              <h3 class="mt-2 text-2xl font-semibold text-slate-900">{{ $t('showcase.historyTitle') }}</h3>
             </div>
-            <span class="promo-chip">可检索 / 可回看 / 可对比</span>
+            <span class="promo-chip">{{ $t('showcase.historyBadge') }}</span>
           </div>
 
           <div class="mt-6 space-y-3">
             <div class="rounded-2xl border border-slate-200 bg-[#f7faf7] p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">低糖酸奶</p>
-                  <p class="mt-1 text-xs text-slate-500">白砂糖、果胶、乳清蛋白粉</p>
+                  <p class="text-sm font-semibold text-slate-900">{{ $t('showcase.demoFood2') }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ $t('showcase.demoFood2Desc') }}</p>
                 </div>
                 <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">7.4</span>
               </div>
@@ -167,8 +166,8 @@ const historyExpanded = ref(false)
             <div class="rounded-2xl border border-slate-200 bg-white p-4">
               <div class="flex items-center justify-between gap-3 mb-3">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">风味酸乳</p>
-                  <p class="mt-1 text-xs text-slate-500">白砂糖、果胶、食用香精</p>
+                  <p class="text-sm font-semibold text-slate-900">{{ $t('showcase.demoFood1') }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ $t('showcase.demoFood3Desc') }}</p>
                 </div>
                 <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">5.0</span>
               </div>
@@ -176,73 +175,70 @@ const historyExpanded = ref(false)
                 @click="historyExpanded = !historyExpanded"
                 class="text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
               >
-                {{ historyExpanded ? '▼ 收起配料' : '▶ 展开配料' }}
+                {{ historyExpanded ? $t('showcase.collapseIngredients') : $t('showcase.expandIngredients') }}
               </button>
-              
+
               <div v-if="historyExpanded" class="mt-3 space-y-2 pt-3 border-t border-slate-100">
-                <!-- White sugar -->
                 <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                   <div class="flex items-start justify-between gap-2 mb-1.5">
-                    <p class="text-xs font-semibold text-slate-900 flex-1">白砂糖</p>
+                    <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientSugar') }}</p>
                     <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium text-[10px]">
                       <UIcon name="i-lucide-alert-circle" class="size-2.5" />
-                      注意
+                      {{ $t('showcase.labelCaution') }}
                     </span>
                   </div>
                   <div class="space-y-0.5 text-[11px] text-slate-600">
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                      <span class="flex-1 leading-snug">提供甜味和能量</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                      <span class="flex-1 leading-snug">{{ $t('showcase.funcSugar') }}</span>
                     </div>
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                      <span class="flex-1 leading-snug line-clamp-1">常见甜味剂，需控制量</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                      <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetySugar') }}</span>
                     </div>
                     <div class="flex gap-1.5 pt-0.5">
                       <span class="shrink-0 font-semibold text-amber-700 w-9">⚠️：</span>
-                      <span class="flex-1 leading-snug text-amber-700">过量摄入不利健康</span>
+                      <span class="flex-1 leading-snug text-amber-700">{{ $t('showcase.warningSugar') }}</span>
                     </div>
                   </div>
                 </div>
-                
-                <!-- Pectin -->
+
                 <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                   <div class="flex items-start justify-between gap-2 mb-1.5">
-                    <p class="text-xs font-semibold text-slate-900 flex-1">果胶</p>
+                    <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientPectin') }}</p>
                     <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[10px]">
                       <UIcon name="i-lucide-check-circle" class="size-2.5" />
-                      合规
+                      {{ $t('showcase.labelCompliant') }}
                     </span>
                   </div>
                   <div class="space-y-0.5 text-[11px] text-slate-600">
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                      <span class="flex-1 leading-snug">增稠剂、胶凝剂</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                      <span class="flex-1 leading-snug">{{ $t('showcase.funcPectin') }}</span>
                     </div>
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                      <span class="flex-1 leading-snug line-clamp-1">天然提取物，安全</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                      <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetyPectin') }}</span>
                     </div>
                   </div>
                 </div>
-                
-                <!-- Food flavor -->
+
                 <div class="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-2.5">
                   <div class="flex items-start justify-between gap-2 mb-1.5">
-                    <p class="text-xs font-semibold text-slate-900 flex-1">食用香精</p>
+                    <p class="text-xs font-semibold text-slate-900 flex-1">{{ $t('showcase.ingredientFlavor') }}</p>
                     <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[10px]">
                       <UIcon name="i-lucide-check-circle" class="size-2.5" />
-                      合规
+                      {{ $t('showcase.labelCompliant') }}
                     </span>
                   </div>
                   <div class="space-y-0.5 text-[11px] text-slate-600">
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">作用：</span>
-                      <span class="flex-1 leading-snug">增强产品风味</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelFunction') }}</span>
+                      <span class="flex-1 leading-snug">{{ $t('showcase.funcFlavor') }}</span>
                     </div>
                     <div class="flex gap-1.5">
-                      <span class="shrink-0 font-semibold text-slate-700 w-9">安全：</span>
-                      <span class="flex-1 leading-snug line-clamp-1">人工调配，合规使用安全</span>
+                      <span class="shrink-0 font-semibold text-slate-700 w-9">{{ $t('showcase.labelSafety') }}</span>
+                      <span class="flex-1 leading-snug line-clamp-1">{{ $t('showcase.safetyFlavor') }}</span>
                     </div>
                   </div>
                 </div>
@@ -251,8 +247,8 @@ const historyExpanded = ref(false)
             <div class="rounded-2xl border border-slate-200 bg-white p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">儿童乳饮品</p>
-                  <p class="mt-1 text-xs text-slate-500">葡萄糖浆、香精、稳定剂</p>
+                  <p class="text-sm font-semibold text-slate-900">{{ $t('showcase.demoFood3') }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ $t('showcase.demoFood3Desc') }}</p>
                 </div>
                 <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">3.8</span>
               </div>
@@ -260,9 +256,9 @@ const historyExpanded = ref(false)
           </div>
 
           <div class="mt-6 rounded-2xl bg-slate-900 px-5 py-5 text-white">
-            <p class="text-sm font-semibold">长期价值不止在单次识别，而在“你吃过什么、以后还想不想再买”。</p>
+            <p class="text-sm font-semibold">{{ $t('showcase.longTermTitle') }}</p>
             <p class="mt-2 text-sm leading-6 text-slate-300">
-              历史记录会让用户在超市、便利店或复购场景里真正回来使用，而不是一次性体验后流失。
+              {{ $t('showcase.longTermDesc') }}
             </p>
           </div>
         </div>
