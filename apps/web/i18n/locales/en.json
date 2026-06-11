@@ -276,5 +276,9 @@
   "auth_reset.backToLogin": "Back to Login",
   "auth_reset.missingToken": "Missing reset credentials. Please reopen the full link from your email.",
   "auth_reset.passwordTooShort": "New password must be at least 6 characters.",
-  "auth_reset.passwordsMismatch": "The two passwords do not match."
+  "auth_reset.passwordsMismatch": "The two passwords do not match.",
+  "analysis.scoreExcellent": "Excellent",
+  "analysis.scoreGood": "Good",
+  "analysis.scoreFair": "Fair",
+  "analysis.scorePoor": "Poor"
 }

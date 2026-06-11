@@ -99,7 +99,7 @@ export function guessFoodName(ingredients: string[]): string {
 export function getScoreTone(score: number) {
   if (score >= 8) {
     return {
-      label: '优秀',
+      tone: 'excellent' as const,
       color: 'success' as const,
       hex: '#1B8A5A',
       softHex: '#EAF8F1',
@@ -108,7 +108,7 @@ export function getScoreTone(score: number) {
   }
   if (score >= 6) {
     return {
-      label: '良好',
+      tone: 'good' as const,
       color: 'warning' as const,
       hex: '#D68C00',
       softHex: '#FFF4DA',
@@ -117,7 +117,7 @@ export function getScoreTone(score: number) {
   }
   if (score >= 4) {
     return {
-      label: '一般',
+      tone: 'fair' as const,
       color: 'warning' as const,
       hex: '#E56B00',
       softHex: '#FFEBDD',
@@ -126,7 +126,7 @@ export function getScoreTone(score: number) {
   }
 
   return {
-    label: '关注',
+    tone: 'poor' as const,
     color: 'error' as const,
     hex: '#C73535',
     softHex: '#FEEBEC',

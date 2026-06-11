@@ -276,5 +276,9 @@
   "auth_reset.backToLogin": "ログインに戻る",
   "auth_reset.missingToken": "リセット認証情報がありません。メールの完全なリンクをもう一度開いてください。",
   "auth_reset.passwordTooShort": "新しいパスワードは6文字以上必要です。",
-  "auth_reset.passwordsMismatch": "入力されたパスワードが一致しません。"
+  "auth_reset.passwordsMismatch": "入力されたパスワードが一致しません。",
+  "analysis.scoreExcellent": "優秀",
+  "analysis.scoreGood": "良好",
+  "analysis.scoreFair": "普通",
+  "analysis.scorePoor": "要注意"
 }

@@ -2,6 +2,13 @@
 import type { AnalysisHistoryItem } from '~/shared/analysis'
 import { getScoreTone } from '~/shared/analysis'
 
+const scoreI18nMap: Record<string, string> = {
+  excellent: 'analysis.scoreExcellent',
+  good: 'analysis.scoreGood',
+  fair: 'analysis.scoreFair',
+  poor: 'analysis.scorePoor',
+}
+
 const { locale } = useI18n()
 
 defineProps<{
@@ -102,7 +109,7 @@ function formatDate(value: string) {
                 color: getScoreTone(item.healthScore).hex
               }"
             >
-              {{ getScoreTone(item.healthScore).label }}
+              {{ $t(scoreI18nMap[getScoreTone(item.healthScore).tone] ?? 'analysis.scorePoor') }}
             </span>
             <span v-if="item.result.compliance?.status" class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
               {{ item.result.compliance.status }}

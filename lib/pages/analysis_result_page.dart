@@ -272,7 +272,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  ({Color color, Color softColor, String label}) _ingredientTone(
+  ({Color color, Color softColor, String label, bool isNormal}) _ingredientTone(
     IngredientAnalysis ingredient,
   ) {
     final l10n = AppLocalizations.of(context);
@@ -281,6 +281,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         color: const Color(0xFFC2410C),
         softColor: const Color(0xFFFFEDD5),
         label: l10n.analysis_ingredientCaution,
+        isNormal: false,
       );
     }
 
@@ -289,6 +290,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         color: const Color(0xFFB45309),
         softColor: const Color(0xFFFEF3C7),
         label: l10n.analysis_ingredientAdditive,
+        isNormal: false,
       );
     }
 
@@ -296,6 +298,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       color: const Color(0xFF2F7D32),
       softColor: const Color(0xFFEAF8F1),
       label: l10n.analysis_ingredientNormal,
+      isNormal: true,
     );
   }
 
@@ -315,7 +318,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     for (final ingredient in _result.ingredients) {
       if (advice.length >= 6) break;
       final tone = _ingredientTone(ingredient);
-      if (tone.label == '常规') continue;
+      if (tone.isNormal) continue;
 
       final impact = _nonEmptyOrNull(ingredient.negativeImpact);
       final action = _nonEmptyOrNull(ingredient.actionableAdvice);
@@ -557,7 +560,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         color: tone.softColor.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: tone.label == '常规'
+          color: tone.isNormal
               ? const Color(0xFFDEE9E0)
               : tone.color.withValues(alpha: 0.35),
         ),
@@ -599,7 +602,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         color: Color(0xFF111827),
                       ),
                     ),
-                    if (tone.label != '常规') ...[
+                    if (!tone.isNormal) ...[
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(

@@ -9,6 +9,12 @@ const props = defineProps<{
 }>()
 
 const scoreTone = computed(() => getScoreTone(props.result?.healthScore ?? 0))
+const scoreI18nMap: Record<string, string> = {
+  excellent: 'analysis.scoreExcellent',
+  good: 'analysis.scoreGood',
+  fair: 'analysis.scoreFair',
+  poor: 'analysis.scorePoor',
+}
 const isEmpty = computed(() => props.result === null && !props.analyzing)
 const isAnalyzing = computed(() => props.analyzing && props.result !== null)
 
@@ -55,7 +61,7 @@ const renderedMarkdown = computed(() => {
                 :style="{ backgroundColor: scoreTone.softHex, color: scoreTone.hex }"
               >
                 <UIcon name="i-lucide-heart" class="size-3" />
-                {{ scoreTone.label }}
+                {{ $t(scoreI18nMap[scoreTone.tone] ?? 'analysis.scorePoor') }}
               </span>
               <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                 <UIcon name="i-lucide-shield-check" class="size-3" />

@@ -276,5 +276,9 @@
   "auth_reset.backToLogin": "返回登录",
   "auth_reset.missingToken": "缺少重置凭证，请重新打开邮件中的完整链接。",
   "auth_reset.passwordTooShort": "新密码至少需要 6 位。",
-  "auth_reset.passwordsMismatch": "两次输入的密码不一致。"
+  "auth_reset.passwordsMismatch": "两次输入的密码不一致。",
+  "analysis.scoreExcellent": "优秀",
+  "analysis.scoreGood": "良好",
+  "analysis.scoreFair": "一般",
+  "analysis.scorePoor": "关注"
 }
