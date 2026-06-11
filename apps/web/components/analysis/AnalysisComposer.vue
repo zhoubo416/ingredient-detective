@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { AnalysisHistoryItem, AnalysisResponse } from '~/shared/analysis'
 
+const { t } = useI18n()
+
 const props = withDefaults(defineProps<{
   isPro: boolean
   subscriptionLoading?: boolean
@@ -26,35 +28,35 @@ const errorMessage = ref('')
 const loading = ref(false)
 const showDownloadPrompt = ref(false)
 const isAnalysisLocked = computed(() => props.subscriptionLoading || !props.isPro)
-const downloadTargets = [
+const downloadTargets = computed(() => [
   {
     platform: 'iOS',
-    description: 'App Store 下载演示占位符',
+    description: t('analysis_composer.downloadIosDesc'),
     qrSrc: '/placeholder-ios-qr.svg',
     href: 'https://example.com/ingredient-detective-ios',
-    buttonLabel: '打开 iOS 占位链接'
+    buttonLabel: t('analysis_composer.downloadIosButton')
   },
   {
     platform: 'Android',
-    description: 'Android 下载演示占位符',
+    description: t('analysis_composer.downloadAndroidDesc'),
     qrSrc: '/placeholder-android-qr.svg',
     href: 'https://example.com/ingredient-detective-android',
-    buttonLabel: '打开 Android 占位链接'
+    buttonLabel: t('analysis_composer.downloadAndroidButton')
   }
-] as const
+])
 const lockedDescription = computed(() => {
   if (props.subscriptionLoading) {
-    return '正在检查 Pro 权限，请稍后再试。'
+    return t('analysis_composer.lockedCheckingPro')
   }
 
-  return props.upgradeMessage || '当前账号未开通 Pro，暂无法使用图片上传和配料文本分析。'
+  return props.upgradeMessage || t('analysis_composer.lockedNoPro')
 })
 const submitLabel = computed(() => {
   if (props.subscriptionLoading) {
-    return '正在检查 Pro 权限'
+    return t('analysis_composer.submitLoading')
   }
 
-  return props.isPro ? '提交到后台分析' : 'Pro 会员专享'
+  return props.isPro ? t('analysis_composer.submitPro') : t('analysis_composer.submitNoPro')
 })
 
 function resetPreview() {
@@ -121,15 +123,15 @@ async function handleSubmit() {
     imageFilename: null,
     ingredientLines: [],
     rawOcrText: null,
-    foodName: productName.value || '分析中',
+    foodName: productName.value || t('analysis_composer.analyzing'),
     healthScore: 0,
     createdAt: new Date().toISOString(),
     result: {
-      foodName: productName.value || '分析中',
+      foodName: productName.value || t('analysis_composer.analyzing'),
       ingredients: [],
       healthScore: 0,
       compliance: { status: 'pending', description: '', issues: [] },
-      processing: { level: '待分析', description: '', score: 0 },
+      processing: { level: t('analysis_composer.pending'), description: '', score: 0 },
       claims: { detectedClaims: [], supportedClaims: [], questionableClaims: [], assessment: '' },
       overallAssessment: '',
       recommendations: '',
@@ -197,16 +199,16 @@ async function handleSubmit() {
 
     emit('completed', historyItem)
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '分析失败'
+    errorMessage.value = error instanceof Error ? error.message : t('analysis_composer.analysisFailed')
   } finally {
     loading.value = false
   }
 }
 
-// 轮询完整分析结果
+// Poll for full analysis result
 async function pollForDetailedAnalysis(analysisId: string, maxAttempts = 60) {
   for (let i = 0; i < maxAttempts; i++) {
-    await new Promise(resolve => setTimeout(resolve, 2000)) // 每 2 秒轮询一次
+    await new Promise(resolve => setTimeout(resolve, 2000))
 
     try {
       const response = await $fetch<AnalysisHistoryItem>(`/api/analysis/${analysisId}`)
@@ -220,7 +222,7 @@ async function pollForDetailedAnalysis(analysisId: string, maxAttempts = 60) {
           (response.result.ingredients && response.result.ingredients.length > 0)
         )
       ) {
-        // 发出更新事件，让父组件刷新结果显示
+        // Emit update event for parent component to refresh result display
         emit('completed', response)
         return
       }
@@ -240,9 +242,9 @@ onBeforeUnmount(() => {
     <template #header>
       <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 class="text-2xl font-semibold text-slate-900">创建新的配料分析</h2>
+          <h2 class="text-2xl font-semibold text-slate-900">{{ $t('analysis_composer.title') }}</h2>
           <p class="mt-2 text-sm leading-6 text-slate-600">
-            上传商品配料图，或直接粘贴配料文本。提交后将由 Nuxt 后台完成 OCR 与 AI 分析。
+            {{ $t('analysis_composer.description') }}
           </p>
         </div>
         <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-900/5 p-1">
@@ -251,14 +253,14 @@ onBeforeUnmount(() => {
             :class="mode === 'image' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
             @click="handleModeChange('image')"
           >
-            图片
+            {{ $t('analysis_composer.modeImage') }}
           </button>
           <button
             class="rounded-2xl px-4 py-2 text-sm font-semibold transition"
             :class="mode === 'manual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
             @click="handleModeChange('manual')"
           >
-            输入
+            {{ $t('analysis_composer.modeManual') }}
           </button>
         </div>
       </div>
@@ -270,7 +272,7 @@ onBeforeUnmount(() => {
           v-if="isAnalysisLocked"
           color="warning"
           variant="soft"
-          :title="subscriptionLoading ? '正在检查 Pro 权限' : '请先下载移动端并开通 Pro'"
+          :title="subscriptionLoading ? $t('analysis_composer.alertCheckingPro') : $t('analysis_composer.alertDownloadPro')"
           :description="lockedDescription"
           class="shrink-0"
         />
@@ -279,20 +281,20 @@ onBeforeUnmount(() => {
           v-if="errorMessage"
           color="error"
           variant="soft"
-          title="分析失败"
+          :title="$t('analysis_composer.alertErrorTitle')"
           :description="errorMessage"
           class="shrink-0"
         />
 
         <div class="space-y-1.5 shrink-0">
-          <label class="text-sm font-medium text-slate-700" for="product-name">商品名称</label>
+          <label class="text-sm font-medium text-slate-700" for="product-name">{{ $t('analysis_composer.productNameLabel') }}</label>
           <UInput
             id="product-name"
             v-model="productName"
             :disabled="isAnalysisLocked"
             size="lg"
             class="w-full"
-            placeholder="可选，留空则由系统自动判断食品类型"
+            :placeholder="$t('analysis_composer.productNamePlaceholder')"
           />
         </div>
 
@@ -308,28 +310,28 @@ onBeforeUnmount(() => {
             </div>
             <template v-show="!previewUrl">
               <UIcon name="i-lucide-image-plus" class="text-2xl text-emerald-700" />
-              <p class="mt-2 text-sm font-semibold text-slate-900">选择食品包装图片</p>
-              <p class="mt-1 text-xs text-slate-500">建议上传正面清晰、包含完整配料表的照片</p>
+              <p class="mt-2 text-sm font-semibold text-slate-900">{{ $t('analysis_composer.selectImage') }}</p>
+              <p class="mt-1 text-xs text-slate-500">{{ $t('analysis_composer.selectImageHint') }}</p>
               <input ref="fileInput" class="hidden" type="file" accept="image/*" :disabled="isAnalysisLocked" @change="handleFileChange" />
             </template>
           </button>
         </div>
 
         <div v-else class="space-y-1.5 flex-1 min-h-0">
-          <label class="text-sm font-medium text-slate-700" for="ingredients-text">配料文本</label>
+          <label class="text-sm font-medium text-slate-700" for="ingredients-text">{{ $t('analysis_composer.ingredientsLabel') }}</label>
           <div class="relative h-full">
             <UTextarea
               id="ingredients-text"
               v-model="ingredientsText"
               :disabled="isAnalysisLocked"
               class="w-full h-full resize-none"
-              placeholder="例如：生牛乳、白砂糖、乳清蛋白粉、果胶……"
+              :placeholder="$t('analysis_composer.ingredientsPlaceholder')"
             />
             <button
               v-if="isAnalysisLocked"
               type="button"
               class="absolute inset-0 rounded-2xl"
-              aria-label="打开移动端下载弹窗"
+              :aria-label="$t('analysis_composer.fileInputAriaLabel')"
               @click="openDownloadPrompt"
             />
           </div>
@@ -352,16 +354,16 @@ onBeforeUnmount(() => {
     <div class="w-full max-w-4xl rounded-[2rem] bg-white p-6 shadow-2xl sm:p-8">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">移动端下载</p>
-          <h3 class="mt-3 text-2xl font-semibold text-slate-900">请先在 iOS 或 Android 端下载 App 并开通 Pro</h3>
+          <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">{{ $t('analysis_composer.downloadBadge') }}</p>
+          <h3 class="mt-3 text-2xl font-semibold text-slate-900">{{ $t('analysis_composer.downloadTitle') }}</h3>
           <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-            当前网页端暂不提供购买入口。下面两个二维码和链接都是演示占位符，你后续可以替换成真实的 iOS 与 Android 下载地址。
+            {{ $t('analysis_composer.downloadDescription') }}
           </p>
         </div>
         <button
           type="button"
           class="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-          aria-label="关闭下载弹窗"
+          :aria-label="$t('analysis_composer.downloadCloseAriaLabel')"
           @click="showDownloadPrompt = false"
         >
           <UIcon name="i-lucide-x" class="text-xl" />
