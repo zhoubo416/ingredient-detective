@@ -747,6 +747,8 @@ class _CameraPageState extends State<CameraPage> {
           const SizedBox(height: 12),
           Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -754,12 +756,16 @@ class _CameraPageState extends State<CameraPage> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            description,
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.55,
-              color: Color(0xFF6B7280),
+          Flexible(
+            child: Text(
+              description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.55,
+                color: Color(0xFF6B7280),
+              ),
             ),
           ),
         ],
