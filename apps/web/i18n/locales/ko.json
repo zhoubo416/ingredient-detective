@@ -127,7 +127,7 @@
   "auth.errorTitle": "요청 실패",
   "auth.successTitle": "성공",
   "auth.emailLabel": "이메일",
-  "auth.emailPlaceholder": "name@example.com",
+  "auth.emailPlaceholder": "name{'@'}example.com",
   "auth.passwordLabel": "비밀번호",
   "auth.passwordPlaceholder": "6자 이상",
   "auth.signUpButton": "계정 생성",

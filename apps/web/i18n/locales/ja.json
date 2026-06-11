@@ -127,7 +127,7 @@
   "auth.errorTitle": "リクエスト失敗",
   "auth.successTitle": "成功",
   "auth.emailLabel": "メールアドレス",
-  "auth.emailPlaceholder": "name@example.com",
+  "auth.emailPlaceholder": "name{'@'}example.com",
   "auth.passwordLabel": "パスワード",
   "auth.passwordPlaceholder": "6文字以上",
   "auth.signUpButton": "アカウント作成",

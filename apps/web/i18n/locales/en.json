@@ -127,7 +127,7 @@
   "auth.errorTitle": "Request Failed",
   "auth.successTitle": "Success",
   "auth.emailLabel": "Email",
-  "auth.emailPlaceholder": "name@example.com",
+  "auth.emailPlaceholder": "name{'@'}example.com",
   "auth.passwordLabel": "Password",
   "auth.passwordPlaceholder": "At least 6 characters",
   "auth.signUpButton": "Create Account",

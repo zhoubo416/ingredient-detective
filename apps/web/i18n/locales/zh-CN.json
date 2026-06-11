@@ -127,7 +127,7 @@
   "auth.errorTitle": "请求失败",
   "auth.successTitle": "操作成功",
   "auth.emailLabel": "邮箱",
-  "auth.emailPlaceholder": "name@example.com",
+  "auth.emailPlaceholder": "name{'@'}example.com",
   "auth.passwordLabel": "密码",
   "auth.passwordPlaceholder": "至少 6 位",
   "auth.signUpButton": "创建账号",
