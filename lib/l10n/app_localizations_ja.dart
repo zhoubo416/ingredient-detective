@@ -121,4 +121,561 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get error_analysisResultFailed => '分析結果の取得に失敗しました';
+
+  @override
+  String get home_startAnalysis => '分析開始';
+
+  @override
+  String get home_history => '履歴';
+
+  @override
+  String get home_profile => 'マイページ';
+
+  @override
+  String get home_tagline => '原材料をスキャンして健康評価を取得';
+
+  @override
+  String get home_permissionTest => '権限テスト';
+
+  @override
+  String get home_analysisTab => '分析';
+
+  @override
+  String get home_historyTab => '履歴';
+
+  @override
+  String get camera_loginPrompt => 'ログインして写真分析と履歴を解除';
+
+  @override
+  String get camera_loginRegister => 'ログイン / 登録';
+
+  @override
+  String get camera_proExclusive => 'Pro 会員専用';
+
+  @override
+  String get camera_proDescription =>
+      '成分分析は Pro 会員限定機能です（写真分析、アルバムアップロード、手入力含む）。履歴やプロフィールなど他の機能は引き続きご利用いただけます。';
+
+  @override
+  String get camera_later => '後で';
+
+  @override
+  String get camera_upgradePro => 'Pro にアップグレード';
+
+  @override
+  String get camera_cropTitle => '原材料エリアを選択';
+
+  @override
+  String get camera_confirm => '確定';
+
+  @override
+  String get camera_ocrFailedMessage =>
+      '画像から原材料テキストを認識できませんでした。より鮮明な原材料表の写真を撮るか、原材料を手動で入力してください。';
+
+  @override
+  String get camera_ocrError => 'OCR認識に失敗しました';
+
+  @override
+  String get camera_manualInputError => '少なくとも1つの原材料を入力してください';
+
+  @override
+  String get camera_manualInputTitle => '原材料を手動入力';
+
+  @override
+  String get camera_imagePrefix => '画像: ';
+
+  @override
+  String get camera_productName => '商品名（任意）';
+
+  @override
+  String get camera_ingredientsLabel => '原材料';
+
+  @override
+  String get camera_ingredientsHint => '例：小麦粉、砂糖、植物油、食塩、香料';
+
+  @override
+  String get camera_continueAnalysis => '分析を続ける';
+
+  @override
+  String get camera_error => 'エラー';
+
+  @override
+  String get camera_preparing => '分析を準備中';
+
+  @override
+  String get camera_whatYouGet => '得られるもの';
+
+  @override
+  String get camera_healthScoreTitle => '健康スコアと総合判断';
+
+  @override
+  String get camera_healthScoreDesc => 'この食品を詳しく見る価値があるかどうかを確認してから購入を判断します。';
+
+  @override
+  String get camera_ingredientAnalysisTitle => '原材料ごとの分析';
+
+  @override
+  String get camera_ingredientAnalysisDesc => '名前を識別するだけでなく、各原材料の実際の意味を説明します。';
+
+  @override
+  String get camera_healthReminderTitle => '健康情報に基づく注意喚起';
+
+  @override
+  String get camera_healthReminderDesc => '糖質制限や慢性疾患管理のユーザーに、より的確なアドバイスを提供します。';
+
+  @override
+  String get camera_proActive => 'Pro が有効です。写真とテキスト分析が利用可能です。';
+
+  @override
+  String get camera_proLocked => 'Pro が有効になっていません。分析機能はロックされています。';
+
+  @override
+  String get camera_upgrade => 'アップグレード';
+
+  @override
+  String get camera_takePhotoDesc => 'カメラプレビューを開いて原材料表を直接撮影します。';
+
+  @override
+  String get camera_recommended => 'おすすめ';
+
+  @override
+  String get camera_fromGallery => 'アルバムから選択';
+
+  @override
+  String get camera_galleryDesc => '保存済みのパッケージ画像をアップロードして認識と分析を行います。';
+
+  @override
+  String get camera_manualInputDesc => '鮮明な画像がない場合、商品名と原材料テキストを手動で入力してください。';
+
+  @override
+  String get camera_manualInputButton => '手動入力';
+
+  @override
+  String get camera_analysisDimensions => '分析の次元';
+
+  @override
+  String get camera_complianceTitle => 'コンプライアンス';
+
+  @override
+  String get camera_complianceDesc => '原材料表示の明確さをチェックし、リスクを特定します。';
+
+  @override
+  String get camera_processingTitle => '加工度';
+
+  @override
+  String get camera_processingDesc => '原材料の複雑さと加工度を評価します。';
+
+  @override
+  String get camera_dietAdviceTitle => '食事アドバイス';
+
+  @override
+  String get camera_dietAdviceDesc => '総合結果に基づく実用的な日常摂取の提案。';
+
+  @override
+  String get login_subtitleSignUp => 'アカウントを作成して開始';
+
+  @override
+  String get login_subtitleSignIn => 'ログインして分析機能を利用';
+
+  @override
+  String get login_emailLogin => 'メールでログイン';
+
+  @override
+  String get login_emailLabel => 'メールアドレス';
+
+  @override
+  String get login_emailHint => 'name@example.com';
+
+  @override
+  String get login_emailRequired => 'メールアドレスを入力してください';
+
+  @override
+  String get login_emailInvalid => '有効なメールアドレスを入力してください';
+
+  @override
+  String get login_passwordLabel => 'パスワード';
+
+  @override
+  String get login_passwordHint => '6文字以上';
+
+  @override
+  String get login_passwordRequired => 'パスワードを入力してください';
+
+  @override
+  String get login_passwordMinLength => 'パスワードは6文字以上必要です';
+
+  @override
+  String get login_confirmPasswordLabel => 'パスワード確認';
+
+  @override
+  String get login_confirmPasswordHint => 'パスワードをもう一度入力';
+
+  @override
+  String get login_confirmPasswordRequired => 'パスワードをもう一度入力してください';
+
+  @override
+  String get login_passwordsNotMatch => 'パスワードが一致しません';
+
+  @override
+  String get login_forgotPassword => 'パスワードをお忘れですか？';
+
+  @override
+  String get login_forgotPasswordTitle => 'パスワードリセット';
+
+  @override
+  String get login_forgotPasswordLabel => 'メールアドレス';
+
+  @override
+  String get login_forgotPasswordHint => '登録メールアドレスを入力';
+
+  @override
+  String get login_forgotPasswordSend => 'リセットメールを送信';
+
+  @override
+  String get login_forgotPasswordInvalidEmail => '有効なメールアドレスを入力してください';
+
+  @override
+  String get login_signUpButton => 'アカウント作成';
+
+  @override
+  String get login_signInButton => 'ログイン';
+
+  @override
+  String get login_toggleSignUp => 'アカウントをお持ちでない方は登録';
+
+  @override
+  String get login_toggleSignIn => 'すでにアカウントをお持ちの方はログイン';
+
+  @override
+  String get login_agreementSignUp => '登録することで、以下に同意したことになります';
+
+  @override
+  String get login_agreementSignIn => '続行することで、以下に同意したことになります';
+
+  @override
+  String get login_termsOfService => '利用規約';
+
+  @override
+  String get login_privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get login_and => 'と';
+
+  @override
+  String get login_icp => '鲁ICP备2026019011号-2A';
+
+  @override
+  String get login_googleFailed => 'Googleログインに失敗しました。もう一度お試しください';
+
+  @override
+  String get login_appleFailed => 'Appleログインに失敗しました。もう一度お試しください';
+
+  @override
+  String get analysis_scoreExcellent => '優秀';
+
+  @override
+  String get analysis_scoreGood => '良好';
+
+  @override
+  String get analysis_scoreFair => '普通';
+
+  @override
+  String get analysis_scorePoor => '要注意';
+
+  @override
+  String get analysis_ingredientCaution => '要注意';
+
+  @override
+  String get analysis_ingredientAdditive => '添加物';
+
+  @override
+  String get analysis_ingredientNormal => '通常';
+
+  @override
+  String get analysis_unknownFood => '不明な食品';
+
+  @override
+  String get analysis_pendingModel => 'モデルからの応答待ち';
+
+  @override
+  String get analysis_processingLabel => '加工度 ';
+
+  @override
+  String get analysis_resultTitle => '分析結果';
+
+  @override
+  String get analysis_ingredientSection => '原材料情報';
+
+  @override
+  String get analysis_fieldFunction => '機能分析';
+
+  @override
+  String get analysis_fieldNutrition => '栄養価';
+
+  @override
+  String get analysis_fieldComplianceProcessing => 'コンプライアンス/加工';
+
+  @override
+  String get analysis_fieldRisk => 'リスク提示';
+
+  @override
+  String get analysis_fieldAdvice => 'アドバイス';
+
+  @override
+  String get analysis_expandAll => 'すべての原材料を表示';
+
+  @override
+  String get analysis_collapseAll => '原材料を折りたたむ';
+
+  @override
+  String analysis_itemsRemaining(Object count) {
+    return 'あと$count項目の原材料を非表示';
+  }
+
+  @override
+  String get analysis_generatingDetails => '詳細な原材料分析を生成中です。しばらくお待ちください。';
+
+  @override
+  String get analysis_noDetails => '詳細な原材料情報はまだありません。';
+
+  @override
+  String get analysis_detailFailed => '詳細分析の生成に失敗しました';
+
+  @override
+  String get analysis_detailGenerating => '詳細な原材料分析を補完中';
+
+  @override
+  String get analysis_detailError => '詳細結果の更新エラー';
+
+  @override
+  String get analysis_detailFailedMessage =>
+      'モデルが利用可能な構造化結果を返しませんでした。分析を再実行してください。';
+
+  @override
+  String get analysis_detailGeneratingMessage =>
+      '暫定的な結果は表示されています。各原材料の機能分析を補完中です。このページに留まるか、手動で更新してください。';
+
+  @override
+  String get analysis_detailErrorMessage =>
+      '最新の更新は成功しませんでしたが、表示済みの結果には影響しません。後でもう一度お試しください。';
+
+  @override
+  String get analysis_generating => '生成中';
+
+  @override
+  String get analysis_refetch => '結果を再取得';
+
+  @override
+  String get analysis_refreshDetails => '詳細を更新';
+
+  @override
+  String get analysis_extraInfo => '補足情報';
+
+  @override
+  String get analysis_extraDesc => '追加のクレーム分析と更新状態を表示します。';
+
+  @override
+  String get analysis_disclaimer => '免責事項';
+
+  @override
+  String get analysis_disclaimerContent =>
+      'この分析はAIモデルによって生成された参考情報であり、医療アドバイスを構成するものではありません。\n食品添加物の評価はGB 2760-2024に基づいています。\n栄養参考値は中国居民膳食指南（2022）に準拠しています。\n特定の健康状態については、医師または栄養士に相談してください。';
+
+  @override
+  String get analysis_reportClaimTitle => 'クレーム分析';
+
+  @override
+  String get analysis_reportPollTitle => 'ポーリング状態';
+
+  @override
+  String get analysis_reportPollError => '最新の更新エラー';
+
+  @override
+  String get analysis_reportDetailTitle => '詳細分析状態';
+
+  @override
+  String get analysis_reportDetailError => '詳細な原材料分析に失敗しました';
+
+  @override
+  String get analysis_labelCompliance => 'コンプライアンス';
+
+  @override
+  String get analysis_labelProcessing => '加工';
+
+  @override
+  String get history_sourceImage => '画像認識';
+
+  @override
+  String get history_sourceManual => '手動入力';
+
+  @override
+  String get history_sourceDefault => '原材料分析';
+
+  @override
+  String get history_title => '分析履歴';
+
+  @override
+  String get history_description =>
+      'プルダウンで更新、左スワイプで削除。各記録にスコア、結論、原材料レベルの説明が含まれています。';
+
+  @override
+  String history_metricTotal(Object count) {
+    return '累計 $count';
+  }
+
+  @override
+  String history_metricHealthy(Object count) {
+    return '良好 $count';
+  }
+
+  @override
+  String history_metricAttention(Object count) {
+    return '要注意 $count';
+  }
+
+  @override
+  String get history_emptyTitle => '分析履歴がまだありません';
+
+  @override
+  String get history_emptyDesc => '原材料表をアップロードしてください。分析履歴は自動的に保存され、後で確認できます。';
+
+  @override
+  String get history_deleteTitle => '削除の確認';
+
+  @override
+  String get history_deleteContent => 'この分析記録を削除してもよろしいですか？';
+
+  @override
+  String get history_delete => '削除';
+
+  @override
+  String get history_deleteSuccess => '削除しました';
+
+  @override
+  String get history_unnamedProduct => '名称不明の商品';
+
+  @override
+  String history_ingredientCount(Object count) {
+    return '$count 種類の原材料';
+  }
+
+  @override
+  String get history_loginPrompt => 'ログインして分析履歴を表示';
+
+  @override
+  String get history_loginDesc => 'ログイン後、各分析は自動保存され、いつでも確認・比較できます。';
+
+  @override
+  String get history_loginButton => 'ログイン / 登録';
+
+  @override
+  String get history_syncing => '履歴を同期中...';
+
+  @override
+  String history_previewIngredients(Object count) {
+    return '$count 種類の原材料を検出。詳細をタップしてご覧ください。';
+  }
+
+  @override
+  String get history_previewDefault => '原材料分析と個別アドバイスを表示';
+
+  @override
+  String get subscription_purchaseCancelled => '購入がキャンセルされました';
+
+  @override
+  String get subscription_purchaseFailed => '購入に失敗しました。後でもう一度お試しください';
+
+  @override
+  String get subscription_purchaseError => '購入に失敗しました';
+
+  @override
+  String get subscription_restoreSuccess => '購入が復元されました';
+
+  @override
+  String get subscription_restoreNotFound => '復元できる購入が見つかりませんでした';
+
+  @override
+  String get subscription_restoreFailed => '復元に失敗しました。後でもう一度お試しください';
+
+  @override
+  String get subscription_restoreError => '復元に失敗しました';
+
+  @override
+  String get subscription_planAnnual => '年間プラン';
+
+  @override
+  String get subscription_planAnnualDesc =>
+      '年間無制限の写真分析、アルバムアップロード、手動入力。個別健康リマインダー付き';
+
+  @override
+  String get subscription_planQuarterly => '3ヶ月プラン';
+
+  @override
+  String get subscription_planQuarterlyDesc => '3ヶ月無制限の写真分析、アルバムアップロード、手動入力';
+
+  @override
+  String get subscription_planMonthly => '月間プラン';
+
+  @override
+  String get subscription_planMonthlyDesc => '無制限の写真分析、アルバムアップロード、手動入力';
+
+  @override
+  String get subscription_planDurationYear => '1年';
+
+  @override
+  String get subscription_planDurationQuarter => '3ヶ月';
+
+  @override
+  String get subscription_planDurationMonth => '1ヶ月';
+
+  @override
+  String get subscription_bestValue => '最もお得';
+
+  @override
+  String get subscription_unitDay => '日';
+
+  @override
+  String get subscription_unitWeek => '週間';
+
+  @override
+  String get subscription_unitMonth => 'ヶ月';
+
+  @override
+  String get subscription_unitYear => '年';
+
+  @override
+  String get subscription_trialPrefix => '無料トライアル ';
+
+  @override
+  String get subscription_title => '配料探偵 Pro にアップグレード';
+
+  @override
+  String get subscription_loadError => 'サブスクリプションオプションを読み込めませんでした';
+
+  @override
+  String get subscription_retryHint => '後でもう一度お試しください';
+
+  @override
+  String get subscription_infoTitle => 'サブスクリプションについて';
+
+  @override
+  String get subscription_infoContent =>
+      '購読で解除される機能：写真分析、アルバムアップロード分析、原材料の手動入力。\n購入確認後、iTunesアカウントに課金されます。サブスクリプションは現在の期間終了24時間前に自動更新されます。iTunesアカウント設定で管理・キャンセルできます。';
+
+  @override
+  String get subscription_termsOfService => '利用規約';
+
+  @override
+  String get subscription_privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get subscription_restorePurchases => '購入を復元';
+
+  @override
+  String subscription_trialRenewal(Object price, Object trialInfo) {
+    return '$trialInfo、その後 $price で自動更新。いつでもキャンセル可能';
+  }
+
+  @override
+  String get subscription_subscribeNow => '今すぐ登録';
 }

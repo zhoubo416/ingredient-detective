@@ -121,4 +121,563 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get error_analysisResultFailed => '분석 결과 조회 실패';
+
+  @override
+  String get home_startAnalysis => '분석 시작';
+
+  @override
+  String get home_history => '기록';
+
+  @override
+  String get home_profile => '내 정보';
+
+  @override
+  String get home_tagline => '원료 스캔, 건강 평가 획득';
+
+  @override
+  String get home_permissionTest => '권한 테스트';
+
+  @override
+  String get home_analysisTab => '분석';
+
+  @override
+  String get home_historyTab => '기록';
+
+  @override
+  String get camera_loginPrompt => '로그인하고 사진 분석 및 기록 이용';
+
+  @override
+  String get camera_loginRegister => '로그인 / 회원가입';
+
+  @override
+  String get camera_proExclusive => 'Pro 전용';
+
+  @override
+  String get camera_proDescription =>
+      '성분 분석은 Pro 회원 전용 기능입니다(사진 분석, 앨범 업로드, 수동 입력 포함). 기록 및 프로필 등 다른 기능은 계속 사용할 수 있습니다.';
+
+  @override
+  String get camera_later => '나중에';
+
+  @override
+  String get camera_upgradePro => 'Pro 업그레이드';
+
+  @override
+  String get camera_cropTitle => '원재료 영역 선택';
+
+  @override
+  String get camera_confirm => '확인';
+
+  @override
+  String get camera_ocrFailedMessage =>
+      '이미지에서 원재료 텍스트를 인식하지 못했습니다. 더 선명한 원재료표 사진을 찍거나 직접 입력해 주세요.';
+
+  @override
+  String get camera_ocrError => 'OCR 인식 실패';
+
+  @override
+  String get camera_manualInputError => '하나 이상의 원재료를 입력해 주세요';
+
+  @override
+  String get camera_manualInputTitle => '원재료 수동 입력';
+
+  @override
+  String get camera_imagePrefix => '이미지: ';
+
+  @override
+  String get camera_productName => '제품명(선택사항)';
+
+  @override
+  String get camera_ingredientsLabel => '원재료';
+
+  @override
+  String get camera_ingredientsHint => '예: 밀가루, 설탕, 식물성 기름, 소금, 향료';
+
+  @override
+  String get camera_continueAnalysis => '분석 계속';
+
+  @override
+  String get camera_error => '오류';
+
+  @override
+  String get camera_preparing => '분석 준비 중';
+
+  @override
+  String get camera_whatYouGet => '제공 기능';
+
+  @override
+  String get camera_healthScoreTitle => '건강 점수 및 종합 평가';
+
+  @override
+  String get camera_healthScoreDesc => '식품의 가치를 먼저 확인하고 구매를 결정하세요.';
+
+  @override
+  String get camera_ingredientAnalysisTitle => '성분별 분석';
+
+  @override
+  String get camera_ingredientAnalysisDesc =>
+      '단순히 이름을 식별하는 것을 넘어 각 성분의 실제 의미를 설명합니다.';
+
+  @override
+  String get camera_healthReminderTitle => '건강 정보 연계 알림';
+
+  @override
+  String get camera_healthReminderDesc =>
+      '혈당 관리, 체중 감량 또는 만성 질환 관리에 더 구체적인 팁을 제공합니다.';
+
+  @override
+  String get camera_proActive => 'Pro가 활성화되었습니다. 사진 및 텍스트 분석이 해제되었습니다.';
+
+  @override
+  String get camera_proLocked => 'Pro가 활성화되지 않았습니다. 분석 기능이 잠겨 있습니다.';
+
+  @override
+  String get camera_upgrade => '업그레이드';
+
+  @override
+  String get camera_takePhotoDesc => '카메라 미리보기로 원재료표를 직접 촬영합니다.';
+
+  @override
+  String get camera_recommended => '추천';
+
+  @override
+  String get camera_fromGallery => '갤러리에서 선택';
+
+  @override
+  String get camera_galleryDesc => '저장된 패키지 이미지를 업로드하여 인식 및 분석을 진행합니다.';
+
+  @override
+  String get camera_manualInputDesc => '선명한 이미지가 없을 때 제품명과 원재료 텍스트를 직접 입력하세요.';
+
+  @override
+  String get camera_manualInputButton => '수동 입력';
+
+  @override
+  String get camera_analysisDimensions => '분석 차원';
+
+  @override
+  String get camera_complianceTitle => '규정 준수';
+
+  @override
+  String get camera_complianceDesc => '원재료 표시의 명확성과 위험 요소를 확인합니다.';
+
+  @override
+  String get camera_processingTitle => '가공도';
+
+  @override
+  String get camera_processingDesc => '원재료의 복잡성과 가공 정도를 평가합니다.';
+
+  @override
+  String get camera_dietAdviceTitle => '식이 조언';
+
+  @override
+  String get camera_dietAdviceDesc => '종합 결과를 바탕으로 실행 가능한 일상 섭취 제안을 제공합니다.';
+
+  @override
+  String get login_subtitleSignUp => '계정을 만들어 시작하세요';
+
+  @override
+  String get login_subtitleSignIn => '로그인하여 분석 기능 사용';
+
+  @override
+  String get login_emailLogin => '이메일로 로그인';
+
+  @override
+  String get login_emailLabel => '이메일';
+
+  @override
+  String get login_emailHint => 'name@example.com';
+
+  @override
+  String get login_emailRequired => '이메일을 입력해 주세요';
+
+  @override
+  String get login_emailInvalid => '유효한 이메일을 입력해 주세요';
+
+  @override
+  String get login_passwordLabel => '비밀번호';
+
+  @override
+  String get login_passwordHint => '6자 이상';
+
+  @override
+  String get login_passwordRequired => '비밀번호를 입력해 주세요';
+
+  @override
+  String get login_passwordMinLength => '비밀번호는 최소 6자 이상이어야 합니다';
+
+  @override
+  String get login_confirmPasswordLabel => '비밀번호 확인';
+
+  @override
+  String get login_confirmPasswordHint => '비밀번호 다시 입력';
+
+  @override
+  String get login_confirmPasswordRequired => '비밀번호를 다시 입력해 주세요';
+
+  @override
+  String get login_passwordsNotMatch => '비밀번호가 일치하지 않습니다';
+
+  @override
+  String get login_forgotPassword => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get login_forgotPasswordTitle => '비밀번호 재설정';
+
+  @override
+  String get login_forgotPasswordLabel => '이메일';
+
+  @override
+  String get login_forgotPasswordHint => '등록된 이메일 입력';
+
+  @override
+  String get login_forgotPasswordSend => '재설정 이메일 보내기';
+
+  @override
+  String get login_forgotPasswordInvalidEmail => '유효한 이메일 주소를 입력해 주세요';
+
+  @override
+  String get login_signUpButton => '계정 만들기';
+
+  @override
+  String get login_signInButton => '로그인';
+
+  @override
+  String get login_toggleSignUp => '계정이 없으신가요? 가입하기';
+
+  @override
+  String get login_toggleSignIn => '이미 계정이 있으신가요? 로그인';
+
+  @override
+  String get login_agreementSignUp => '가입하면 다음에 동의하게 됩니다';
+
+  @override
+  String get login_agreementSignIn => '계속하면 다음에 동의하게 됩니다';
+
+  @override
+  String get login_termsOfService => '이용약관';
+
+  @override
+  String get login_privacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get login_and => '및';
+
+  @override
+  String get login_icp => '鲁ICP备2026019011号-2A';
+
+  @override
+  String get login_googleFailed => 'Google 로그인 실패. 다시 시도해 주세요';
+
+  @override
+  String get login_appleFailed => 'Apple 로그인 실패. 다시 시도해 주세요';
+
+  @override
+  String get analysis_scoreExcellent => '우수';
+
+  @override
+  String get analysis_scoreGood => '양호';
+
+  @override
+  String get analysis_scoreFair => '보통';
+
+  @override
+  String get analysis_scorePoor => '주의';
+
+  @override
+  String get analysis_ingredientCaution => '주의 필요';
+
+  @override
+  String get analysis_ingredientAdditive => '첨가물';
+
+  @override
+  String get analysis_ingredientNormal => '일반';
+
+  @override
+  String get analysis_unknownFood => '알 수 없는 식품';
+
+  @override
+  String get analysis_pendingModel => '모델 응답 대기 중';
+
+  @override
+  String get analysis_processingLabel => '가공 ';
+
+  @override
+  String get analysis_resultTitle => '분석 결과';
+
+  @override
+  String get analysis_ingredientSection => '원재료 정보';
+
+  @override
+  String get analysis_fieldFunction => '기능 분석';
+
+  @override
+  String get analysis_fieldNutrition => '영양가';
+
+  @override
+  String get analysis_fieldComplianceProcessing => '규정 준수/가공';
+
+  @override
+  String get analysis_fieldRisk => '위험提示';
+
+  @override
+  String get analysis_fieldAdvice => '조언';
+
+  @override
+  String get analysis_expandAll => '모든 원재료 보기';
+
+  @override
+  String get analysis_collapseAll => '원재료 접기';
+
+  @override
+  String analysis_itemsRemaining(Object count) {
+    return '$count개 항목의 원재료가 접혀 있습니다';
+  }
+
+  @override
+  String get analysis_generatingDetails => '상세 원재료 분석을 생성 중입니다. 잠시 기다려 주세요.';
+
+  @override
+  String get analysis_noDetails => '상세 원재료 정보가 아직 없습니다.';
+
+  @override
+  String get analysis_detailFailed => '상세 분석 생성 실패';
+
+  @override
+  String get analysis_detailGenerating => '상세 분석을 보충 중입니다';
+
+  @override
+  String get analysis_detailError => '상세 결과 새로고침 오류';
+
+  @override
+  String get analysis_detailFailedMessage =>
+      '모델이 사용 가능한 구조화된 결과를 반환하지 않았습니다. 분석을 다시 시작해 주세요.';
+
+  @override
+  String get analysis_detailGeneratingMessage =>
+      '잠정 결과가 표시되었습니다. 각 원재료의 기능 분석을 보충 중입니다. 이 페이지에 머물거나 수동으로 새로고침하세요.';
+
+  @override
+  String get analysis_detailErrorMessage =>
+      '최근 새로고침이 실패했지만 표시된 결과에는 영향을 미치지 않습니다. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get analysis_generating => '생성 중';
+
+  @override
+  String get analysis_refetch => '결과 다시 가져오기';
+
+  @override
+  String get analysis_refreshDetails => '세부 정보 새로고침';
+
+  @override
+  String get analysis_extraInfo => '추가 정보';
+
+  @override
+  String get analysis_extraDesc => '추가 클레임 분석 및 새로고침 상태를 표시합니다.';
+
+  @override
+  String get analysis_disclaimer => '면책 조항';
+
+  @override
+  String get analysis_disclaimerContent =>
+      '이 분석은 AI 모델이 생성한 참고용이며 의학적 조언을 대체하지 않습니다.\n식품 첨가물 평가는 GB 2760-2024에 따릅니다.\n영양 기준은 중국 주민 식이 지침(2022)을 참조합니다.\n특정 건강 상태에 대해서는 의사나 영양사와 상담하세요.';
+
+  @override
+  String get analysis_reportClaimTitle => '클레임 분석';
+
+  @override
+  String get analysis_reportPollTitle => '폴링 상태';
+
+  @override
+  String get analysis_reportPollError => '최근 새로고침 오류';
+
+  @override
+  String get analysis_reportDetailTitle => '상세 분석 상태';
+
+  @override
+  String get analysis_reportDetailError => '상세 원재료 분석 실패';
+
+  @override
+  String get analysis_labelCompliance => '규정 준수';
+
+  @override
+  String get analysis_labelProcessing => '가공';
+
+  @override
+  String get history_sourceImage => '이미지 인식';
+
+  @override
+  String get history_sourceManual => '수동 입력';
+
+  @override
+  String get history_sourceDefault => '성분 분석';
+
+  @override
+  String get history_title => '분석 기록';
+
+  @override
+  String get history_description =>
+      '당겨서 새로고침, 왼쪽으로 스와이프하여 삭제합니다. 각 기록에는 점수, 결론 및 성분별 설명이 포함됩니다.';
+
+  @override
+  String history_metricTotal(Object count) {
+    return '누적 $count';
+  }
+
+  @override
+  String history_metricHealthy(Object count) {
+    return '양호 $count';
+  }
+
+  @override
+  String history_metricAttention(Object count) {
+    return '주의 $count';
+  }
+
+  @override
+  String get history_emptyTitle => '분석 기록이 아직 없습니다';
+
+  @override
+  String get history_emptyDesc => '원재료표를 업로드하세요. 분석 기록이 자동 저장되어 추후 확인할 수 있습니다.';
+
+  @override
+  String get history_deleteTitle => '삭제 확인';
+
+  @override
+  String get history_deleteContent => '이 분석 기록을 삭제하시겠습니까?';
+
+  @override
+  String get history_delete => '삭제';
+
+  @override
+  String get history_deleteSuccess => '삭제 성공';
+
+  @override
+  String get history_unnamedProduct => '이름 없는 제품';
+
+  @override
+  String history_ingredientCount(Object count) {
+    return '$count개 성분';
+  }
+
+  @override
+  String get history_loginPrompt => '로그인하여 분석 기록 보기';
+
+  @override
+  String get history_loginDesc => '로그인하면 각 분석이 자동 저장되어 언제든 확인하고 비교할 수 있습니다.';
+
+  @override
+  String get history_loginButton => '로그인 / 회원가입';
+
+  @override
+  String get history_syncing => '기록 동기화 중...';
+
+  @override
+  String history_previewIngredients(Object count) {
+    return '$count개 성분 감지됨. 자세히 보려면 탭하세요.';
+  }
+
+  @override
+  String get history_previewDefault => '전체 성분 분석 및 맞춤 팁 보기';
+
+  @override
+  String get subscription_purchaseCancelled => '구매가 취소되었습니다';
+
+  @override
+  String get subscription_purchaseFailed => '구매에 실패했습니다. 나중에 다시 시도해 주세요';
+
+  @override
+  String get subscription_purchaseError => '구매 실패';
+
+  @override
+  String get subscription_restoreSuccess => '구매가 복원되었습니다';
+
+  @override
+  String get subscription_restoreNotFound => '복원할 수 있는 구매 내역이 없습니다';
+
+  @override
+  String get subscription_restoreFailed => '복원에 실패했습니다. 나중에 다시 시도해 주세요';
+
+  @override
+  String get subscription_restoreError => '복원 실패';
+
+  @override
+  String get subscription_planAnnual => '연간 회원';
+
+  @override
+  String get subscription_planAnnualDesc =>
+      '1년간 무제한 사진 분석, 앨범 업로드 및 수동 입력, 개인화된 건강 알림 포함';
+
+  @override
+  String get subscription_planQuarterly => '분기 회원';
+
+  @override
+  String get subscription_planQuarterlyDesc => '3개월간 무제한 사진 분석, 앨범 업로드 및 수동 입력';
+
+  @override
+  String get subscription_planMonthly => '월간 회원';
+
+  @override
+  String get subscription_planMonthlyDesc => '무제한 사진 분석, 앨범 업로드 및 수동 입력';
+
+  @override
+  String get subscription_planDurationYear => '1년';
+
+  @override
+  String get subscription_planDurationQuarter => '3개월';
+
+  @override
+  String get subscription_planDurationMonth => '1개월';
+
+  @override
+  String get subscription_bestValue => '최고 가치';
+
+  @override
+  String get subscription_unitDay => '일';
+
+  @override
+  String get subscription_unitWeek => '주';
+
+  @override
+  String get subscription_unitMonth => '개월';
+
+  @override
+  String get subscription_unitYear => '년';
+
+  @override
+  String get subscription_trialPrefix => '무료 체험 ';
+
+  @override
+  String get subscription_title => '배합 탐정 Pro 업그레이드';
+
+  @override
+  String get subscription_loadError => '구독 옵션을 불러올 수 없습니다';
+
+  @override
+  String get subscription_retryHint => '나중에 다시 시도해 주세요';
+
+  @override
+  String get subscription_infoTitle => '구독 안내';
+
+  @override
+  String get subscription_infoContent =>
+      '구독 시 잠금 해제: 사진 분석, 앨범 업로드 분석, 수동 원재료 입력.\n구매 확인 후 iTunes 계정에서 결제됩니다. 현재 기간 종료 24시간 전에 자동 갱신되며, iTunes 계정 설정에서 관리 또는 취소할 수 있습니다.';
+
+  @override
+  String get subscription_termsOfService => '이용약관';
+
+  @override
+  String get subscription_privacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get subscription_restorePurchases => '구매 복원';
+
+  @override
+  String subscription_trialRenewal(Object price, Object trialInfo) {
+    return '$trialInfo 이후 $price으로 자동 갱신, 언제든 취소 가능';
+  }
+
+  @override
+  String get subscription_subscribeNow => '지금 구독';
 }

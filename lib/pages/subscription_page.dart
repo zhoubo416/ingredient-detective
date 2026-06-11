@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' as rc;
+import '../l10n/app_localizations.dart';
 import '../services/backend_api_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/subscription_manager.dart';
@@ -82,9 +83,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       debugPrintStack(stackTrace: stack);
       if (!mounted) return;
       final errorCode = rc.PurchasesErrorHelper.getErrorCode(e);
+      final l10n = AppLocalizations.of(context);
       final message = errorCode == rc.PurchasesErrorCode.purchaseCancelledError
-          ? '购买已取消'
-          : '购买失败，请稍后重试';
+          ? l10n.subscription_purchaseCancelled
+          : l10n.subscription_purchaseFailed;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
@@ -93,7 +95,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       debugPrintStack(stackTrace: stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('购买失败: $e')),
+          SnackBar(content: Text('${AppLocalizations.of(context).subscription_purchaseError}: $e')),
         );
       }
     } finally {
@@ -128,14 +130,15 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     try {
       final customerInfo = await rc.Purchases.restorePurchases();
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       if (customerInfo.entitlements.active.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('购买已恢复')),
+          SnackBar(content: Text(l10n.subscription_restoreSuccess)),
         );
         Navigator.of(context).pop(true);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('没有找到可恢复的购买记录')),
+          SnackBar(content: Text(l10n.subscription_restoreNotFound)),
         );
       }
     } on PlatformException catch (e, stack) {
@@ -147,14 +150,14 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       debugPrintStack(stackTrace: stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('恢复购买失败，请稍后重试')),
+        SnackBar(content: Text(AppLocalizations.of(context).subscription_restoreFailed)),
       );
     } catch (e, stack) {
       debugPrint('[SubscriptionPage] restore error: $e');
       debugPrintStack(stackTrace: stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('恢复购买失败: $e')),
+          SnackBar(content: Text('${AppLocalizations.of(context).subscription_restoreError}: $e')),
         );
       }
     } finally {
@@ -167,28 +170,29 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     final id = package.identifier.toLowerCase();
     final trial = _parseTrial(package.storeProduct.introductoryPrice);
 
+    final l10n = AppLocalizations.of(context);
     if (id.contains('year') || id.contains('annual')) {
       return _PlanInfo(
-        title: '年度会员',
-        subtitle: '全年无限次拍照分析、相册上传和手动输入配料，含个性化健康提醒',
-        duration: '1年',
-        badge: '最划算',
+        title: l10n.subscription_planAnnual,
+        subtitle: l10n.subscription_planAnnualDesc,
+        duration: l10n.subscription_planDurationYear,
+        badge: l10n.subscription_bestValue,
         trialInfo: trial,
       );
     }
     if (id.contains('three_month')) {
       return _PlanInfo(
-        title: '季度会员',
-        subtitle: '三个月无限次拍照分析、相册上传和手动输入配料',
-        duration: '3个月',
+        title: l10n.subscription_planQuarterly,
+        subtitle: l10n.subscription_planQuarterlyDesc,
+        duration: l10n.subscription_planDurationQuarter,
         trialInfo: trial,
       );
     }
     if (id.contains('month')) {
       return _PlanInfo(
-        title: '月度会员',
-        subtitle: '无限次拍照分析、相册上传和手动输入配料',
-        duration: '1个月',
+        title: l10n.subscription_planMonthly,
+        subtitle: l10n.subscription_planMonthlyDesc,
+        duration: l10n.subscription_planDurationMonth,
         trialInfo: trial,
       );
     }
@@ -205,22 +209,23 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     if (introPrice == null) return null;
     // price == 0 说明是免费试用
     if (introPrice.price != 0.0) return null;
+    final l10n = AppLocalizations.of(context);
     final unit = introPrice.periodNumberOfUnits;
     final unitText = switch (introPrice.periodUnit) {
-      rc.PeriodUnit.day => '$unit 天',
-      rc.PeriodUnit.week => '$unit 周',
-      rc.PeriodUnit.month => '$unit 个月',
-      rc.PeriodUnit.year => '$unit 年',
-      _ => '$unit 天',
+      rc.PeriodUnit.day => '$unit${l10n.subscription_unitDay}',
+      rc.PeriodUnit.week => '$unit${l10n.subscription_unitWeek}',
+      rc.PeriodUnit.month => '$unit${l10n.subscription_unitMonth}',
+      rc.PeriodUnit.year => '$unit${l10n.subscription_unitYear}',
+      _ => '$unit${l10n.subscription_unitDay}',
     };
-    return '免费试用 $unitText';
+    return '${l10n.subscription_trialPrefix}$unitText';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('升级到 配料侦探 Pro'),
+        title: Text(AppLocalizations.of(context).subscription_title),
         backgroundColor: Colors.green[700],
         foregroundColor: Colors.white,
       ),
@@ -267,14 +272,14 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         children: [
           Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
-          const Text(
-            '无法加载订阅选项',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          Text(
+            AppLocalizations.of(context).subscription_loadError,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          const Text(
-            '请稍后重试',
-            style: TextStyle(color: Colors.grey),
+          Text(
+            AppLocalizations.of(context).subscription_retryHint,
+            style: const TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 24),
           OutlinedButton(
@@ -283,7 +288,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                 _packagesFuture = _loadOfferings();
               });
             },
-            child: const Text('重试'),
+            child: Text(AppLocalizations.of(context).common_retry),
           ),
         ],
       ),
@@ -306,13 +311,13 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: Colors.grey),
-                  SizedBox(width: 6),
+                  const Icon(Icons.info_outline, size: 16, color: Colors.grey),
+                  const SizedBox(width: 6),
                   Text(
-                    '订阅须知',
-                    style: TextStyle(
+                    AppLocalizations.of(context).subscription_infoTitle,
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: Colors.grey,
@@ -322,10 +327,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '订阅后可解锁：拍照分析、相册上传分析、手动输入配料分析。\n'
-                '确认购买后，将从你的 iTunes 账户扣款。'
-                '订阅会在当前周期结束前 24 小时内自动续费，'
-                '你可以在 iTunes 账户设置中管理或取消自动续费。',
+                AppLocalizations.of(context).subscription_infoContent,
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[600],
@@ -340,7 +342,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         // 法律链接
         _buildLegalLink(
           icon: Icons.description_outlined,
-          label: '用户协议',
+          label: AppLocalizations.of(context).subscription_termsOfService,
           onTap: () {
             Navigator.push(
               context,
@@ -353,7 +355,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         const SizedBox(height: 4),
         _buildLegalLink(
           icon: Icons.privacy_tip_outlined,
-          label: '隐私政策',
+          label: AppLocalizations.of(context).subscription_privacyPolicy,
           onTap: () {
             Navigator.push(
               context,
@@ -377,7 +379,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(
-                    '恢复购买',
+                    AppLocalizations.of(context).subscription_restorePurchases,
                     style: TextStyle(color: Colors.green[700]),
                   ),
           ),
@@ -558,7 +560,7 @@ class _PackageCard extends StatelessWidget {
             if (planInfo.trialInfo != null) ...[
               const SizedBox(height: 10),
               Text(
-                '${planInfo.trialInfo!}，之后按 $price 续费，可随时取消',
+                AppLocalizations.of(context).subscription_trialRenewal(planInfo.trialInfo!, price),
                 style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
             ],
@@ -586,7 +588,7 @@ class _PackageCard extends StatelessWidget {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('立即订阅', style: TextStyle(fontSize: 16)),
+                    : Text(AppLocalizations.of(context).subscription_subscribeNow, style: const TextStyle(fontSize: 16)),
               ),
             ),
           ],

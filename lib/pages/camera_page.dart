@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
 import '../services/subscription_manager.dart';
@@ -104,10 +105,10 @@ class _CameraPageState extends State<CameraPage> {
         children: [
           const Icon(Icons.person_outline, size: 18, color: Color(0xFF2F7D32)),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text(
-              '登录后解锁拍照分析与历史记录',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
+              AppLocalizations.of(context).camera_loginPrompt,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
             ),
           ),
           TextButton(
@@ -119,7 +120,7 @@ class _CameraPageState extends State<CameraPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
-            child: const Text('登录/注册'),
+            child: Text(AppLocalizations.of(context).camera_loginRegister),
           ),
         ],
       ),
@@ -162,15 +163,14 @@ class _CameraPageState extends State<CameraPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Pro 会员专享'),
+        title: Text(AppLocalizations.of(context).camera_proExclusive),
         content: Text(
-          message ??
-              '配料分析功能仅对 Pro 会员开放，包括拍照分析、相册上传和手动输入配料。你仍然可以继续使用历史记录、个人资料等其他功能。',
+          message ?? AppLocalizations.of(context).camera_proDescription,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('稍后再说'),
+            child: Text(AppLocalizations.of(context).camera_later),
           ),
           FilledButton(
             onPressed: () {
@@ -182,7 +182,7 @@ class _CameraPageState extends State<CameraPage> {
                 ),
               );
             },
-            child: const Text('升级 Pro'),
+            child: Text(AppLocalizations.of(context).camera_upgradePro),
           ),
         ],
       ),
@@ -313,16 +313,16 @@ class _CameraPageState extends State<CameraPage> {
       uiSettings: [
         if (defaultTargetPlatform == TargetPlatform.android)
           AndroidUiSettings(
-            toolbarTitle: '框选配料表区域',
+            toolbarTitle: AppLocalizations.of(context).camera_cropTitle,
             toolbarColor: const Color(0xFF2F7D32),
             toolbarWidgetColor: Colors.white,
             lockAspectRatio: false,
           ),
         if (defaultTargetPlatform == TargetPlatform.iOS)
           IOSUiSettings(
-            title: '框选配料表区域',
-            cancelButtonTitle: '取消',
-            doneButtonTitle: '确定',
+            title: AppLocalizations.of(context).camera_cropTitle,
+            cancelButtonTitle: AppLocalizations.of(context).common_cancel,
+            doneButtonTitle: AppLocalizations.of(context).camera_confirm,
           ),
       ],
     );
@@ -369,7 +369,7 @@ class _CameraPageState extends State<CameraPage> {
         'No ingredient text could be extracted from the image.',
       )) {
         await _showManualInputDialog(
-          initialMessage: '这张图片没有成功识别出配料文字。你可以重新拍清晰一点的配料表，或直接手动输入配料继续分析。',
+          initialMessage: AppLocalizations.of(context).camera_ocrFailedMessage,
         );
         return;
       }
@@ -379,7 +379,7 @@ class _CameraPageState extends State<CameraPage> {
         return;
       }
 
-      _showErrorDialog('OCR 识别失败: $e');
+      _showErrorDialog('${AppLocalizations.of(context).camera_ocrError}: $e');
     }
   }
 
@@ -399,7 +399,7 @@ class _CameraPageState extends State<CameraPage> {
 
               if (ingredientsText.isEmpty) {
                 setDialogState(() {
-                  dialogError = '请输入至少一项配料';
+                  dialogError = AppLocalizations.of(context).camera_manualInputError;
                 });
                 return;
               }
@@ -445,7 +445,7 @@ class _CameraPageState extends State<CameraPage> {
             }
 
             return AlertDialog(
-              title: const Text('手动输入配料'),
+              title: Text(AppLocalizations.of(context).camera_manualInputTitle),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -460,7 +460,7 @@ class _CameraPageState extends State<CameraPage> {
                       if (_lastFailedImageName != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          '图片: $_lastFailedImageName',
+                          '${AppLocalizations.of(context).camera_imagePrefix}$_lastFailedImageName',
                           style: TextStyle(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -470,19 +470,19 @@ class _CameraPageState extends State<CameraPage> {
                       const SizedBox(height: 16),
                       TextField(
                         controller: productNameController,
-                        decoration: const InputDecoration(
-                          labelText: '产品名（可选）',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).camera_productName,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: ingredientsController,
                         maxLines: 6,
-                        decoration: const InputDecoration(
-                          labelText: '配料内容',
-                          hintText: '例如：小麦粉，白砂糖，植物油，食盐，香精',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).camera_ingredientsLabel,
+                          hintText: AppLocalizations.of(context).camera_ingredientsHint,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       if (dialogError != null) ...[
@@ -504,7 +504,7 @@ class _CameraPageState extends State<CameraPage> {
                   onPressed: isSubmitting
                       ? null
                       : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('取消'),
+                  child: Text(AppLocalizations.of(context).common_cancel),
                 ),
                 FilledButton(
                   onPressed: isSubmitting ? null : submitManualAnalysis,
@@ -514,7 +514,7 @@ class _CameraPageState extends State<CameraPage> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('继续分析'),
+                      : Text(AppLocalizations.of(context).camera_continueAnalysis),
                 ),
               ],
             );
@@ -528,12 +528,12 @@ class _CameraPageState extends State<CameraPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('错误'),
+        title: Text(AppLocalizations.of(context).camera_error),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: Text(AppLocalizations.of(context).camera_confirm),
           ),
         ],
       ),
@@ -794,9 +794,9 @@ class _CameraPageState extends State<CameraPage> {
                   size: 42,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  '正在准备分析',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).camera_preparing,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF1F2937),
@@ -814,9 +814,9 @@ class _CameraPageState extends State<CameraPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          '你会得到什么',
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context).camera_whatYouGet,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1F2937),
@@ -825,22 +825,22 @@ class _CameraPageState extends State<CameraPage> {
         const SizedBox(height: 12),
         _buildFeatureCard(
           icon: Icons.health_and_safety_outlined,
-          title: '健康评分与总体判断',
-          subtitle: '先看这款食品值不值得继续了解，再决定买不买。',
+          title: AppLocalizations.of(context).camera_healthScoreTitle,
+          subtitle: AppLocalizations.of(context).camera_healthScoreDesc,
           color: const Color(0xFF2F7D32),
         ),
         const SizedBox(height: 10),
         _buildFeatureCard(
           icon: Icons.psychology_alt_outlined,
-          title: '逐项配料作用分析',
-          subtitle: '不是只把名字识别出来，而是解释每个配料的实际意义。',
+          title: AppLocalizations.of(context).camera_ingredientAnalysisTitle,
+          subtitle: AppLocalizations.of(context).camera_ingredientAnalysisDesc,
           color: const Color(0xFF0F766E),
         ),
         const SizedBox(height: 10),
         _buildFeatureCard(
           icon: Icons.person_search_outlined,
-          title: '结合健康信息的提醒',
-          subtitle: '对控糖、减脂或慢病管理用户，提示会更有针对性。',
+          title: AppLocalizations.of(context).camera_healthReminderTitle,
+          subtitle: AppLocalizations.of(context).camera_healthReminderDesc,
           color: const Color(0xFF2563EB),
         ),
       ],
@@ -896,8 +896,8 @@ class _CameraPageState extends State<CameraPage> {
                   Expanded(
                     child: Text(
                       isProUser
-                          ? 'Pro 已开通，拍照和文本分析已解锁'
-                          : '当前账号未开通 Pro，分析入口已锁定',
+                          ? AppLocalizations.of(context).camera_proActive
+                          : AppLocalizations.of(context).camera_proLocked,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -917,7 +917,7 @@ class _CameraPageState extends State<CameraPage> {
                           ),
                         );
                       },
-                      child: const Text('升级'),
+                      child: Text(AppLocalizations.of(context).camera_upgrade),
                     ),
                 ],
               ),
@@ -926,17 +926,17 @@ class _CameraPageState extends State<CameraPage> {
           ],
           _buildActionButton(
             icon: Icons.camera_alt_rounded,
-            title: '拍照分析',
-            subtitle: '打开拍照预览页，直接对准配料表后拍摄',
+            title: AppLocalizations.of(context).home_scanButton,
+            subtitle: AppLocalizations.of(context).camera_takePhotoDesc,
             onTap: () => _pickImage(ImageSource.camera),
             filled: false,
-            badge: _isSignedIn && isProUser ? '推荐' : null,
+            badge: _isSignedIn && isProUser ? AppLocalizations.of(context).camera_recommended : null,
           ),
           const SizedBox(height: 12),
           _buildActionButton(
             icon: Icons.photo_library_outlined,
-            title: '从相册选择',
-            subtitle: '上传已有包装图片，继续完成识别和分析',
+            title: AppLocalizations.of(context).camera_fromGallery,
+            subtitle: AppLocalizations.of(context).camera_galleryDesc,
             onTap: () => _pickImage(ImageSource.gallery),
             filled: false,
           ),
@@ -947,11 +947,11 @@ class _CameraPageState extends State<CameraPage> {
                 return;
               }
               await _showManualInputDialog(
-                initialMessage: '你可以直接手动输入商品名和配料文本，适合没有清晰图片时继续分析。',
+                initialMessage: AppLocalizations.of(context).camera_manualInputDesc,
               );
             },
             icon: const Icon(Icons.edit_note_rounded),
-            label: const Text('手动输入配料'),
+            label: Text(AppLocalizations.of(context).home_inputButton),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF2F7D32),
               side: const BorderSide(color: Color(0xFFD6E5D8)),
@@ -977,9 +977,9 @@ class _CameraPageState extends State<CameraPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '分析维度',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).camera_analysisDimensions,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Color(0xFF1F2937),
@@ -996,20 +996,20 @@ class _CameraPageState extends State<CameraPage> {
             children: [
               _buildAnalysisDimension(
                 icon: Icons.verified_user_outlined,
-                title: '合规性',
-                description: '检查配料和标签表达是否清晰，识别明显风险点。',
+                title: AppLocalizations.of(context).camera_complianceTitle,
+                description: AppLocalizations.of(context).camera_complianceDesc,
                 color: const Color(0xFF2563EB),
               ),
               _buildAnalysisDimension(
                 icon: Icons.factory_outlined,
-                title: '加工度',
-                description: '评估成分复杂度和加工程度，帮助判断天然性。',
+                title: AppLocalizations.of(context).camera_processingTitle,
+                description: AppLocalizations.of(context).camera_processingDesc,
                 color: const Color(0xFF7C3AED),
               ),
               _buildAnalysisDimension(
                 icon: Icons.tips_and_updates_outlined,
-                title: '饮食建议',
-                description: '结合整体结果给出可执行的日常食用建议。',
+                title: AppLocalizations.of(context).camera_dietAdviceTitle,
+                description: AppLocalizations.of(context).camera_dietAdviceDesc,
                 color: const Color(0xFFD97706),
               ),
             ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/analysis_history_item.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
@@ -64,7 +65,7 @@ class HistoryPageState extends State<HistoryPage> {
       });
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('加载历史失败: $e')));
+      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context).common_error}: $e')));
     }
   }
 
@@ -92,7 +93,7 @@ class HistoryPageState extends State<HistoryPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('删除成功')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).history_deleteSuccess)));
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -100,47 +101,49 @@ class HistoryPageState extends State<HistoryPage> {
       });
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('删除失败: $e')));
+      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context).error_deleteFailed}: $e')));
     }
   }
 
   ({Color color, Color softColor, String label}) _scoreTone(double score) {
+    final l10n = AppLocalizations.of(context);
     if (score >= 8) {
       return (
         color: const Color(0xFF1B8A5A),
         softColor: const Color(0xFFEAF8F1),
-        label: '优秀',
+        label: l10n.analysis_scoreExcellent,
       );
     }
     if (score >= 6) {
       return (
         color: const Color(0xFFD68C00),
         softColor: const Color(0xFFFFF4DA),
-        label: '良好',
+        label: l10n.analysis_scoreGood,
       );
     }
     if (score >= 4) {
       return (
         color: const Color(0xFFE56B00),
         softColor: const Color(0xFFFFEBDD),
-        label: '一般',
+        label: l10n.analysis_scoreFair,
       );
     }
     return (
       color: const Color(0xFFC73535),
       softColor: const Color(0xFFFEEBEC),
-      label: '关注',
+      label: l10n.analysis_scorePoor,
     );
   }
 
   String _sourceLabel(String sourceType) {
+    final l10n = AppLocalizations.of(context);
     switch (sourceType) {
       case 'image':
-        return '图片识别';
+        return l10n.history_sourceImage;
       case 'manual':
-        return '手动输入';
+        return l10n.history_sourceManual;
       default:
-        return '配料分析';
+        return l10n.history_sourceDefault;
     }
   }
 
@@ -159,6 +162,7 @@ class HistoryPageState extends State<HistoryPage> {
   }
 
   String _recordPreview(AnalysisHistoryItem item) {
+    final l10n = AppLocalizations.of(context);
     final assessment = item.result.overallAssessment.trim();
     if (assessment.isNotEmpty) return assessment;
 
@@ -166,10 +170,10 @@ class HistoryPageState extends State<HistoryPage> {
     if (recommendations.isNotEmpty) return recommendations;
 
     if (item.ingredientLines.isNotEmpty) {
-      return '识别到 ${item.ingredientLines.length} 项配料，查看详情了解逐项分析。';
+      return l10n.history_previewIngredients(item.ingredientLines.length);
     }
 
-    return '查看这次分析的完整配料解释与个性化提醒。';
+    return l10n.history_previewDefault;
   }
 
   Widget _buildMetricChip({
@@ -229,17 +233,17 @@ class HistoryPageState extends State<HistoryPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '分析历史',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).history_title,
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
               color: Color(0xFF163020),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            '下拉可刷新，左滑记录可删除。每条记录都保留评分、结论与配料级解释。',
+          Text(
+            AppLocalizations.of(context).history_description,
             style: TextStyle(
               fontSize: 13,
               height: 1.6,
@@ -253,18 +257,18 @@ class HistoryPageState extends State<HistoryPage> {
             children: [
               _buildMetricChip(
                 icon: Icons.inventory_2_outlined,
-                label: '累计 ',
-                value: '${_history.length} 条',
+                label: '',
+                value: AppLocalizations.of(context).history_metricTotal(_history.length),
               ),
               _buildMetricChip(
                 icon: Icons.favorite_outline,
-                label: '较优 ',
-                value: '$healthyCount 条',
+                label: '',
+                value: AppLocalizations.of(context).history_metricHealthy(healthyCount),
               ),
               _buildMetricChip(
                 icon: Icons.warning_amber_rounded,
-                label: '需关注 ',
-                value: '$attentionCount 条',
+                label: '',
+                value: AppLocalizations.of(context).history_metricAttention(attentionCount),
               ),
             ],
           ),
@@ -297,17 +301,17 @@ class HistoryPageState extends State<HistoryPage> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
-            '还没有分析历史',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).history_emptyTitle,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: Color(0xFF1F2937),
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            '先去上传一张配料表，系统会自动保存你的识别记录，后续可以回看每个配料的作用与整体结论。',
+          Text(
+            AppLocalizations.of(context).history_emptyDesc,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -341,19 +345,19 @@ class HistoryPageState extends State<HistoryPage> {
         return await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('确认删除'),
-                content: const Text('确定要删除这条分析记录吗？'),
+                title: Text(AppLocalizations.of(context).history_deleteTitle),
+                content: Text(AppLocalizations.of(context).history_deleteContent),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('取消'),
+                    child: Text(AppLocalizations.of(context).common_cancel),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFC73535),
                     ),
-                    child: const Text('删除'),
+                    child: Text(AppLocalizations.of(context).history_delete),
                   ),
                 ],
               ),
@@ -455,7 +459,7 @@ class HistoryPageState extends State<HistoryPage> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  item.foodName.trim().isEmpty ? '未命名商品' : item.foodName.trim(),
+                  item.foodName.trim().isEmpty ? AppLocalizations.of(context).history_unnamedProduct : item.foodName.trim(),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -494,7 +498,7 @@ class HistoryPageState extends State<HistoryPage> {
                     ),
                     _buildInfoPill(
                       icon: Icons.list_alt_rounded,
-                      text: '${_ingredientCount(item)} 项配料',
+                      text: AppLocalizations.of(context).history_ingredientCount(_ingredientCount(item)),
                     ),
                   ],
                 ),
@@ -554,21 +558,21 @@ class HistoryPageState extends State<HistoryPage> {
               child: const Icon(Icons.history_rounded, size: 36, color: Color(0xFF2F7D32)),
             ),
             const SizedBox(height: 18),
-            const Text(
-              '登录后查看分析历史',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+            Text(
+              AppLocalizations.of(context).history_loginPrompt,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
             ),
             const SizedBox(height: 10),
-            const Text(
-              '登录账号后，你的每次配料分析都会自动保存，方便随时回看和对比。',
+            Text(
+              AppLocalizations.of(context).history_loginDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
+              style: const TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _navigateToLogin,
               icon: const Icon(Icons.login_rounded, size: 18),
-              label: const Text('登录 / 注册'),
+              label: Text(AppLocalizations.of(context).history_loginButton),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F7D32),
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
@@ -671,11 +675,11 @@ class _HistoryLoadingScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
+          const SizedBox(
             width: 26,
             height: 26,
             child: CircularProgressIndicator(
@@ -683,10 +687,10 @@ class _HistoryLoadingScaffold extends StatelessWidget {
               color: Color(0xFF2F7D32),
             ),
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Text(
-            '正在同步历史记录',
-            style: TextStyle(
+            AppLocalizations.of(context).history_syncing,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Color(0xFF4B5563),

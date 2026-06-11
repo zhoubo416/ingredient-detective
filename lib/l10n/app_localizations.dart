@@ -329,6 +329,1074 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'获取分析结果失败'**
   String get error_analysisResultFailed;
+
+  /// No description provided for @home_startAnalysis.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始分析'**
+  String get home_startAnalysis;
+
+  /// No description provided for @home_history.
+  ///
+  /// In zh, this message translates to:
+  /// **'历史记录'**
+  String get home_history;
+
+  /// No description provided for @home_profile.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get home_profile;
+
+  /// No description provided for @home_tagline.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别配料，给出健康判断'**
+  String get home_tagline;
+
+  /// No description provided for @home_permissionTest.
+  ///
+  /// In zh, this message translates to:
+  /// **'权限测试'**
+  String get home_permissionTest;
+
+  /// No description provided for @home_analysisTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析'**
+  String get home_analysisTab;
+
+  /// No description provided for @home_historyTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'历史'**
+  String get home_historyTab;
+
+  /// No description provided for @camera_loginPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后解锁拍照分析与历史记录'**
+  String get camera_loginPrompt;
+
+  /// No description provided for @camera_loginRegister.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录/注册'**
+  String get camera_loginRegister;
+
+  /// No description provided for @camera_proExclusive.
+  ///
+  /// In zh, this message translates to:
+  /// **'Pro 会员专享'**
+  String get camera_proExclusive;
+
+  /// No description provided for @camera_proDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料分析功能仅对 Pro 会员开放，包括拍照分析、相册上传和手动输入配料。你仍然可以继续使用历史记录、个人资料等其他功能。'**
+  String get camera_proDescription;
+
+  /// No description provided for @camera_later.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后再说'**
+  String get camera_later;
+
+  /// No description provided for @camera_upgradePro.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级 Pro'**
+  String get camera_upgradePro;
+
+  /// No description provided for @camera_cropTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'框选配料表区域'**
+  String get camera_cropTitle;
+
+  /// No description provided for @camera_confirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get camera_confirm;
+
+  /// No description provided for @camera_ocrFailedMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张图片没有成功识别出配料文字。你可以重新拍清晰一点的配料表，或直接手动输入配料继续分析。'**
+  String get camera_ocrFailedMessage;
+
+  /// No description provided for @camera_ocrError.
+  ///
+  /// In zh, this message translates to:
+  /// **'OCR 识别失败'**
+  String get camera_ocrError;
+
+  /// No description provided for @camera_manualInputError.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入至少一项配料'**
+  String get camera_manualInputError;
+
+  /// No description provided for @camera_manualInputTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入配料'**
+  String get camera_manualInputTitle;
+
+  /// No description provided for @camera_imagePrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片: '**
+  String get camera_imagePrefix;
+
+  /// No description provided for @camera_productName.
+  ///
+  /// In zh, this message translates to:
+  /// **'产品名（可选）'**
+  String get camera_productName;
+
+  /// No description provided for @camera_ingredientsLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料内容'**
+  String get camera_ingredientsLabel;
+
+  /// No description provided for @camera_ingredientsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'例如：小麦粉，白砂糖，植物油，食盐，香精'**
+  String get camera_ingredientsHint;
+
+  /// No description provided for @camera_continueAnalysis.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续分析'**
+  String get camera_continueAnalysis;
+
+  /// No description provided for @camera_error.
+  ///
+  /// In zh, this message translates to:
+  /// **'错误'**
+  String get camera_error;
+
+  /// No description provided for @camera_preparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备分析'**
+  String get camera_preparing;
+
+  /// No description provided for @camera_whatYouGet.
+  ///
+  /// In zh, this message translates to:
+  /// **'你会得到什么'**
+  String get camera_whatYouGet;
+
+  /// No description provided for @camera_healthScoreTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'健康评分与总体判断'**
+  String get camera_healthScoreTitle;
+
+  /// No description provided for @camera_healthScoreDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'先看这款食品值不值得继续了解，再决定买不买。'**
+  String get camera_healthScoreDesc;
+
+  /// No description provided for @camera_ingredientAnalysisTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'逐项配料作用分析'**
+  String get camera_ingredientAnalysisTitle;
+
+  /// No description provided for @camera_ingredientAnalysisDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'不是只把名字识别出来，而是解释每个配料的实际意义。'**
+  String get camera_ingredientAnalysisDesc;
+
+  /// No description provided for @camera_healthReminderTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'结合健康信息的提醒'**
+  String get camera_healthReminderTitle;
+
+  /// No description provided for @camera_healthReminderDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'对控糖、减脂或慢病管理用户，提示会更有针对性。'**
+  String get camera_healthReminderDesc;
+
+  /// No description provided for @camera_proActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'Pro 已开通，拍照和文本分析已解锁'**
+  String get camera_proActive;
+
+  /// No description provided for @camera_proLocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号未开通 Pro，分析入口已锁定'**
+  String get camera_proLocked;
+
+  /// No description provided for @camera_upgrade.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级'**
+  String get camera_upgrade;
+
+  /// No description provided for @camera_takePhotoDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开拍照预览页，直接对准配料表后拍摄'**
+  String get camera_takePhotoDesc;
+
+  /// No description provided for @camera_recommended.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐'**
+  String get camera_recommended;
+
+  /// No description provided for @camera_fromGallery.
+  ///
+  /// In zh, this message translates to:
+  /// **'从相册选择'**
+  String get camera_fromGallery;
+
+  /// No description provided for @camera_galleryDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传已有包装图片，继续完成识别和分析'**
+  String get camera_galleryDesc;
+
+  /// No description provided for @camera_manualInputDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'你可以直接手动输入商品名和配料文本，适合没有清晰图片时继续分析。'**
+  String get camera_manualInputDesc;
+
+  /// No description provided for @camera_manualInputButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入配料'**
+  String get camera_manualInputButton;
+
+  /// No description provided for @camera_analysisDimensions.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析维度'**
+  String get camera_analysisDimensions;
+
+  /// No description provided for @camera_complianceTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规性'**
+  String get camera_complianceTitle;
+
+  /// No description provided for @camera_complianceDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查配料和标签表达是否清晰，识别明显风险点。'**
+  String get camera_complianceDesc;
+
+  /// No description provided for @camera_processingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'加工度'**
+  String get camera_processingTitle;
+
+  /// No description provided for @camera_processingDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'评估成分复杂度和加工程度，帮助判断天然性。'**
+  String get camera_processingDesc;
+
+  /// No description provided for @camera_dietAdviceTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'饮食建议'**
+  String get camera_dietAdviceTitle;
+
+  /// No description provided for @camera_dietAdviceDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'结合整体结果给出可执行的日常食用建议。'**
+  String get camera_dietAdviceDesc;
+
+  /// No description provided for @login_subtitleSignUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建账号后开始使用'**
+  String get login_subtitleSignUp;
+
+  /// No description provided for @login_subtitleSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后才能使用识别与分析功能'**
+  String get login_subtitleSignIn;
+
+  /// No description provided for @login_emailLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用邮箱登录'**
+  String get login_emailLogin;
+
+  /// No description provided for @login_emailLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱'**
+  String get login_emailLabel;
+
+  /// No description provided for @login_emailHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'name@example.com'**
+  String get login_emailHint;
+
+  /// No description provided for @login_emailRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入邮箱'**
+  String get login_emailRequired;
+
+  /// No description provided for @login_emailInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效邮箱'**
+  String get login_emailInvalid;
+
+  /// No description provided for @login_passwordLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码'**
+  String get login_passwordLabel;
+
+  /// No description provided for @login_passwordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少 6 位'**
+  String get login_passwordHint;
+
+  /// No description provided for @login_passwordRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入密码'**
+  String get login_passwordRequired;
+
+  /// No description provided for @login_passwordMinLength.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码至少需要 6 位'**
+  String get login_passwordMinLength;
+
+  /// No description provided for @login_confirmPasswordLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认密码'**
+  String get login_confirmPasswordLabel;
+
+  /// No description provided for @login_confirmPasswordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'再次输入密码'**
+  String get login_confirmPasswordHint;
+
+  /// No description provided for @login_confirmPasswordRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请再次输入密码'**
+  String get login_confirmPasswordRequired;
+
+  /// No description provided for @login_passwordsNotMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'两次输入的密码不一致'**
+  String get login_passwordsNotMatch;
+
+  /// No description provided for @login_forgotPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'忘记密码？'**
+  String get login_forgotPassword;
+
+  /// No description provided for @login_forgotPasswordTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'找回密码'**
+  String get login_forgotPasswordTitle;
+
+  /// No description provided for @login_forgotPasswordLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱'**
+  String get login_forgotPasswordLabel;
+
+  /// No description provided for @login_forgotPasswordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入你的注册邮箱'**
+  String get login_forgotPasswordHint;
+
+  /// No description provided for @login_forgotPasswordSend.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送重置邮件'**
+  String get login_forgotPasswordSend;
+
+  /// No description provided for @login_forgotPasswordInvalidEmail.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效的邮箱地址'**
+  String get login_forgotPasswordInvalidEmail;
+
+  /// No description provided for @login_signUpButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建账号'**
+  String get login_signUpButton;
+
+  /// No description provided for @login_signInButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录并进入应用'**
+  String get login_signInButton;
+
+  /// No description provided for @login_toggleSignUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有账号？去注册'**
+  String get login_toggleSignUp;
+
+  /// No description provided for @login_toggleSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有账号？去登录'**
+  String get login_toggleSignIn;
+
+  /// No description provided for @login_agreementSignUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册即表示你已阅读并同意'**
+  String get login_agreementSignUp;
+
+  /// No description provided for @login_agreementSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续登录即表示你已阅读并同意'**
+  String get login_agreementSignIn;
+
+  /// No description provided for @login_termsOfService.
+  ///
+  /// In zh, this message translates to:
+  /// **'《用户协议》'**
+  String get login_termsOfService;
+
+  /// No description provided for @login_privacyPolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'《隐私政策》'**
+  String get login_privacyPolicy;
+
+  /// No description provided for @login_and.
+  ///
+  /// In zh, this message translates to:
+  /// **'与'**
+  String get login_and;
+
+  /// No description provided for @login_icp.
+  ///
+  /// In zh, this message translates to:
+  /// **'鲁ICP备2026019011号-2A'**
+  String get login_icp;
+
+  /// No description provided for @login_googleFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Google 登录未成功，请重试'**
+  String get login_googleFailed;
+
+  /// No description provided for @login_appleFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Apple 登录未成功，请重试'**
+  String get login_appleFailed;
+
+  /// No description provided for @analysis_scoreExcellent.
+  ///
+  /// In zh, this message translates to:
+  /// **'优秀'**
+  String get analysis_scoreExcellent;
+
+  /// No description provided for @analysis_scoreGood.
+  ///
+  /// In zh, this message translates to:
+  /// **'良好'**
+  String get analysis_scoreGood;
+
+  /// No description provided for @analysis_scoreFair.
+  ///
+  /// In zh, this message translates to:
+  /// **'一般'**
+  String get analysis_scoreFair;
+
+  /// No description provided for @analysis_scorePoor.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注'**
+  String get analysis_scorePoor;
+
+  /// No description provided for @analysis_ingredientCaution.
+  ///
+  /// In zh, this message translates to:
+  /// **'需关注'**
+  String get analysis_ingredientCaution;
+
+  /// No description provided for @analysis_ingredientAdditive.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加剂'**
+  String get analysis_ingredientAdditive;
+
+  /// No description provided for @analysis_ingredientNormal.
+  ///
+  /// In zh, this message translates to:
+  /// **'常规'**
+  String get analysis_ingredientNormal;
+
+  /// No description provided for @analysis_unknownFood.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知食品'**
+  String get analysis_unknownFood;
+
+  /// No description provided for @analysis_pendingModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'待模型返回'**
+  String get analysis_pendingModel;
+
+  /// No description provided for @analysis_processingLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'加工 '**
+  String get analysis_processingLabel;
+
+  /// No description provided for @analysis_resultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析结果'**
+  String get analysis_resultTitle;
+
+  /// No description provided for @analysis_ingredientSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料信息'**
+  String get analysis_ingredientSection;
+
+  /// No description provided for @analysis_fieldFunction.
+  ///
+  /// In zh, this message translates to:
+  /// **'作用分析'**
+  String get analysis_fieldFunction;
+
+  /// No description provided for @analysis_fieldNutrition.
+  ///
+  /// In zh, this message translates to:
+  /// **'营养价值'**
+  String get analysis_fieldNutrition;
+
+  /// No description provided for @analysis_fieldComplianceProcessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规/加工'**
+  String get analysis_fieldComplianceProcessing;
+
+  /// No description provided for @analysis_fieldRisk.
+  ///
+  /// In zh, this message translates to:
+  /// **'风险提示'**
+  String get analysis_fieldRisk;
+
+  /// No description provided for @analysis_fieldAdvice.
+  ///
+  /// In zh, this message translates to:
+  /// **'建议'**
+  String get analysis_fieldAdvice;
+
+  /// No description provided for @analysis_expandAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开全部配料'**
+  String get analysis_expandAll;
+
+  /// No description provided for @analysis_collapseAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起配料明细'**
+  String get analysis_collapseAll;
+
+  /// No description provided for @analysis_itemsRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项配料未展开'**
+  String analysis_itemsRemaining(Object count);
+
+  /// No description provided for @analysis_generatingDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细配料分析生成中，请稍候刷新。'**
+  String get analysis_generatingDetails;
+
+  /// No description provided for @analysis_noDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂未返回详细配料明细。'**
+  String get analysis_noDetails;
+
+  /// No description provided for @analysis_detailFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细分析生成失败'**
+  String get analysis_detailFailed;
+
+  /// No description provided for @analysis_detailGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在补充详细配料分析'**
+  String get analysis_detailGenerating;
+
+  /// No description provided for @analysis_detailError.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细结果刷新异常'**
+  String get analysis_detailError;
+
+  /// No description provided for @analysis_detailFailedMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型没有返回可用的结构化结果，请重新发起分析。'**
+  String get analysis_detailFailedMessage;
+
+  /// No description provided for @analysis_detailGeneratingMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统已经返回初步结论，正在继续补全每个配料的作用分析。你可以停留在此页等待，也可以手动刷新。'**
+  String get analysis_detailGeneratingMessage;
+
+  /// No description provided for @analysis_detailErrorMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近一次刷新没有成功，但不会影响已展示的结果。可以稍后再次刷新。'**
+  String get analysis_detailErrorMessage;
+
+  /// No description provided for @analysis_generating.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成中'**
+  String get analysis_generating;
+
+  /// No description provided for @analysis_refetch.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新获取结果'**
+  String get analysis_refetch;
+
+  /// No description provided for @analysis_refreshDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新详细结果'**
+  String get analysis_refreshDetails;
+
+  /// No description provided for @analysis_extraInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'补充说明'**
+  String get analysis_extraInfo;
+
+  /// No description provided for @analysis_extraDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'这里展示额外的宣称分析与结果刷新状态。'**
+  String get analysis_extraDesc;
+
+  /// No description provided for @analysis_disclaimer.
+  ///
+  /// In zh, this message translates to:
+  /// **'免责声明'**
+  String get analysis_disclaimer;
+
+  /// No description provided for @analysis_disclaimerContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'本分析由 AI 模型生成，仅供参考，不构成医疗建议。\n食品添加剂评估依据《GB 2760-2024 食品添加剂使用标准》。\n营养成分参考《中国居民膳食指南（2022）》。\n如有特殊健康状况，请咨询专业医生或营养师。'**
+  String get analysis_disclaimerContent;
+
+  /// No description provided for @analysis_reportClaimTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'宣称分析'**
+  String get analysis_reportClaimTitle;
+
+  /// No description provided for @analysis_reportPollTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'轮询状态'**
+  String get analysis_reportPollTitle;
+
+  /// No description provided for @analysis_reportPollError.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近一次刷新错误'**
+  String get analysis_reportPollError;
+
+  /// No description provided for @analysis_reportDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细分析状态'**
+  String get analysis_reportDetailTitle;
+
+  /// No description provided for @analysis_reportDetailError.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细配料分析失败'**
+  String get analysis_reportDetailError;
+
+  /// No description provided for @analysis_labelCompliance.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规'**
+  String get analysis_labelCompliance;
+
+  /// No description provided for @analysis_labelProcessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'加工'**
+  String get analysis_labelProcessing;
+
+  /// No description provided for @history_sourceImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片识别'**
+  String get history_sourceImage;
+
+  /// No description provided for @history_sourceManual.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入'**
+  String get history_sourceManual;
+
+  /// No description provided for @history_sourceDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料分析'**
+  String get history_sourceDefault;
+
+  /// No description provided for @history_title.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析历史'**
+  String get history_title;
+
+  /// No description provided for @history_description.
+  ///
+  /// In zh, this message translates to:
+  /// **'下拉可刷新，左滑记录可删除。每条记录都保留评分、结论与配料级解释。'**
+  String get history_description;
+
+  /// No description provided for @history_metricTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'累计 {count} 条'**
+  String history_metricTotal(Object count);
+
+  /// No description provided for @history_metricHealthy.
+  ///
+  /// In zh, this message translates to:
+  /// **'较优 {count} 条'**
+  String history_metricHealthy(Object count);
+
+  /// No description provided for @history_metricAttention.
+  ///
+  /// In zh, this message translates to:
+  /// **'需关注 {count} 条'**
+  String history_metricAttention(Object count);
+
+  /// No description provided for @history_emptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有分析历史'**
+  String get history_emptyTitle;
+
+  /// No description provided for @history_emptyDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'先去上传一张配料表，系统会自动保存你的识别记录，后续可以回看每个配料的作用与整体结论。'**
+  String get history_emptyDesc;
+
+  /// No description provided for @history_deleteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认删除'**
+  String get history_deleteTitle;
+
+  /// No description provided for @history_deleteContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要删除这条分析记录吗？'**
+  String get history_deleteContent;
+
+  /// No description provided for @history_delete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get history_delete;
+
+  /// No description provided for @history_deleteSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除成功'**
+  String get history_deleteSuccess;
+
+  /// No description provided for @history_unnamedProduct.
+  ///
+  /// In zh, this message translates to:
+  /// **'未命名商品'**
+  String get history_unnamedProduct;
+
+  /// No description provided for @history_ingredientCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项配料'**
+  String history_ingredientCount(Object count);
+
+  /// No description provided for @history_loginPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后查看分析历史'**
+  String get history_loginPrompt;
+
+  /// No description provided for @history_loginDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录账号后，你的每次配料分析都会自动保存，方便随时回看和对比。'**
+  String get history_loginDesc;
+
+  /// No description provided for @history_loginButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 / 注册'**
+  String get history_loginButton;
+
+  /// No description provided for @history_syncing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在同步历史记录'**
+  String get history_syncing;
+
+  /// No description provided for @history_previewIngredients.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别到 {count} 项配料，查看详情了解逐项分析。'**
+  String history_previewIngredients(Object count);
+
+  /// No description provided for @history_previewDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看这次分析的完整配料解释与个性化提醒。'**
+  String get history_previewDefault;
+
+  /// No description provided for @subscription_purchaseCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买已取消'**
+  String get subscription_purchaseCancelled;
+
+  /// No description provided for @subscription_purchaseFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买失败，请稍后重试'**
+  String get subscription_purchaseFailed;
+
+  /// No description provided for @subscription_purchaseError.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买失败'**
+  String get subscription_purchaseError;
+
+  /// No description provided for @subscription_restoreSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买已恢复'**
+  String get subscription_restoreSuccess;
+
+  /// No description provided for @subscription_restoreNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到可恢复的购买记录'**
+  String get subscription_restoreNotFound;
+
+  /// No description provided for @subscription_restoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复购买失败，请稍后重试'**
+  String get subscription_restoreFailed;
+
+  /// No description provided for @subscription_restoreError.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复购买失败'**
+  String get subscription_restoreError;
+
+  /// No description provided for @subscription_planAnnual.
+  ///
+  /// In zh, this message translates to:
+  /// **'年度会员'**
+  String get subscription_planAnnual;
+
+  /// No description provided for @subscription_planAnnualDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'全年无限次拍照分析、相册上传和手动输入配料，含个性化健康提醒'**
+  String get subscription_planAnnualDesc;
+
+  /// No description provided for @subscription_planQuarterly.
+  ///
+  /// In zh, this message translates to:
+  /// **'季度会员'**
+  String get subscription_planQuarterly;
+
+  /// No description provided for @subscription_planQuarterlyDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'三个月无限次拍照分析、相册上传和手动输入配料'**
+  String get subscription_planQuarterlyDesc;
+
+  /// No description provided for @subscription_planMonthly.
+  ///
+  /// In zh, this message translates to:
+  /// **'月度会员'**
+  String get subscription_planMonthly;
+
+  /// No description provided for @subscription_planMonthlyDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'无限次拍照分析、相册上传和手动输入配料'**
+  String get subscription_planMonthlyDesc;
+
+  /// No description provided for @subscription_planDurationYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'1年'**
+  String get subscription_planDurationYear;
+
+  /// No description provided for @subscription_planDurationQuarter.
+  ///
+  /// In zh, this message translates to:
+  /// **'3个月'**
+  String get subscription_planDurationQuarter;
+
+  /// No description provided for @subscription_planDurationMonth.
+  ///
+  /// In zh, this message translates to:
+  /// **'1个月'**
+  String get subscription_planDurationMonth;
+
+  /// No description provided for @subscription_bestValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'最划算'**
+  String get subscription_bestValue;
+
+  /// No description provided for @subscription_unitDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'天'**
+  String get subscription_unitDay;
+
+  /// No description provided for @subscription_unitWeek.
+  ///
+  /// In zh, this message translates to:
+  /// **'周'**
+  String get subscription_unitWeek;
+
+  /// No description provided for @subscription_unitMonth.
+  ///
+  /// In zh, this message translates to:
+  /// **'个月'**
+  String get subscription_unitMonth;
+
+  /// No description provided for @subscription_unitYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'年'**
+  String get subscription_unitYear;
+
+  /// No description provided for @subscription_trialPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'免费试用 '**
+  String get subscription_trialPrefix;
+
+  /// No description provided for @subscription_title.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级到 配料侦探 Pro'**
+  String get subscription_title;
+
+  /// No description provided for @subscription_loadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载订阅选项'**
+  String get subscription_loadError;
+
+  /// No description provided for @subscription_retryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请稍后重试'**
+  String get subscription_retryHint;
+
+  /// No description provided for @subscription_infoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'订阅须知'**
+  String get subscription_infoTitle;
+
+  /// No description provided for @subscription_infoContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'订阅后可解锁：拍照分析、相册上传分析、手动输入配料分析。\n确认购买后，将从你的 iTunes 账户扣款。订阅会在当前周期结束前 24 小时内自动续费，你可以在 iTunes 账户设置中管理或取消自动续费。'**
+  String get subscription_infoContent;
+
+  /// No description provided for @subscription_termsOfService.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户协议'**
+  String get subscription_termsOfService;
+
+  /// No description provided for @subscription_privacyPolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私政策'**
+  String get subscription_privacyPolicy;
+
+  /// No description provided for @subscription_restorePurchases.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复购买'**
+  String get subscription_restorePurchases;
+
+  /// No description provided for @subscription_trialRenewal.
+  ///
+  /// In zh, this message translates to:
+  /// **'{trialInfo}，之后按 {price} 续费，可随时取消'**
+  String subscription_trialRenewal(Object price, Object trialInfo);
+
+  /// No description provided for @subscription_subscribeNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即订阅'**
+  String get subscription_subscribeNow;
 }
 
 class _AppLocalizationsDelegate

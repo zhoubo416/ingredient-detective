@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/api_config.dart';
+import '../l10n/app_localizations.dart';
 import '../models/auth_feedback.dart';
 import '../services/auth_service.dart';
 import 'home_page.dart';
@@ -61,7 +62,7 @@ class _LoginPageState extends State<LoginPage> {
         _navigateAfterLogin();
       } else {
         setState(() {
-          _message = 'Google 登录未成功，请重试';
+          _message = AppLocalizations.of(context).login_googleFailed;
         });
       }
     } catch (e) {
@@ -91,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
         _navigateAfterLogin();
       } else {
         setState(() {
-          _message = 'Apple 登录未成功，请重试';
+          _message = AppLocalizations.of(context).login_appleFailed;
         });
       }
     } catch (e) {
@@ -112,23 +113,23 @@ class _LoginPageState extends State<LoginPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('找回密码'),
+        title: Text(AppLocalizations.of(context).login_forgotPasswordTitle),
         content: TextField(
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: '邮箱',
-            hintText: '输入你的注册邮箱',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).login_forgotPasswordLabel,
+            hintText: AppLocalizations.of(context).login_forgotPasswordHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(context).common_cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('发送重置邮件'),
+            child: Text(AppLocalizations.of(context).login_forgotPasswordSend),
           ),
         ],
       ),
@@ -137,7 +138,7 @@ class _LoginPageState extends State<LoginPage> {
     if (result != true) return;
     final email = emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _message = '请输入有效的邮箱地址');
+      setState(() => _message = AppLocalizations.of(context).login_forgotPasswordInvalidEmail);
       return;
     }
 
@@ -166,7 +167,7 @@ class _LoginPageState extends State<LoginPage> {
 
     // Extra check: confirm password must match on sign up
     if (_isSignUp && _passwordController.text != _confirmPasswordController.text) {
-      setState(() => _message = '两次输入的密码不一致');
+      setState(() => _message = AppLocalizations.of(context).login_passwordsNotMatch);
       return;
     }
 
@@ -237,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
                           Icon(Icons.restaurant_menu, size: 32, color: Colors.green[800]),
                           const SizedBox(width: 12),
                           Text(
-                            '配料侦探',
+                            AppLocalizations.of(context).home_title,
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.green[800],
@@ -247,7 +248,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _isSignUp ? '创建账号后开始使用' : '登录后才能使用识别与分析功能',
+                        _isSignUp ? AppLocalizations.of(context).login_subtitleSignUp : AppLocalizations.of(context).login_subtitleSignIn,
                         style: TextStyle(color: Colors.grey[700], fontSize: 16),
                       ),
                       const SizedBox(height: 32),
@@ -256,7 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                           Expanded(child: Divider(color: Colors.grey[300])),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('使用邮箱登录', style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                            child: Text(AppLocalizations.of(context).login_emailLogin, style: TextStyle(color: Colors.grey[500], fontSize: 12)),
                           ),
                           Expanded(child: Divider(color: Colors.grey[300])),
                         ],
@@ -271,18 +272,18 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
-                                labelText: '邮箱',
-                                hintText: 'name@example.com',
+                                labelText: AppLocalizations.of(context).login_emailLabel,
+                                hintText: AppLocalizations.of(context).login_emailHint,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                                 fillColor: Colors.white,
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return '请输入邮箱';
+                                  return AppLocalizations.of(context).login_emailRequired;
                                 }
                                 if (!value.contains('@')) {
-                                  return '请输入有效邮箱';
+                                  return AppLocalizations.of(context).login_emailInvalid;
                                 }
                                 return null;
                               },
@@ -292,8 +293,8 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _passwordController,
                               obscureText: _obscurePassword,
                               decoration: InputDecoration(
-                                labelText: '密码',
-                                hintText: '至少 6 位',
+                                labelText: AppLocalizations.of(context).login_passwordLabel,
+                                hintText: AppLocalizations.of(context).login_passwordHint,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                                 fillColor: Colors.white,
@@ -307,10 +308,10 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return '请输入密码';
+                                  return AppLocalizations.of(context).login_passwordRequired;
                                 }
                                 if (value.length < 6) {
-                                  return '密码至少需要 6 位';
+                                  return AppLocalizations.of(context).login_passwordMinLength;
                                 }
                                 return null;
                               },
@@ -321,8 +322,8 @@ class _LoginPageState extends State<LoginPage> {
                                 controller: _confirmPasswordController,
                                 obscureText: _obscureConfirmPassword,
                                 decoration: InputDecoration(
-                                  labelText: '确认密码',
-                                  hintText: '再次输入密码',
+                                  labelText: AppLocalizations.of(context).login_confirmPasswordLabel,
+                                  hintText: AppLocalizations.of(context).login_confirmPasswordHint,
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   filled: true,
                                   fillColor: Colors.white,
@@ -336,10 +337,10 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return '请再次输入密码';
+                                    return AppLocalizations.of(context).login_confirmPasswordRequired;
                                   }
                                   if (value != _passwordController.text) {
-                                    return '两次输入的密码不一致';
+                                    return AppLocalizations.of(context).login_passwordsNotMatch;
                                   }
                                   return null;
                                 },
@@ -351,7 +352,7 @@ class _LoginPageState extends State<LoginPage> {
                                 child: TextButton(
                                   onPressed: _isSubmitting ? null : _handleForgotPassword,
                                   child: Text(
-                                    '忘记密码？',
+                                    AppLocalizations.of(context).login_forgotPassword,
                                     style: TextStyle(color: Colors.grey[600], fontSize: 13),
                                   ),
                                 ),
@@ -391,7 +392,7 @@ class _LoginPageState extends State<LoginPage> {
                                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                     )
                                   : Text(
-                                      _isSignUp ? '创建账号' : '登录并进入应用',
+                                      _isSignUp ? AppLocalizations.of(context).login_signUpButton : AppLocalizations.of(context).login_signInButton,
                                       style: const TextStyle(fontSize: 16),
                                     ),
                             ),
@@ -408,14 +409,14 @@ class _LoginPageState extends State<LoginPage> {
                                   });
                                 },
                                 child: Text(
-                                  _isSignUp ? '已有账号？去登录' : '没有账号？去注册',
+                                  _isSignUp ? AppLocalizations.of(context).login_toggleSignIn : AppLocalizations.of(context).login_toggleSignUp,
                                   style: TextStyle(color: Colors.green[700]),
                                 ),
                               ),
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              _isSignUp ? '注册即表示你已阅读并同意' : '继续登录即表示你已阅读并同意',
+                              _isSignUp ? AppLocalizations.of(context).login_agreementSignUp : AppLocalizations.of(context).login_agreementSignIn,
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.grey[500], fontSize: 12),
                             ),
@@ -429,9 +430,9 @@ class _LoginPageState extends State<LoginPage> {
                                       MaterialPageRoute(builder: (context) => const TermsOfServicePage()),
                                     );
                                   },
-                                  child: const Text('《用户协议》', style: TextStyle(fontSize: 12)),
+                                  child: Text(AppLocalizations.of(context).login_termsOfService, style: const TextStyle(fontSize: 12)),
                                 ),
-                                const Text('与', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                Text(AppLocalizations.of(context).login_and, style: const TextStyle(color: Colors.grey, fontSize: 12)),
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
@@ -439,7 +440,7 @@ class _LoginPageState extends State<LoginPage> {
                                       MaterialPageRoute(builder: (context) => const PrivacyPolicyPage()),
                                     );
                                   },
-                                  child: const Text('《隐私政策》', style: TextStyle(fontSize: 12)),
+                                  child: Text(AppLocalizations.of(context).login_privacyPolicy, style: const TextStyle(fontSize: 12)),
                                 ),
                               ],
                             ),
@@ -452,7 +453,7 @@ class _LoginPageState extends State<LoginPage> {
                                 }
                               },
                               child: Text(
-                                '鲁ICP备2026019011号-2A',
+                                AppLocalizations.of(context).login_icp,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: Colors.grey[400], fontSize: 11),
                               ),

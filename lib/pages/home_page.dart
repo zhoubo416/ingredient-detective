@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/app_localizations.dart';
 import 'camera_page.dart';
 import 'history_page.dart';
 import 'permission_test_page.dart';
@@ -44,14 +45,23 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  static const _titles = ['开始分析', '历史记录', '我的'];
+  String _getTitle(int index) {
+    final l10n = AppLocalizations.of(context);
+    switch (index) {
+      case 0: return l10n.home_startAnalysis;
+      case 1: return l10n.home_history;
+      case 2: return l10n.home_profile;
+      default: return '';
+    }
+  }
 
   Widget _buildAppBarTitle() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _titles[_currentIndex],
+          _getTitle(_currentIndex),
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -59,9 +69,9 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
-          '配料侦探',
-          style: TextStyle(fontSize: 12, color: Color(0xFF5D7762)),
+        Text(
+          l10n.home_title,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF5D7762)),
         ),
       ],
     );
@@ -94,44 +104,44 @@ class _HomePageState extends State<HomePage> {
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: const Color(0xFFE2EDE2)),
           ),
-          child: const Column(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.eco_rounded, color: Color(0xFF2F7D32)),
-              SizedBox(height: 10),
+              const Icon(Icons.eco_rounded, color: Color(0xFF2F7D32)),
+              const SizedBox(height: 10),
               Text(
-                '配料侦探',
-                style: TextStyle(
+                AppLocalizations.of(context).home_title,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF111827),
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
-                '识别配料，给出健康判断',
-                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                AppLocalizations.of(context).home_tagline,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
               ),
             ],
           ),
         ),
       ),
-      destinations: const [
+      destinations: [
         NavigationRailDestination(
-          icon: Icon(Icons.camera_alt_outlined),
-          selectedIcon: Icon(Icons.camera_alt),
-          label: Text('开始分析'),
+          icon: const Icon(Icons.camera_alt_outlined),
+          selectedIcon: const Icon(Icons.camera_alt),
+          label: Text(AppLocalizations.of(context).home_startAnalysis),
         ),
         NavigationRailDestination(
-          icon: Icon(Icons.history_outlined),
-          selectedIcon: Icon(Icons.history),
-          label: Text('历史记录'),
+          icon: const Icon(Icons.history_outlined),
+          selectedIcon: const Icon(Icons.history),
+          label: Text(AppLocalizations.of(context).home_history),
         ),
         NavigationRailDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
-          label: Text('我的'),
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person),
+          label: Text(AppLocalizations.of(context).home_profile),
         ),
       ],
       trailing: Expanded(
@@ -149,7 +159,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
               icon: const Icon(Icons.security_rounded),
-              tooltip: '权限测试',
+              tooltip: AppLocalizations.of(context).home_permissionTest,
             ),
           ),
         ),
@@ -187,7 +197,7 @@ class _HomePageState extends State<HomePage> {
                         );
                       },
                       icon: const Icon(Icons.security_rounded),
-                      tooltip: '权限测试',
+                      tooltip: AppLocalizations.of(context).home_permissionTest,
                     ),
                   ],
           ),
@@ -236,21 +246,21 @@ class _HomePageState extends State<HomePage> {
                   backgroundColor: Colors.white,
                   indicatorColor: const Color(0xFFDFF1E0),
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
                       icon: Icon(Icons.camera_alt_outlined),
                       selectedIcon: Icon(Icons.camera_alt),
-                      label: '分析',
+                      label: AppLocalizations.of(context).home_analysisTab,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.history_outlined),
                       selectedIcon: Icon(Icons.history),
-                      label: '历史',
+                      label: AppLocalizations.of(context).home_historyTab,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline),
                       selectedIcon: Icon(Icons.person),
-                      label: '我的',
+                      label: AppLocalizations.of(context).home_profile,
                     ),
                   ],
                 ),

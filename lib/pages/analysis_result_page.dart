@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/ingredient_analysis.dart';
 import '../services/backend_api_service.dart';
 import 'login_page.dart';
@@ -203,27 +204,28 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   }
 
   String _reportMarkdown() {
+    final l10n = AppLocalizations.of(context);
     final buffer = StringBuffer();
 
     if (_result.claims.assessment.trim().isNotEmpty) {
       buffer
-        ..writeln('## 宣称分析')
+        ..writeln('## ${l10n.analysis_reportClaimTitle}')
         ..writeln(_result.claims.assessment.trim())
         ..writeln();
     }
 
     if (_pollError != null && _pollError!.trim().isNotEmpty) {
       buffer
-        ..writeln('## 轮询状态')
-        ..writeln('- 最近一次刷新错误: ${_pollError!.trim()}')
+        ..writeln('## ${l10n.analysis_reportPollTitle}')
+        ..writeln('- ${l10n.analysis_reportPollError}: ${_pollError!.trim()}')
         ..writeln();
     }
 
     if (_result.detailedStatus == 'failed' &&
         _result.detailedError.trim().isNotEmpty) {
       buffer
-        ..writeln('## 详细分析状态')
-        ..writeln('- 详细配料分析失败: ${_result.detailedError.trim()}')
+        ..writeln('## ${l10n.analysis_reportDetailTitle}')
+        ..writeln('- ${l10n.analysis_reportDetailError}: ${_result.detailedError.trim()}')
         ..writeln();
     }
 
@@ -232,7 +234,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
   String _safeValue(String value) {
     final text = value.trim();
-    return text.isEmpty ? '待模型返回' : text;
+    return text.isEmpty ? AppLocalizations.of(context).analysis_pendingModel : text;
   }
 
   String? _nonEmptyOrNull(String value) {
@@ -241,42 +243,44 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   }
 
   ({Color color, Color softColor, String label}) _scoreTone(double score) {
+    final l10n = AppLocalizations.of(context);
     if (score >= 8) {
       return (
         color: const Color(0xFF1B8A5A),
         softColor: const Color(0xFFEAF8F1),
-        label: '优秀',
+        label: l10n.analysis_scoreExcellent,
       );
     }
     if (score >= 6) {
       return (
         color: const Color(0xFFD68C00),
         softColor: const Color(0xFFFFF4DA),
-        label: '良好',
+        label: l10n.analysis_scoreGood,
       );
     }
     if (score >= 4) {
       return (
         color: const Color(0xFFE56B00),
         softColor: const Color(0xFFFFEBDD),
-        label: '一般',
+        label: l10n.analysis_scoreFair,
       );
     }
     return (
       color: const Color(0xFFC73535),
       softColor: const Color(0xFFFEEBEC),
-      label: '关注',
+      label: l10n.analysis_scorePoor,
     );
   }
 
   ({Color color, Color softColor, String label}) _ingredientTone(
     IngredientAnalysis ingredient,
   ) {
+    final l10n = AppLocalizations.of(context);
     if (ingredient.riskLevel == 'caution') {
       return (
         color: const Color(0xFFC2410C),
         softColor: const Color(0xFFFFEDD5),
-        label: '需关注',
+        label: l10n.analysis_ingredientCaution,
       );
     }
 
@@ -284,14 +288,14 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       return (
         color: const Color(0xFFB45309),
         softColor: const Color(0xFFFEF3C7),
-        label: '添加剂',
+        label: l10n.analysis_ingredientAdditive,
       );
     }
 
     return (
       color: const Color(0xFF2F7D32),
       softColor: const Color(0xFFEAF8F1),
-      label: '常规',
+      label: l10n.analysis_ingredientNormal,
     );
   }
 
@@ -380,7 +384,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   Widget _buildSummaryHero() {
     final foodName = _result.foodName.trim().isNotEmpty
         ? _result.foodName
-        : '未知食品';
+        : AppLocalizations.of(context).analysis_unknownFood;
     final tone = _scoreTone(_result.healthScore);
     final reminderAdvice = _reminderAdvice();
 
@@ -439,7 +443,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         ),
                         _buildStatusChip(
                           icon: Icons.precision_manufacturing_outlined,
-                          label: '加工 ',
+                          label: AppLocalizations.of(context).analysis_processingLabel,
                           value: _safeValue(_result.processing.level),
                           color: const Color(0xFF5B6FA8),
                         ),
@@ -535,9 +539,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     final negativeImpact = _nonEmptyOrNull(ingredient.negativeImpact);
     final actionableAdvice = _nonEmptyOrNull(ingredient.actionableAdvice);
 
+    final l10n = AppLocalizations.of(context);
     final complianceAndProcessing = [
-      if (hasCompliance) '合规: ${ingredient.complianceStatus.trim()}',
-      if (hasProcessing) '加工: ${ingredient.processingLevel.trim()}',
+      if (hasCompliance) '${l10n.analysis_labelCompliance}: ${ingredient.complianceStatus.trim()}',
+      if (hasProcessing) '${l10n.analysis_labelProcessing}: ${ingredient.processingLevel.trim()}',
     ].join(' · ');
 
     final riskSummary = [
@@ -622,36 +627,36 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           ),
           const SizedBox(height: 12),
           _buildIngredientField(
-            label: '作用分析',
+            label: AppLocalizations.of(context).analysis_fieldFunction,
             content: _safeValue(ingredient.function),
-            emphasis: tone.label == '需关注',
+            emphasis: tone.label == AppLocalizations.of(context).analysis_ingredientCaution,
           ),
           if (hasNutrition) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: '营养价值',
+              label: AppLocalizations.of(context).analysis_fieldNutrition,
               content: ingredient.nutritionalValue.trim(),
             ),
           ],
           if (complianceAndProcessing.isNotEmpty) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: '合规/加工',
+              label: AppLocalizations.of(context).analysis_fieldComplianceProcessing,
               content: complianceAndProcessing,
             ),
           ],
           if (riskSummary.isNotEmpty) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: '风险提示',
+              label: AppLocalizations.of(context).analysis_fieldRisk,
               content: riskSummary,
-              emphasis: tone.label != '常规',
+              emphasis: tone.label != AppLocalizations.of(context).analysis_ingredientNormal,
             ),
           ],
           if (actionableAdvice != null) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: '建议',
+              label: AppLocalizations.of(context).analysis_fieldAdvice,
               content: actionableAdvice,
               emphasis: true,
             ),
@@ -662,7 +667,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   }
 
   Widget _buildExpandButton({bool prominent = false}) {
-    final label = _showAllIngredients ? '收起配料明细' : '展开全部配料';
+    final l10n = AppLocalizations.of(context);
+    final label = _showAllIngredients ? l10n.analysis_collapseAll : l10n.analysis_expandAll;
 
     if (prominent) {
       return FilledButton.tonalIcon(
@@ -761,10 +767,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '配料信息',
-                  style: TextStyle(
+                  AppLocalizations.of(context).analysis_ingredientSection,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF111827),
@@ -793,7 +799,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 border: Border.all(color: const Color(0xFFE1ECE3)),
               ),
               child: Text(
-                _isPolling ? '详细配料分析生成中，请稍候刷新。' : '暂未返回详细配料明细。',
+                _isPolling ? AppLocalizations.of(context).analysis_generatingDetails : AppLocalizations.of(context).analysis_noDetails,
                 style: const TextStyle(
                   fontSize: 13,
                   height: 1.6,
@@ -807,7 +813,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  '还有 ${_result.ingredients.length - 3} 项配料未展开',
+                  AppLocalizations.of(context).analysis_itemsRemaining(_result.ingredients.length - 3),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -829,18 +835,19 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         : _pollError == null
         ? const Color(0xFF2563EB)
         : const Color(0xFFC73535);
+    final l10n = AppLocalizations.of(context);
     final title = hasFailure
-        ? '详细分析生成失败'
+        ? l10n.analysis_detailFailed
         : _pollError == null
-        ? '正在补充详细配料分析'
-        : '详细结果刷新异常';
+        ? l10n.analysis_detailGenerating
+        : l10n.analysis_detailError;
     final content = hasFailure
         ? (_result.detailedError.trim().isNotEmpty
               ? _result.detailedError.trim()
-              : '模型没有返回可用的结构化结果，请重新发起分析。')
+              : l10n.analysis_detailFailedMessage)
         : _pollError == null
-        ? '系统已经返回初步结论，正在继续补全每个配料的作用分析。你可以停留在此页等待，也可以手动刷新。'
-        : '最近一次刷新没有成功，但不会影响已展示的结果。可以稍后再次刷新。';
+        ? l10n.analysis_detailGeneratingMessage
+        : l10n.analysis_detailErrorMessage;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -908,10 +915,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             ),
             label: Text(
               _isPolling
-                  ? '生成中'
+                  ? AppLocalizations.of(context).analysis_generating
                   : hasFailure
-                  ? '重新获取结果'
-                  : '刷新详细结果',
+                  ? AppLocalizations.of(context).analysis_refetch
+                  : AppLocalizations.of(context).analysis_refreshDetails,
             ),
             style: FilledButton.styleFrom(
               foregroundColor: const Color(0xFF1D4ED8),
@@ -955,10 +962,12 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   }
 
   IconData _sectionIcon(String title) {
-    if (title.contains('配料')) return Icons.science_outlined;
-    if (title.contains('建议')) return Icons.lightbulb_outline_rounded;
-    if (title.contains('宣称')) return Icons.campaign_outlined;
-    if (title.contains('轮询')) return Icons.sync_problem_rounded;
+    final l10n = AppLocalizations.of(context);
+    if (title.contains(l10n.analysis_ingredientSection) ||
+        title.contains(l10n.analysis_reportDetailTitle)) return Icons.science_outlined;
+    if (title.contains(l10n.analysis_fieldAdvice)) return Icons.lightbulb_outline_rounded;
+    if (title.contains(l10n.analysis_reportClaimTitle)) return Icons.campaign_outlined;
+    if (title.contains(l10n.analysis_reportPollTitle)) return Icons.sync_problem_rounded;
     return Icons.dashboard_customize_outlined;
   }
 
@@ -1094,17 +1103,17 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '补充说明',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).analysis_extraInfo,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: Color(0xFF111827),
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            '这里展示额外的宣称分析与结果刷新状态。',
+          Text(
+            AppLocalizations.of(context).analysis_extraDesc,
             style: TextStyle(
               fontSize: 13,
               height: 1.6,
@@ -1129,13 +1138,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.info_outline, size: 14, color: Color(0xFF9CA3AF)),
-              SizedBox(width: 6),
+              const Icon(Icons.info_outline, size: 14, color: Color(0xFF9CA3AF)),
+              const SizedBox(width: 6),
               Text(
-                '免责声明',
-                style: TextStyle(
+                AppLocalizations.of(context).analysis_disclaimer,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFF9CA3AF),
@@ -1145,10 +1154,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            '本分析由 AI 模型生成，仅供参考，不构成医疗建议。\n'
-            '食品添加剂评估依据《GB 2760-2024 食品添加剂使用标准》。\n'
-            '营养成分参考《中国居民膳食指南（2022）》。\n'
-            '如有特殊健康状况，请咨询专业医生或营养师。',
+            AppLocalizations.of(context).analysis_disclaimerContent,
             style: TextStyle(
               fontSize: 11,
               height: 1.7,
@@ -1168,7 +1174,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F4),
       appBar: AppBar(
-        title: const Text('分析结果'),
+        title: Text(AppLocalizations.of(context).analysis_resultTitle),
         backgroundColor: const Color(0xFFF8FBF8),
         foregroundColor: const Color(0xFF163020),
         elevation: 0,

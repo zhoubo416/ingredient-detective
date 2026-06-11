@@ -123,4 +123,588 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_analysisResultFailed => 'Failed to get analysis result';
+
+  @override
+  String get home_startAnalysis => 'Start Analysis';
+
+  @override
+  String get home_history => 'History';
+
+  @override
+  String get home_profile => 'Profile';
+
+  @override
+  String get home_tagline => 'Scan ingredients, get health insights';
+
+  @override
+  String get home_permissionTest => 'Permission Test';
+
+  @override
+  String get home_analysisTab => 'Scan';
+
+  @override
+  String get home_historyTab => 'History';
+
+  @override
+  String get camera_loginPrompt =>
+      'Sign in to unlock photo analysis and history';
+
+  @override
+  String get camera_loginRegister => 'Sign In / Register';
+
+  @override
+  String get camera_proExclusive => 'Pro Exclusive';
+
+  @override
+  String get camera_proDescription =>
+      'Ingredient analysis is a Pro feature, including photo scan, album upload, and manual input. You can still use history, profile, and other features.';
+
+  @override
+  String get camera_later => 'Later';
+
+  @override
+  String get camera_upgradePro => 'Upgrade to Pro';
+
+  @override
+  String get camera_cropTitle => 'Select ingredient area';
+
+  @override
+  String get camera_confirm => 'Confirm';
+
+  @override
+  String get camera_ocrFailedMessage =>
+      'Could not extract ingredient text from this image. Try a clearer photo of the ingredient list, or enter ingredients manually.';
+
+  @override
+  String get camera_ocrError => 'OCR recognition failed';
+
+  @override
+  String get camera_manualInputError => 'Please enter at least one ingredient';
+
+  @override
+  String get camera_manualInputTitle => 'Manual Ingredient Input';
+
+  @override
+  String get camera_imagePrefix => 'Image: ';
+
+  @override
+  String get camera_productName => 'Product Name (optional)';
+
+  @override
+  String get camera_ingredientsLabel => 'Ingredients';
+
+  @override
+  String get camera_ingredientsHint =>
+      'e.g., flour, sugar, vegetable oil, salt, flavoring';
+
+  @override
+  String get camera_continueAnalysis => 'Continue Analysis';
+
+  @override
+  String get camera_error => 'Error';
+
+  @override
+  String get camera_preparing => 'Preparing analysis';
+
+  @override
+  String get camera_whatYouGet => 'What You Get';
+
+  @override
+  String get camera_healthScoreTitle => 'Health Score & Assessment';
+
+  @override
+  String get camera_healthScoreDesc =>
+      'See if this food is worth your attention before deciding to buy.';
+
+  @override
+  String get camera_ingredientAnalysisTitle =>
+      'Ingredient-by-Ingredient Analysis';
+
+  @override
+  String get camera_ingredientAnalysisDesc =>
+      'Not just identifying names, but explaining each ingredient\'s actual role.';
+
+  @override
+  String get camera_healthReminderTitle => 'Health-Integrated Alerts';
+
+  @override
+  String get camera_healthReminderDesc =>
+      'More targeted tips for users managing sugar, weight, or chronic conditions.';
+
+  @override
+  String get camera_proActive =>
+      'Pro is active. Photo and text analysis unlocked.';
+
+  @override
+  String get camera_proLocked =>
+      'Pro not activated. Analysis features are locked.';
+
+  @override
+  String get camera_upgrade => 'Upgrade';
+
+  @override
+  String get camera_takePhotoDesc =>
+      'Open camera preview to capture the ingredient list directly.';
+
+  @override
+  String get camera_recommended => 'Recommended';
+
+  @override
+  String get camera_fromGallery => 'From Gallery';
+
+  @override
+  String get camera_galleryDesc =>
+      'Upload existing package images for recognition and analysis.';
+
+  @override
+  String get camera_manualInputDesc =>
+      'Enter product name and ingredient text manually when no clear image is available.';
+
+  @override
+  String get camera_manualInputButton => 'Manual Input';
+
+  @override
+  String get camera_analysisDimensions => 'Analysis Dimensions';
+
+  @override
+  String get camera_complianceTitle => 'Compliance';
+
+  @override
+  String get camera_complianceDesc =>
+      'Check ingredient labeling clarity and identify risks.';
+
+  @override
+  String get camera_processingTitle => 'Processing Level';
+
+  @override
+  String get camera_processingDesc =>
+      'Evaluate ingredient complexity and degree of processing.';
+
+  @override
+  String get camera_dietAdviceTitle => 'Diet Advice';
+
+  @override
+  String get camera_dietAdviceDesc =>
+      'Actionable daily consumption suggestions based on overall results.';
+
+  @override
+  String get login_subtitleSignUp => 'Create an account to get started';
+
+  @override
+  String get login_subtitleSignIn => 'Sign in to use analysis features';
+
+  @override
+  String get login_emailLogin => 'Sign in with Email';
+
+  @override
+  String get login_emailLabel => 'Email';
+
+  @override
+  String get login_emailHint => 'name@example.com';
+
+  @override
+  String get login_emailRequired => 'Please enter your email';
+
+  @override
+  String get login_emailInvalid => 'Please enter a valid email';
+
+  @override
+  String get login_passwordLabel => 'Password';
+
+  @override
+  String get login_passwordHint => 'At least 6 characters';
+
+  @override
+  String get login_passwordRequired => 'Please enter your password';
+
+  @override
+  String get login_passwordMinLength =>
+      'Password must be at least 6 characters';
+
+  @override
+  String get login_confirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get login_confirmPasswordHint => 'Re-enter your password';
+
+  @override
+  String get login_confirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get login_passwordsNotMatch => 'Passwords do not match';
+
+  @override
+  String get login_forgotPassword => 'Forgot Password?';
+
+  @override
+  String get login_forgotPasswordTitle => 'Reset Password';
+
+  @override
+  String get login_forgotPasswordLabel => 'Email';
+
+  @override
+  String get login_forgotPasswordHint => 'Enter your registered email';
+
+  @override
+  String get login_forgotPasswordSend => 'Send Reset Email';
+
+  @override
+  String get login_forgotPasswordInvalidEmail =>
+      'Please enter a valid email address';
+
+  @override
+  String get login_signUpButton => 'Create Account';
+
+  @override
+  String get login_signInButton => 'Sign In';
+
+  @override
+  String get login_toggleSignUp => 'Don\'t have an account? Sign Up';
+
+  @override
+  String get login_toggleSignIn => 'Already have an account? Sign In';
+
+  @override
+  String get login_agreementSignUp => 'By signing up, you agree to our';
+
+  @override
+  String get login_agreementSignIn => 'By continuing, you agree to our';
+
+  @override
+  String get login_termsOfService => 'Terms of Service';
+
+  @override
+  String get login_privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get login_and => 'and';
+
+  @override
+  String get login_icp => '鲁ICP备2026019011号-2A';
+
+  @override
+  String get login_googleFailed => 'Google sign in failed, please try again';
+
+  @override
+  String get login_appleFailed => 'Apple sign in failed, please try again';
+
+  @override
+  String get analysis_scoreExcellent => 'Excellent';
+
+  @override
+  String get analysis_scoreGood => 'Good';
+
+  @override
+  String get analysis_scoreFair => 'Fair';
+
+  @override
+  String get analysis_scorePoor => 'Poor';
+
+  @override
+  String get analysis_ingredientCaution => 'Caution';
+
+  @override
+  String get analysis_ingredientAdditive => 'Additive';
+
+  @override
+  String get analysis_ingredientNormal => 'Normal';
+
+  @override
+  String get analysis_unknownFood => 'Unknown food';
+
+  @override
+  String get analysis_pendingModel => 'Pending model response';
+
+  @override
+  String get analysis_processingLabel => 'Processing ';
+
+  @override
+  String get analysis_resultTitle => 'Analysis Result';
+
+  @override
+  String get analysis_ingredientSection => 'Ingredients';
+
+  @override
+  String get analysis_fieldFunction => 'Function';
+
+  @override
+  String get analysis_fieldNutrition => 'Nutrition';
+
+  @override
+  String get analysis_fieldComplianceProcessing => 'Compliance/Processing';
+
+  @override
+  String get analysis_fieldRisk => 'Risk';
+
+  @override
+  String get analysis_fieldAdvice => 'Advice';
+
+  @override
+  String get analysis_expandAll => 'Show All Ingredients';
+
+  @override
+  String get analysis_collapseAll => 'Collapse Ingredients';
+
+  @override
+  String analysis_itemsRemaining(Object count) {
+    return '$count more ingredients hidden';
+  }
+
+  @override
+  String get analysis_generatingDetails =>
+      'Detailed ingredient analysis is being generated, please wait.';
+
+  @override
+  String get analysis_noDetails => 'No detailed ingredient information yet.';
+
+  @override
+  String get analysis_detailFailed => 'Detailed analysis failed';
+
+  @override
+  String get analysis_detailGenerating => 'Supplementing detailed analysis';
+
+  @override
+  String get analysis_detailError => 'Detailed result refresh error';
+
+  @override
+  String get analysis_detailFailedMessage =>
+      'The model did not return usable structured results. Please re-initiate the analysis.';
+
+  @override
+  String get analysis_detailGeneratingMessage =>
+      'Preliminary results are available. Detailed analysis is being supplemented. You may wait or refresh manually.';
+
+  @override
+  String get analysis_detailErrorMessage =>
+      'The latest refresh was unsuccessful, but displayed results are unaffected. Try again later.';
+
+  @override
+  String get analysis_generating => 'Generating';
+
+  @override
+  String get analysis_refetch => 'Re-fetch Results';
+
+  @override
+  String get analysis_refreshDetails => 'Refresh Details';
+
+  @override
+  String get analysis_extraInfo => 'Supplementary Info';
+
+  @override
+  String get analysis_extraDesc =>
+      'Additional claims analysis and refresh status shown here.';
+
+  @override
+  String get analysis_disclaimer => 'Disclaimer';
+
+  @override
+  String get analysis_disclaimerContent =>
+      'This analysis is AI-generated for reference only and does not constitute medical advice.\nFood additive evaluation is based on GB 2760-2024.\nNutritional reference follows the Dietary Guidelines for Chinese Residents (2022).\nConsult a doctor or dietitian for specific health concerns.';
+
+  @override
+  String get analysis_reportClaimTitle => 'Claims Analysis';
+
+  @override
+  String get analysis_reportPollTitle => 'Polling Status';
+
+  @override
+  String get analysis_reportPollError => 'Last refresh error';
+
+  @override
+  String get analysis_reportDetailTitle => 'Detailed Analysis Status';
+
+  @override
+  String get analysis_reportDetailError =>
+      'Detailed ingredient analysis failed';
+
+  @override
+  String get analysis_labelCompliance => 'Compliance';
+
+  @override
+  String get analysis_labelProcessing => 'Processing';
+
+  @override
+  String get history_sourceImage => 'Image Scan';
+
+  @override
+  String get history_sourceManual => 'Manual Input';
+
+  @override
+  String get history_sourceDefault => 'Ingredient Analysis';
+
+  @override
+  String get history_title => 'Analysis History';
+
+  @override
+  String get history_description =>
+      'Pull to refresh, swipe left to delete. Each record preserves the score, conclusion, and ingredient-level explanation.';
+
+  @override
+  String history_metricTotal(Object count) {
+    return 'Total $count';
+  }
+
+  @override
+  String history_metricHealthy(Object count) {
+    return 'Healthy $count';
+  }
+
+  @override
+  String history_metricAttention(Object count) {
+    return 'Attention $count';
+  }
+
+  @override
+  String get history_emptyTitle => 'No analysis history yet';
+
+  @override
+  String get history_emptyDesc =>
+      'Upload an ingredient list to get started. Your analysis history will be saved automatically for future reference.';
+
+  @override
+  String get history_deleteTitle => 'Confirm Delete';
+
+  @override
+  String get history_deleteContent =>
+      'Are you sure you want to delete this analysis record?';
+
+  @override
+  String get history_delete => 'Delete';
+
+  @override
+  String get history_deleteSuccess => 'Deleted successfully';
+
+  @override
+  String get history_unnamedProduct => 'Unnamed Product';
+
+  @override
+  String history_ingredientCount(Object count) {
+    return '$count ingredients';
+  }
+
+  @override
+  String get history_loginPrompt => 'Sign in to view analysis history';
+
+  @override
+  String get history_loginDesc =>
+      'Once signed in, every analysis you perform will be saved for review and comparison.';
+
+  @override
+  String get history_loginButton => 'Sign In / Register';
+
+  @override
+  String get history_syncing => 'Syncing history...';
+
+  @override
+  String history_previewIngredients(Object count) {
+    return 'Detected $count ingredients. Tap to see detailed analysis.';
+  }
+
+  @override
+  String get history_previewDefault =>
+      'View complete ingredient analysis and personalized tips.';
+
+  @override
+  String get subscription_purchaseCancelled => 'Purchase cancelled';
+
+  @override
+  String get subscription_purchaseFailed =>
+      'Purchase failed, please try again later';
+
+  @override
+  String get subscription_purchaseError => 'Purchase failed';
+
+  @override
+  String get subscription_restoreSuccess => 'Purchases restored';
+
+  @override
+  String get subscription_restoreNotFound => 'No purchases found to restore';
+
+  @override
+  String get subscription_restoreFailed =>
+      'Restore failed, please try again later';
+
+  @override
+  String get subscription_restoreError => 'Restore failed';
+
+  @override
+  String get subscription_planAnnual => 'Annual';
+
+  @override
+  String get subscription_planAnnualDesc =>
+      'Unlimited photo analysis, album upload, and manual input for a full year, with personalized health tips';
+
+  @override
+  String get subscription_planQuarterly => 'Quarterly';
+
+  @override
+  String get subscription_planQuarterlyDesc =>
+      'Unlimited photo analysis, album upload, and manual input for three months';
+
+  @override
+  String get subscription_planMonthly => 'Monthly';
+
+  @override
+  String get subscription_planMonthlyDesc =>
+      'Unlimited photo analysis, album upload, and manual input';
+
+  @override
+  String get subscription_planDurationYear => '1 year';
+
+  @override
+  String get subscription_planDurationQuarter => '3 months';
+
+  @override
+  String get subscription_planDurationMonth => '1 month';
+
+  @override
+  String get subscription_bestValue => 'Best Value';
+
+  @override
+  String get subscription_unitDay => 'day';
+
+  @override
+  String get subscription_unitWeek => 'week';
+
+  @override
+  String get subscription_unitMonth => 'month';
+
+  @override
+  String get subscription_unitYear => 'year';
+
+  @override
+  String get subscription_trialPrefix => 'Free trial ';
+
+  @override
+  String get subscription_title => 'Upgrade to Ingredient Detective Pro';
+
+  @override
+  String get subscription_loadError => 'Could not load subscription options';
+
+  @override
+  String get subscription_retryHint => 'Please try again later';
+
+  @override
+  String get subscription_infoTitle => 'Subscription Info';
+
+  @override
+  String get subscription_infoContent =>
+      'Subscribe to unlock: photo analysis, album upload analysis, manual ingredient input.\nPayment will be charged to your iTunes account. Subscription auto-renews within 24 hours before the current period ends. Manage or cancel auto-renewal in your iTunes account settings.';
+
+  @override
+  String get subscription_termsOfService => 'Terms of Service';
+
+  @override
+  String get subscription_privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get subscription_restorePurchases => 'Restore Purchases';
+
+  @override
+  String subscription_trialRenewal(Object price, Object trialInfo) {
+    return '$trialInfo, then renews at $price. Cancel anytime.';
+  }
+
+  @override
+  String get subscription_subscribeNow => 'Subscribe Now';
 }
