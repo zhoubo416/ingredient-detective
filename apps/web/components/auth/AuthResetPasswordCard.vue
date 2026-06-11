@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const route = useRoute()
 const client = useSupabaseClient()
 const { updatePassword } = useAuthActions()
@@ -16,7 +17,7 @@ async function prepareRecoverySession() {
   const tokenHash = typeof route.query.token_hash === 'string' ? route.query.token_hash : ''
 
   if (!tokenHash) {
-    errorMessage.value = '缺少重置凭证，请重新打开邮件中的完整链接。'
+    errorMessage.value = t('auth_reset.missingToken')
     loading.value = false
     return
   }
@@ -41,12 +42,12 @@ async function handleSubmit() {
   successMessage.value = ''
 
   if (password.value.length < 6) {
-    errorMessage.value = '新密码至少需要 6 位。'
+    errorMessage.value = t('auth_reset.passwordTooShort')
     return
   }
 
   if (password.value !== confirmPassword.value) {
-    errorMessage.value = '两次输入的密码不一致。'
+    errorMessage.value = t('auth_reset.passwordsMismatch')
     return
   }
 
@@ -74,22 +75,22 @@ onMounted(async () => {
       <div class="space-y-3">
         <span class="eyebrow">
           <UIcon name="i-lucide-key-round" />
-          密码重置
+          {{ $t('auth_reset.badge') }}
         </span>
-        <h1 class="text-3xl font-semibold text-slate-900">设置新密码</h1>
+        <h1 class="text-3xl font-semibold text-slate-900">{{ $t('auth_reset.heading') }}</h1>
       </div>
     </template>
 
     <div class="space-y-5">
       <p v-if="loading" class="text-sm leading-6 text-slate-600">
-        正在验证重置链接，请稍候。
+        {{ $t('auth_reset.verifying') }}
       </p>
 
       <UAlert
         v-if="errorMessage"
         color="error"
         variant="soft"
-        title="无法继续"
+        :title="$t('auth_reset.errorTitle')"
         :description="errorMessage"
       />
 
@@ -97,28 +98,28 @@ onMounted(async () => {
         v-if="successMessage"
         color="success"
         variant="soft"
-        title="密码已更新"
+        :title="$t('auth_reset.successTitle')"
         :description="successMessage"
       />
 
       <form v-if="ready" class="space-y-4" @submit.prevent="handleSubmit">
         <div class="space-y-2">
-          <label class="text-sm font-medium text-slate-700" for="new-password">新密码</label>
-          <UInput id="new-password" v-model="password" type="password" size="xl" placeholder="至少 6 位" required />
+          <label class="text-sm font-medium text-slate-700" for="new-password">{{ $t('auth_reset.newPasswordLabel') }}</label>
+          <UInput id="new-password" v-model="password" type="password" size="xl" :placeholder="$t('auth_reset.newPasswordPlaceholder')" required />
         </div>
 
         <div class="space-y-2">
-          <label class="text-sm font-medium text-slate-700" for="confirm-password">确认新密码</label>
-          <UInput id="confirm-password" v-model="confirmPassword" type="password" size="xl" placeholder="再次输入" required />
+          <label class="text-sm font-medium text-slate-700" for="confirm-password">{{ $t('auth_reset.confirmPasswordLabel') }}</label>
+          <UInput id="confirm-password" v-model="confirmPassword" type="password" size="xl" :placeholder="$t('auth_reset.confirmPasswordPlaceholder')" required />
         </div>
 
         <UButton type="submit" size="xl" block :loading="pending">
-          更新密码
+          {{ $t('auth_reset.updateButton') }}
         </UButton>
       </form>
 
       <UButton to="/login" size="xl" block variant="soft">
-        返回登录
+        {{ $t('auth_reset.backToLogin') }}
       </UButton>
     </div>
   </UCard>
