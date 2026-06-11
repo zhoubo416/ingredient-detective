@@ -133,9 +133,9 @@ function formatDate(value: string) {
       <!-- Actions -->
       <div class="mt-2.5 flex items-center gap-2">
         <UButton v-if="item.result.rawMarkdown" size="sm" color="neutral" variant="soft" @click="toggleExpand(item.id)">
-          {{ expandedId === item.id ? '收起' : '展开配料' }}
+          {{ expandedId === item.id ? $t('history_list.collapse') : $t('history_list.expand') }}
         </UButton>
-        <UButton size="sm" color="error" variant="soft" @click="$emit('remove', item.id)">删除</UButton>
+        <UButton size="sm" color="error" variant="soft" @click="$emit('remove', item.id)">{{ $t('history_list.delete') }}</UButton>
       </div>
 
       <!-- Expanded ingredients list -->

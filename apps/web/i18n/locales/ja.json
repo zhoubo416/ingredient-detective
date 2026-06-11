@@ -250,5 +250,22 @@
   "auth_confirm.backToLogin": "ログインに戻る",
   "auth_confirm.loginFailed": "ログイン失敗：セッションが取得できませんでした。もう一度お試しください。",
   "auth_confirm.missingToken": "確認リンクにトークンがありません。メールの完全なリンクをもう一度開いてください。",
-  "auth_confirm.emailConfirmed": "メール確認が完了しました。ログインページに戻って続行できます。"
+  "auth_confirm.emailConfirmed": "メール確認が完了しました。ログインページに戻って続行できます。",
+  "history_list.expand": "原材料を展開",
+  "history_list.collapse": "折りたたむ",
+  "history_list.delete": "削除",
+  "auth_reset.badge": "パスワードリセット",
+  "auth_reset.heading": "新しいパスワードを設定",
+  "auth_reset.verifying": "リセットリンクを検証しています。お待ちください。",
+  "auth_reset.errorTitle": "続行できません",
+  "auth_reset.successTitle": "パスワード更新完了",
+  "auth_reset.newPasswordLabel": "新しいパスワード",
+  "auth_reset.newPasswordPlaceholder": "6文字以上",
+  "auth_reset.confirmPasswordLabel": "新しいパスワード（確認）",
+  "auth_reset.confirmPasswordPlaceholder": "もう一度入力",
+  "auth_reset.updateButton": "パスワードを更新",
+  "auth_reset.backToLogin": "ログインに戻る",
+  "auth_reset.missingToken": "リセット認証情報がありません。メールの完全なリンクをもう一度開いてください。",
+  "auth_reset.passwordTooShort": "新しいパスワードは6文字以上必要です。",
+  "auth_reset.passwordsMismatch": "入力されたパスワードが一致しません。"
 }

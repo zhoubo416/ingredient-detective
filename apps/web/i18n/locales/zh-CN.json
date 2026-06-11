@@ -250,5 +250,22 @@
   "auth_confirm.backToLogin": "返回登录",
   "auth_confirm.loginFailed": "登录失败：未获得会话，请重试。",
   "auth_confirm.missingToken": "确认链接缺少 token，请重新打开邮件中的完整链接。",
-  "auth_confirm.emailConfirmed": "邮箱确认成功。现在可以返回登录页继续使用。"
+  "auth_confirm.emailConfirmed": "邮箱确认成功。现在可以返回登录页继续使用。",
+  "history_list.expand": "展开配料",
+  "history_list.collapse": "收起",
+  "history_list.delete": "删除",
+  "auth_reset.badge": "密码重置",
+  "auth_reset.heading": "设置新密码",
+  "auth_reset.verifying": "正在验证重置链接，请稍候。",
+  "auth_reset.errorTitle": "无法继续",
+  "auth_reset.successTitle": "密码已更新",
+  "auth_reset.newPasswordLabel": "新密码",
+  "auth_reset.newPasswordPlaceholder": "至少 6 位",
+  "auth_reset.confirmPasswordLabel": "确认新密码",
+  "auth_reset.confirmPasswordPlaceholder": "再次输入",
+  "auth_reset.updateButton": "更新密码",
+  "auth_reset.backToLogin": "返回登录",
+  "auth_reset.missingToken": "缺少重置凭证，请重新打开邮件中的完整链接。",
+  "auth_reset.passwordTooShort": "新密码至少需要 6 位。",
+  "auth_reset.passwordsMismatch": "两次输入的密码不一致。"
 }

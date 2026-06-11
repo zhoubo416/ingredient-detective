@@ -250,5 +250,22 @@
   "auth_confirm.backToLogin": "로그인으로 돌아가기",
   "auth_confirm.loginFailed": "로그인 실패: 세션을 가져올 수 없습니다. 다시 시도해 주세요.",
   "auth_confirm.missingToken": "확인 링크에 토큰이 없습니다. 이메일의 전체 링크를 다시 열어 주세요.",
-  "auth_confirm.emailConfirmed": "이메일 확인이 완료되었습니다. 이제 로그인 페이지로 돌아가 계속 사용할 수 있습니다."
+  "auth_confirm.emailConfirmed": "이메일 확인이 완료되었습니다. 이제 로그인 페이지로 돌아가 계속 사용할 수 있습니다.",
+  "history_list.expand": "성분 펼치기",
+  "history_list.collapse": "접기",
+  "history_list.delete": "삭제",
+  "auth_reset.badge": "비밀번호 재설정",
+  "auth_reset.heading": "새 비밀번호 설정",
+  "auth_reset.verifying": "재설정 링크를 확인 중입니다. 잠시만 기다려 주세요.",
+  "auth_reset.errorTitle": "계속할 수 없음",
+  "auth_reset.successTitle": "비밀번호 업데이트 완료",
+  "auth_reset.newPasswordLabel": "새 비밀번호",
+  "auth_reset.newPasswordPlaceholder": "6자 이상",
+  "auth_reset.confirmPasswordLabel": "새 비밀번호 확인",
+  "auth_reset.confirmPasswordPlaceholder": "다시 입력",
+  "auth_reset.updateButton": "비밀번호 업데이트",
+  "auth_reset.backToLogin": "로그인으로 돌아가기",
+  "auth_reset.missingToken": "재설정 자격 증명이 없습니다. 이메일의 전체 링크를 다시 열어 주세요.",
+  "auth_reset.passwordTooShort": "새 비밀번호는 최소 6자 이상이어야 합니다.",
+  "auth_reset.passwordsMismatch": "두 비밀번호가 일치하지 않습니다."
 }

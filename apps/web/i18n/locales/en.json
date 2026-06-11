@@ -250,5 +250,22 @@
   "auth_confirm.backToLogin": "Back to Login",
   "auth_confirm.loginFailed": "Login failed: No session obtained. Please try again.",
   "auth_confirm.missingToken": "Confirmation link is missing a token. Please reopen the full link from your email.",
-  "auth_confirm.emailConfirmed": "Email confirmed successfully. You can now return to the login page."
+  "auth_confirm.emailConfirmed": "Email confirmed successfully. You can now return to the login page.",
+  "history_list.expand": "Expand Ingredients",
+  "history_list.collapse": "Collapse",
+  "history_list.delete": "Delete",
+  "auth_reset.badge": "Reset Password",
+  "auth_reset.heading": "Set New Password",
+  "auth_reset.verifying": "Verifying the reset link, please wait.",
+  "auth_reset.errorTitle": "Cannot Proceed",
+  "auth_reset.successTitle": "Password Updated",
+  "auth_reset.newPasswordLabel": "New Password",
+  "auth_reset.newPasswordPlaceholder": "At least 6 characters",
+  "auth_reset.confirmPasswordLabel": "Confirm New Password",
+  "auth_reset.confirmPasswordPlaceholder": "Enter again",
+  "auth_reset.updateButton": "Update Password",
+  "auth_reset.backToLogin": "Back to Login",
+  "auth_reset.missingToken": "Missing reset credentials. Please reopen the full link from your email.",
+  "auth_reset.passwordTooShort": "New password must be at least 6 characters.",
+  "auth_reset.passwordsMismatch": "The two passwords do not match."
 }
