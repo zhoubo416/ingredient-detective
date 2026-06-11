@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n()
 useSeoMeta({
-  title: '邮箱确认 · 配料侦探'
+  title: t('auth.confirmSeoTitle')
 })
 </script>
 

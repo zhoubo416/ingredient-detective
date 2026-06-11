@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n()
 useSeoMeta({
-  title: '重置密码 · 配料侦探'
+  title: t('auth.resetPasswordSeoTitle')
 })
 </script>
 

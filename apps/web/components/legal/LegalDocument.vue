@@ -20,7 +20,7 @@ defineProps<{
           {{ description }}
         </p>
         <p class="mt-4 text-sm text-slate-500">
-          更新时间：{{ updatedAt }}
+          {{ $t('legal.updatedAt') }}：{{ updatedAt }}
         </p>
       </div>
 
