@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const route = useRoute()
 const client = useSupabaseClient()
 
@@ -42,7 +43,7 @@ onMounted(async () => {
     }
 
     if (!session) {
-      errorMessage.value = '登录失败：未获得会话，请重试。'
+      errorMessage.value = t('auth_confirm.loginFailed')
       loading.value = false
       return
     }
@@ -54,7 +55,7 @@ onMounted(async () => {
 
   // Email verification link
   if (!tokenHash) {
-    errorMessage.value = '确认链接缺少 token，请重新打开邮件中的完整链接。'
+    errorMessage.value = t('auth_confirm.missingToken')
     loading.value = false
     return
   }
@@ -70,7 +71,7 @@ onMounted(async () => {
     return
   }
 
-  successMessage.value = '邮箱确认成功。现在可以返回登录页继续使用。'
+  successMessage.value = t('auth_confirm.emailConfirmed')
   loading.value = false
 })
 </script>
@@ -81,22 +82,22 @@ onMounted(async () => {
       <div class="space-y-3">
         <span class="eyebrow">
           <UIcon name="i-lucide-mail-check" />
-          邮箱确认
+          {{ $t('auth_confirm.badge') }}
         </span>
-        <h1 class="text-3xl font-semibold text-slate-900">正在确认你的邮箱</h1>
+        <h1 class="text-3xl font-semibold text-slate-900">{{ $t('auth_confirm.heading') }}</h1>
       </div>
     </template>
 
     <div class="space-y-4">
       <p v-if="loading" class="text-sm leading-6 text-slate-600">
-        正在验证邮件里的确认链接，请稍候。
+        {{ $t('auth_confirm.verifying') }}
       </p>
 
       <UAlert
         v-if="errorMessage"
         color="error"
         variant="soft"
-        title="确认失败"
+        :title="$t('auth_confirm.errorTitle')"
         :description="errorMessage"
       />
 
@@ -104,12 +105,12 @@ onMounted(async () => {
         v-if="successMessage"
         color="success"
         variant="soft"
-        title="确认成功"
+        :title="$t('auth_confirm.successTitle')"
         :description="successMessage"
       />
 
       <UButton to="/login" size="xl" block>
-        返回登录
+        {{ $t('auth_confirm.backToLogin') }}
       </UButton>
     </div>
   </UCard>

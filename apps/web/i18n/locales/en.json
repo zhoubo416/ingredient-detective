@@ -241,5 +241,14 @@
   "analysis_result_card.ingredientsTitle": "Ingredient Analysis",
   "analysis_result_card.detailLabel": "Details",
   "analysis_result_card.loadingLabel": "Loading",
-  "analysis_result_card.ingredientsPending": "Detailed ingredient analysis is being generated, please wait..."
+  "analysis_result_card.ingredientsPending": "Detailed ingredient analysis is being generated, please wait...",
+  "auth_confirm.badge": "Email Confirmation",
+  "auth_confirm.heading": "Confirming your email",
+  "auth_confirm.verifying": "Verifying the confirmation link from your email, please wait.",
+  "auth_confirm.errorTitle": "Confirmation Failed",
+  "auth_confirm.successTitle": "Confirmation Successful",
+  "auth_confirm.backToLogin": "Back to Login",
+  "auth_confirm.loginFailed": "Login failed: No session obtained. Please try again.",
+  "auth_confirm.missingToken": "Confirmation link is missing a token. Please reopen the full link from your email.",
+  "auth_confirm.emailConfirmed": "Email confirmed successfully. You can now return to the login page."
 }

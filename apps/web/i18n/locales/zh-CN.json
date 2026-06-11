@@ -241,5 +241,14 @@
   "analysis_result_card.ingredientsTitle": "配料分析",
   "analysis_result_card.detailLabel": "详细",
   "analysis_result_card.loadingLabel": "加载中",
-  "analysis_result_card.ingredientsPending": "详细配料分析生成中，请稍候..."
+  "analysis_result_card.ingredientsPending": "详细配料分析生成中，请稍候...",
+  "auth_confirm.badge": "邮箱确认",
+  "auth_confirm.heading": "正在确认你的邮箱",
+  "auth_confirm.verifying": "正在验证邮件里的确认链接，请稍候。",
+  "auth_confirm.errorTitle": "确认失败",
+  "auth_confirm.successTitle": "确认成功",
+  "auth_confirm.backToLogin": "返回登录",
+  "auth_confirm.loginFailed": "登录失败：未获得会话，请重试。",
+  "auth_confirm.missingToken": "确认链接缺少 token，请重新打开邮件中的完整链接。",
+  "auth_confirm.emailConfirmed": "邮箱确认成功。现在可以返回登录页继续使用。"
 }

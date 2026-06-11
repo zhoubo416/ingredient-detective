@@ -241,5 +241,14 @@
   "analysis_result_card.ingredientsTitle": "성분 분석",
   "analysis_result_card.detailLabel": "상세",
   "analysis_result_card.loadingLabel": "로딩 중",
-  "analysis_result_card.ingredientsPending": "상세 성분 분석이 생성 중입니다. 잠시만 기다려 주세요..."
+  "analysis_result_card.ingredientsPending": "상세 성분 분석이 생성 중입니다. 잠시만 기다려 주세요...",
+  "auth_confirm.badge": "이메일 확인",
+  "auth_confirm.heading": "이메일 확인 중",
+  "auth_confirm.verifying": "이메일의 확인 링크를 검증 중입니다. 잠시만 기다려 주세요.",
+  "auth_confirm.errorTitle": "확인 실패",
+  "auth_confirm.successTitle": "확인 성공",
+  "auth_confirm.backToLogin": "로그인으로 돌아가기",
+  "auth_confirm.loginFailed": "로그인 실패: 세션을 가져올 수 없습니다. 다시 시도해 주세요.",
+  "auth_confirm.missingToken": "확인 링크에 토큰이 없습니다. 이메일의 전체 링크를 다시 열어 주세요.",
+  "auth_confirm.emailConfirmed": "이메일 확인이 완료되었습니다. 이제 로그인 페이지로 돌아가 계속 사용할 수 있습니다."
 }

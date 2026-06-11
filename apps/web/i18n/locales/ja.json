@@ -241,5 +241,14 @@
   "analysis_result_card.ingredientsTitle": "成分分析",
   "analysis_result_card.detailLabel": "詳細",
   "analysis_result_card.loadingLabel": "読み込み中",
-  "analysis_result_card.ingredientsPending": "詳細な成分分析を生成中です。しばらくお待ちください..."
+  "analysis_result_card.ingredientsPending": "詳細な成分分析を生成中です。しばらくお待ちください...",
+  "auth_confirm.badge": "メール確認",
+  "auth_confirm.heading": "メールアドレスを確認中",
+  "auth_confirm.verifying": "メールの確認リンクを検証しています。お待ちください。",
+  "auth_confirm.errorTitle": "確認失敗",
+  "auth_confirm.successTitle": "確認成功",
+  "auth_confirm.backToLogin": "ログインに戻る",
+  "auth_confirm.loginFailed": "ログイン失敗：セッションが取得できませんでした。もう一度お試しください。",
+  "auth_confirm.missingToken": "確認リンクにトークンがありません。メールの完全なリンクをもう一度開いてください。",
+  "auth_confirm.emailConfirmed": "メール確認が完了しました。ログインページに戻って続行できます。"
 }
