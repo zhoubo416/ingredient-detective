@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../services/backend_api_service.dart';
 import 'analysis_result_page.dart';
 import 'subscription_page.dart';
 
-/// OCR 识别结果编辑页 — 用户可修正 OCR 文本后再开始分析
 class OcrReviewPage extends StatefulWidget {
   final OcrResult ocrResult;
   final String? productName;
@@ -43,9 +43,10 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
   }
 
   Future<void> _startAnalysis() async {
+    final l10n = AppLocalizations.of(context)!;
     final text = _textController.text.trim();
     if (text.isEmpty) {
-      setState(() => _error = '请输入配料内容');
+      setState(() => _error = l10n.ocr_review_enterContent);
       return;
     }
 
@@ -73,12 +74,12 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Pro 会员专享'),
+          title: Text(l10n.ocr_review_proOnly),
           content: Text(e.message),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('稍后再说'),
+              child: Text(l10n.ocr_review_later),
             ),
             FilledButton(
               onPressed: () {
@@ -90,7 +91,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                   ),
                 );
               },
-              child: const Text('升级 Pro'),
+              child: Text(l10n.ocr_review_upgradePro),
             ),
           ],
         ),
@@ -98,7 +99,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
       setState(() => _isAnalyzing = false);
     } catch (e) {
       setState(() {
-        _error = '分析失败: $e';
+        _error = '${l10n.ocr_review_analysisFailed}$e';
         _isAnalyzing = false;
       });
     }
@@ -106,10 +107,12 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F4),
       appBar: AppBar(
-        title: const Text('确认配料内容'),
+        title: Text(l10n.ocr_review_title),
         backgroundColor: const Color(0xFF2F7D32),
         foregroundColor: Colors.white,
         actions: [
@@ -133,7 +136,6 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 提示卡片
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -148,7 +150,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        '以下是图片识别结果，你可以修改或补充后再开始分析。\nOCR 识别了 ${widget.ocrResult.ingredientCount} 项配料。',
+                        l10n.ocr_review_description(widget.ocrResult.ingredientCount),
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.5,
@@ -161,27 +163,25 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
               ),
               const SizedBox(height: 14),
 
-              // 产品名输入
               TextField(
                 controller: _productNameController,
-                decoration: const InputDecoration(
-                  labelText: '产品名称（可选）',
-                  hintText: '如：风味酸乳',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.ocr_review_productName,
+                  hintText: l10n.ocr_review_productNameHint,
+                  border: const OutlineInputBorder(),
                   filled: true,
                   fillColor: Colors.white,
                 ),
               ),
               const SizedBox(height: 12),
 
-              // 配料文本编辑
               TextField(
                 controller: _textController,
                 maxLines: 10,
-                decoration: const InputDecoration(
-                  labelText: '配料内容',
-                  hintText: '例如：小麦粉，白砂糖，植物油，食盐，香精',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.ocr_review_ingredients,
+                  hintText: l10n.ocr_review_ingredientsHint,
+                  border: const OutlineInputBorder(),
                   filled: true,
                   fillColor: Colors.white,
                   alignLabelWithHint: true,
@@ -189,9 +189,8 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
               ),
               const SizedBox(height: 8),
 
-              // 快捷提示
               Text(
-                '提示：配料之间可以用逗号、分号或换行分隔。营养成分表内容（蛋白质、脂肪等）也可以保留，帮助更全面分析。',
+                l10n.ocr_review_delimiterHint,
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
@@ -200,7 +199,6 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
               ),
               const SizedBox(height: 20),
 
-              // 错误提示
               if (_error != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -229,7 +227,6 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                 const SizedBox(height: 14),
               ],
 
-              // 操作按钮
               Row(
                 children: [
                   Expanded(
@@ -243,8 +240,8 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text('返回修改',
-                          style: TextStyle(color: Color(0xFF374151))),
+                      child: Text(l10n.ocr_review_back,
+                          style: const TextStyle(color: Color(0xFF374151))),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -262,7 +259,9 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                               ),
                             )
                           : const Icon(Icons.auto_awesome),
-                      label: Text(_isAnalyzing ? '分析中…' : '开始分析'),
+                      label: Text(_isAnalyzing
+                          ? l10n.ocr_review_analyzing
+                          : l10n.ocr_review_startAnalysis),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2F7D32),
                         padding: const EdgeInsets.symmetric(vertical: 16),

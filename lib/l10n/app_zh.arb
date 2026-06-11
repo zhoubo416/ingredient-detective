@@ -281,5 +281,20 @@
   "profile_helpStep4": "4. 每次分析完成后都会自动写入当前账号的历史记录。",
   "profile_loginPromptTitle": "登录后使用完整功能",
   "profile_loginPromptDesc": "登录账号后可以查看分析历史、管理健康画像、获得个性化饮食提醒。",
-  "profile_loginButton": "登录 / 注册"
+  "profile_loginButton": "登录 / 注册",
+  "ocr_review_title": "确认配料内容",
+  "ocr_review_description": "以下是图片识别结果，你可以修改或补充后再开始分析。\nOCR 识别了 {count} 项配料。",
+  "ocr_review_enterContent": "请输入配料内容",
+  "ocr_review_productName": "产品名称（可选）",
+  "ocr_review_productNameHint": "如：风味酸乳",
+  "ocr_review_ingredients": "配料内容",
+  "ocr_review_ingredientsHint": "例如：小麦粉，白砂糖，植物油，食盐，香精",
+  "ocr_review_delimiterHint": "提示：配料之间可以用逗号、分号或换行分隔。营养成分表内容（蛋白质、脂肪等）也可以保留，帮助更全面分析。",
+  "ocr_review_proOnly": "Pro 会员专享",
+  "ocr_review_later": "稍后再说",
+  "ocr_review_upgradePro": "升级 Pro",
+  "ocr_review_back": "返回修改",
+  "ocr_review_analyzing": "分析中…",
+  "ocr_review_startAnalysis": "开始分析",
+  "ocr_review_analysisFailed": "分析失败: "
 }

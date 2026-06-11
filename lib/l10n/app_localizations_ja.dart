@@ -889,4 +889,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profile_loginButton => 'ログイン / 登録';
+
+  @override
+  String get ocr_review_title => '成分内容の確認';
+
+  @override
+  String ocr_review_description(Object count) {
+    return '以下は画像認識結果です。分析前に編集または追加できます。\nOCRが$count項目の成分を認識しました。';
+  }
+
+  @override
+  String get ocr_review_enterContent => '成分内容を入力してください';
+
+  @override
+  String get ocr_review_productName => '製品名（任意）';
+
+  @override
+  String get ocr_review_productNameHint => '例：フレーバーヨーグルト';
+
+  @override
+  String get ocr_review_ingredients => '成分内容';
+
+  @override
+  String get ocr_review_ingredientsHint => '例：小麦粉、砂糖、植物油、食塩、香料';
+
+  @override
+  String get ocr_review_delimiterHint =>
+      'ヒント：成分はカンマ、セミコロン、改行で区切れます。栄養成分（タンパク質、脂質など）も残すとより完全な分析が可能です。';
+
+  @override
+  String get ocr_review_proOnly => 'Pro会員限定';
+
+  @override
+  String get ocr_review_later => '後で';
+
+  @override
+  String get ocr_review_upgradePro => 'Proにアップグレード';
+
+  @override
+  String get ocr_review_back => '戻って修正';
+
+  @override
+  String get ocr_review_analyzing => '分析中…';
+
+  @override
+  String get ocr_review_startAnalysis => '分析を開始';
+
+  @override
+  String get ocr_review_analysisFailed => '分析失敗: ';
 }

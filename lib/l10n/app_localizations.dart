@@ -1799,6 +1799,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'登录 / 注册'**
   String get profile_loginButton;
+
+  /// No description provided for @ocr_review_title.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认配料内容'**
+  String get ocr_review_title;
+
+  /// No description provided for @ocr_review_description.
+  ///
+  /// In zh, this message translates to:
+  /// **'以下是图片识别结果，你可以修改或补充后再开始分析。\nOCR 识别了 {count} 项配料。'**
+  String ocr_review_description(Object count);
+
+  /// No description provided for @ocr_review_enterContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入配料内容'**
+  String get ocr_review_enterContent;
+
+  /// No description provided for @ocr_review_productName.
+  ///
+  /// In zh, this message translates to:
+  /// **'产品名称（可选）'**
+  String get ocr_review_productName;
+
+  /// No description provided for @ocr_review_productNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'如：风味酸乳'**
+  String get ocr_review_productNameHint;
+
+  /// No description provided for @ocr_review_ingredients.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料内容'**
+  String get ocr_review_ingredients;
+
+  /// No description provided for @ocr_review_ingredientsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'例如：小麦粉，白砂糖，植物油，食盐，香精'**
+  String get ocr_review_ingredientsHint;
+
+  /// No description provided for @ocr_review_delimiterHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'提示：配料之间可以用逗号、分号或换行分隔。营养成分表内容（蛋白质、脂肪等）也可以保留，帮助更全面分析。'**
+  String get ocr_review_delimiterHint;
+
+  /// No description provided for @ocr_review_proOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'Pro 会员专享'**
+  String get ocr_review_proOnly;
+
+  /// No description provided for @ocr_review_later.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后再说'**
+  String get ocr_review_later;
+
+  /// No description provided for @ocr_review_upgradePro.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级 Pro'**
+  String get ocr_review_upgradePro;
+
+  /// No description provided for @ocr_review_back.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回修改'**
+  String get ocr_review_back;
+
+  /// No description provided for @ocr_review_analyzing.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析中…'**
+  String get ocr_review_analyzing;
+
+  /// No description provided for @ocr_review_startAnalysis.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始分析'**
+  String get ocr_review_startAnalysis;
+
+  /// No description provided for @ocr_review_analysisFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析失败: '**
+  String get ocr_review_analysisFailed;
 }
 
 class _AppLocalizationsDelegate

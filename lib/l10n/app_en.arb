@@ -281,5 +281,20 @@
   "profile_helpStep4": "4. Every analysis is auto-saved to your account's history.",
   "profile_loginPromptTitle": "Sign in for Full Features",
   "profile_loginPromptDesc": "Sign in to view analysis history, manage your health profile, and get personalized dietary alerts.",
-  "profile_loginButton": "Sign In / Sign Up"
+  "profile_loginButton": "Sign In / Sign Up",
+  "ocr_review_title": "Review Ingredients",
+  "ocr_review_description": "Below is the OCR result. You can edit or add content before starting analysis.\nOCR identified {count} ingredients.",
+  "ocr_review_enterContent": "Please enter ingredient content",
+  "ocr_review_productName": "Product Name (optional)",
+  "ocr_review_productNameHint": "e.g., Flavored Yogurt",
+  "ocr_review_ingredients": "Ingredients",
+  "ocr_review_ingredientsHint": "e.g., wheat flour, sugar, vegetable oil, salt, flavoring",
+  "ocr_review_delimiterHint": "Tip: Separate ingredients with commas, semicolons, or line breaks. Nutrition info (protein, fat, etc.) can also be kept for a more complete analysis.",
+  "ocr_review_proOnly": "Pro Members Only",
+  "ocr_review_later": "Later",
+  "ocr_review_upgradePro": "Upgrade to Pro",
+  "ocr_review_back": "Back",
+  "ocr_review_analyzing": "Analyzing…",
+  "ocr_review_startAnalysis": "Start Analysis",
+  "ocr_review_analysisFailed": "Analysis failed: "
 }

@@ -896,4 +896,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_loginButton => '로그인 / 가입';
+
+  @override
+  String get ocr_review_title => '성분 내용 확인';
+
+  @override
+  String ocr_review_description(Object count) {
+    return '아래는 이미지 인식 결과입니다. 분석 전에 편집하거나 추가할 수 있습니다.\nOCR이 $count개 성분을 인식했습니다.';
+  }
+
+  @override
+  String get ocr_review_enterContent => '성분 내용을 입력해 주세요';
+
+  @override
+  String get ocr_review_productName => '제품명 (선택 사항)';
+
+  @override
+  String get ocr_review_productNameHint => '예: 플레이버 요거트';
+
+  @override
+  String get ocr_review_ingredients => '성분 내용';
+
+  @override
+  String get ocr_review_ingredientsHint => '예: 밀가루, 설탕, 식물성 기름, 소금, 향료';
+
+  @override
+  String get ocr_review_delimiterHint =>
+      '팁: 성분은 쉼표, 세미콜론 또는 줄바꿈으로 구분하세요. 영양 성분(단백질, 지방 등)도 포함하면 더 완전한 분석이 가능합니다.';
+
+  @override
+  String get ocr_review_proOnly => 'Pro 회원 전용';
+
+  @override
+  String get ocr_review_later => '나중에';
+
+  @override
+  String get ocr_review_upgradePro => 'Pro로 업그레이드';
+
+  @override
+  String get ocr_review_back => '돌아가서 수정';
+
+  @override
+  String get ocr_review_analyzing => '분석 중…';
+
+  @override
+  String get ocr_review_startAnalysis => '분석 시작';
+
+  @override
+  String get ocr_review_analysisFailed => '분석 실패: ';
 }

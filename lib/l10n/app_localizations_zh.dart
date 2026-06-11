@@ -883,4 +883,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_loginButton => '登录 / 注册';
+
+  @override
+  String get ocr_review_title => '确认配料内容';
+
+  @override
+  String ocr_review_description(Object count) {
+    return '以下是图片识别结果，你可以修改或补充后再开始分析。\nOCR 识别了 $count 项配料。';
+  }
+
+  @override
+  String get ocr_review_enterContent => '请输入配料内容';
+
+  @override
+  String get ocr_review_productName => '产品名称（可选）';
+
+  @override
+  String get ocr_review_productNameHint => '如：风味酸乳';
+
+  @override
+  String get ocr_review_ingredients => '配料内容';
+
+  @override
+  String get ocr_review_ingredientsHint => '例如：小麦粉，白砂糖，植物油，食盐，香精';
+
+  @override
+  String get ocr_review_delimiterHint =>
+      '提示：配料之间可以用逗号、分号或换行分隔。营养成分表内容（蛋白质、脂肪等）也可以保留，帮助更全面分析。';
+
+  @override
+  String get ocr_review_proOnly => 'Pro 会员专享';
+
+  @override
+  String get ocr_review_later => '稍后再说';
+
+  @override
+  String get ocr_review_upgradePro => '升级 Pro';
+
+  @override
+  String get ocr_review_back => '返回修改';
+
+  @override
+  String get ocr_review_analyzing => '分析中…';
+
+  @override
+  String get ocr_review_startAnalysis => '开始分析';
+
+  @override
+  String get ocr_review_analysisFailed => '分析失败: ';
 }

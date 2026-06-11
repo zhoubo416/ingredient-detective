@@ -281,5 +281,20 @@
   "profile_helpStep4": "4. 各分析は自動的にアカウントの履歴に保存されます。",
   "profile_loginPromptTitle": "ログインして全機能を利用",
   "profile_loginPromptDesc": "ログインすると分析履歴の表示、健康プロファイルの管理、個別の食事アラートが利用できます。",
-  "profile_loginButton": "ログイン / 登録"
+  "profile_loginButton": "ログイン / 登録",
+  "ocr_review_title": "成分内容の確認",
+  "ocr_review_description": "以下は画像認識結果です。分析前に編集または追加できます。\nOCRが{count}項目の成分を認識しました。",
+  "ocr_review_enterContent": "成分内容を入力してください",
+  "ocr_review_productName": "製品名（任意）",
+  "ocr_review_productNameHint": "例：フレーバーヨーグルト",
+  "ocr_review_ingredients": "成分内容",
+  "ocr_review_ingredientsHint": "例：小麦粉、砂糖、植物油、食塩、香料",
+  "ocr_review_delimiterHint": "ヒント：成分はカンマ、セミコロン、改行で区切れます。栄養成分（タンパク質、脂質など）も残すとより完全な分析が可能です。",
+  "ocr_review_proOnly": "Pro会員限定",
+  "ocr_review_later": "後で",
+  "ocr_review_upgradePro": "Proにアップグレード",
+  "ocr_review_back": "戻って修正",
+  "ocr_review_analyzing": "分析中…",
+  "ocr_review_startAnalysis": "分析を開始",
+  "ocr_review_analysisFailed": "分析失敗: "
 }

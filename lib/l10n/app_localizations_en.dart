@@ -935,4 +935,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_loginButton => 'Sign In / Sign Up';
+
+  @override
+  String get ocr_review_title => 'Review Ingredients';
+
+  @override
+  String ocr_review_description(Object count) {
+    return 'Below is the OCR result. You can edit or add content before starting analysis.\nOCR identified $count ingredients.';
+  }
+
+  @override
+  String get ocr_review_enterContent => 'Please enter ingredient content';
+
+  @override
+  String get ocr_review_productName => 'Product Name (optional)';
+
+  @override
+  String get ocr_review_productNameHint => 'e.g., Flavored Yogurt';
+
+  @override
+  String get ocr_review_ingredients => 'Ingredients';
+
+  @override
+  String get ocr_review_ingredientsHint =>
+      'e.g., wheat flour, sugar, vegetable oil, salt, flavoring';
+
+  @override
+  String get ocr_review_delimiterHint =>
+      'Tip: Separate ingredients with commas, semicolons, or line breaks. Nutrition info (protein, fat, etc.) can also be kept for a more complete analysis.';
+
+  @override
+  String get ocr_review_proOnly => 'Pro Members Only';
+
+  @override
+  String get ocr_review_later => 'Later';
+
+  @override
+  String get ocr_review_upgradePro => 'Upgrade to Pro';
+
+  @override
+  String get ocr_review_back => 'Back';
+
+  @override
+  String get ocr_review_analyzing => 'Analyzing…';
+
+  @override
+  String get ocr_review_startAnalysis => 'Start Analysis';
+
+  @override
+  String get ocr_review_analysisFailed => 'Analysis failed: ';
 }
