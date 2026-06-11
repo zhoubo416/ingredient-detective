@@ -707,4 +707,232 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscription_subscribeNow => 'Subscribe Now';
+
+  @override
+  String get profile_defaultUserName => 'User';
+
+  @override
+  String get profile_loggedInUser => 'Signed in';
+
+  @override
+  String get profile_emailBound => 'Verified';
+
+  @override
+  String get profile_supabaseAccount => 'Supabase account';
+
+  @override
+  String get profile_healthProfileEnabled =>
+      'Health profile active. Analysis will include personalized tips based on your health data.';
+
+  @override
+  String get profile_healthProfileDisabled =>
+      'Complete your health profile for more accurate assessment of sugar, salt, and additives for your needs.';
+
+  @override
+  String get profile_editHealthInfo => 'Edit Health Info';
+
+  @override
+  String get profile_addHealthInfo => 'Add Health Info';
+
+  @override
+  String get profile_healthInfoTitle => 'Health Information';
+
+  @override
+  String get profile_healthInfoSubtitle =>
+      'This data directly impacts dietary alerts and risk warnings from the model.';
+
+  @override
+  String get profile_statsTitle => 'Usage Stats';
+
+  @override
+  String get profile_statsSubtitle =>
+      'Based on analysis records synced to this account.';
+
+  @override
+  String get profile_analysisCount => 'Analyses';
+
+  @override
+  String get profile_healthyFood => 'Healthy';
+
+  @override
+  String get profile_attentionFood => 'Watch';
+
+  @override
+  String get profile_accountSection => 'Account & Services';
+
+  @override
+  String get profile_accountSectionDesc =>
+      'Manage your account, view guides, and understand data usage.';
+
+  @override
+  String get profile_helpDesc =>
+      'Upload, recognition, analysis, and history guide';
+
+  @override
+  String get profile_privacyPolicyDesc =>
+      'How we handle health data, images, and analysis results';
+
+  @override
+  String get profile_icpRecord => 'ICP Record';
+
+  @override
+  String get profile_deleteAccountDesc =>
+      'Permanently delete account and all analysis history';
+
+  @override
+  String get profile_signOutDesc => 'Sign out and return to login page';
+
+  @override
+  String get profile_pro => 'Ingredient Detective Pro';
+
+  @override
+  String get profile_upgradePro => 'Upgrade to Pro';
+
+  @override
+  String get profile_proActive => 'Active';
+
+  @override
+  String get profile_proInactive => 'Inactive';
+
+  @override
+  String get profile_proEnabledDesc =>
+      'Active — image upload and text analysis unlocked';
+
+  @override
+  String get profile_proDisabledDesc =>
+      'Inactive — subscribe to unlock camera, gallery, and manual input analysis';
+
+  @override
+  String get profile_checkingStatus => 'Checking subscription status...';
+
+  @override
+  String get profile_signOutTitle => 'Sign Out';
+
+  @override
+  String get profile_signOutContent =>
+      'You\'ll need to sign in again to use analysis features. Confirm sign out?';
+
+  @override
+  String get profile_cancel => 'Cancel';
+
+  @override
+  String get profile_signOutConfirm => 'Sign Out';
+
+  @override
+  String get profile_deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get profile_deleteAccountContent =>
+      'Your account, all analysis history, and health info will be permanently deleted and cannot be recovered. Confirm?';
+
+  @override
+  String get profile_deleteAccountConfirm => 'Confirm Delete';
+
+  @override
+  String get profile_finalConfirmTitle => 'Final Confirmation';
+
+  @override
+  String get profile_finalConfirmContent =>
+      'This action is irreversible. Confirming will immediately delete your account and all data.';
+
+  @override
+  String get profile_thinkAgain => 'Think again';
+
+  @override
+  String get profile_accountDeleted => 'Account deleted';
+
+  @override
+  String get profile_deleteFailed => 'Delete failed: ';
+
+  @override
+  String get profile_healthDialogTitle => 'Personal & Health Info';
+
+  @override
+  String get profile_nickname => 'Nickname';
+
+  @override
+  String get profile_gender => 'Gender';
+
+  @override
+  String get profile_height => 'Height (cm)';
+
+  @override
+  String get profile_weight => 'Weight (kg)';
+
+  @override
+  String get profile_healthHistory => 'Health History';
+
+  @override
+  String get profile_healthHistoryHint =>
+      'E.g., hypertension, glucose intolerance, kidney disease (optional)';
+
+  @override
+  String get profile_healthNote =>
+      'Analysis uses this data for personalized tips, such as high-sugar or high-salt ingredient alerts.';
+
+  @override
+  String get profile_save => 'Save';
+
+  @override
+  String get profile_ok => 'OK';
+
+  @override
+  String get profile_male => 'Male';
+
+  @override
+  String get profile_female => 'Female';
+
+  @override
+  String get profile_otherGender => 'Other';
+
+  @override
+  String get profile_noDisclose => 'Prefer not to say';
+
+  @override
+  String profile_heightFormat(Object v) {
+    return '$v cm';
+  }
+
+  @override
+  String profile_weightFormat(Object v) {
+    return '$v kg';
+  }
+
+  @override
+  String profile_conditionsFormat(Object v) {
+    return 'History: $v';
+  }
+
+  @override
+  String get profile_noHealthData =>
+      'Add health info for personalized dietary alerts in your analysis results.';
+
+  @override
+  String get profile_helpTitle => 'Help';
+
+  @override
+  String get profile_helpStep1 =>
+      '1. Upload a food package image or manually enter ingredients on the Analysis page.';
+
+  @override
+  String get profile_helpStep2 =>
+      '2. The system extracts ingredient text, then the model performs item-by-item analysis.';
+
+  @override
+  String get profile_helpStep3 =>
+      '3. If you\'ve added health info, results will include personalized dietary alerts.';
+
+  @override
+  String get profile_helpStep4 =>
+      '4. Every analysis is auto-saved to your account\'s history.';
+
+  @override
+  String get profile_loginPromptTitle => 'Sign in for Full Features';
+
+  @override
+  String get profile_loginPromptDesc =>
+      'Sign in to view analysis history, manage your health profile, and get personalized dietary alerts.';
+
+  @override
+  String get profile_loginButton => 'Sign In / Sign Up';
 }

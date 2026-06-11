@@ -674,4 +674,213 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get subscription_subscribeNow => '立即订阅';
+
+  @override
+  String get profile_defaultUserName => '用户';
+
+  @override
+  String get profile_loggedInUser => '已登录用户';
+
+  @override
+  String get profile_emailBound => '已绑定';
+
+  @override
+  String get profile_supabaseAccount => 'Supabase 登录账号';
+
+  @override
+  String get profile_healthProfileEnabled => '健康画像已启用，分析会结合你的身体情况给出个性化提示。';
+
+  @override
+  String get profile_healthProfileDisabled =>
+      '先补全健康画像，系统才能更准确判断高糖、高盐、高添加剂产品是否适合你。';
+
+  @override
+  String get profile_editHealthInfo => '编辑健康信息';
+
+  @override
+  String get profile_addHealthInfo => '补充健康信息';
+
+  @override
+  String get profile_healthInfoTitle => '身体健康信息';
+
+  @override
+  String get profile_healthInfoSubtitle => '这些信息会直接影响模型给出的饮食提醒与风险提示。';
+
+  @override
+  String get profile_statsTitle => '使用统计';
+
+  @override
+  String get profile_statsSubtitle => '基于最近同步到当前账号的分析记录。';
+
+  @override
+  String get profile_analysisCount => '分析次数';
+
+  @override
+  String get profile_healthyFood => '较优食品';
+
+  @override
+  String get profile_attentionFood => '需关注';
+
+  @override
+  String get profile_accountSection => '账号与服务';
+
+  @override
+  String get profile_accountSectionDesc => '管理个人账号、查看说明和了解数据使用方式。';
+
+  @override
+  String get profile_helpDesc => '查看上传、识别、分析与历史记录说明';
+
+  @override
+  String get profile_privacyPolicyDesc => '查看健康信息、图片与分析结果的使用说明';
+
+  @override
+  String get profile_icpRecord => '备案信息';
+
+  @override
+  String get profile_deleteAccountDesc => '永久删除账号及所有分析历史数据';
+
+  @override
+  String get profile_signOutDesc => '退出当前账号并返回登录页';
+
+  @override
+  String get profile_pro => '配料侦探 Pro';
+
+  @override
+  String get profile_upgradePro => '升级到 Pro';
+
+  @override
+  String get profile_proActive => '已开通';
+
+  @override
+  String get profile_proInactive => '未开通';
+
+  @override
+  String get profile_proEnabledDesc => '已开通，图片上传和文字分析功能已解锁';
+
+  @override
+  String get profile_proDisabledDesc => '未开通，开通后才可使用拍照、相册和手动输入分析';
+
+  @override
+  String get profile_checkingStatus => '正在检查会员状态...';
+
+  @override
+  String get profile_signOutTitle => '退出登录';
+
+  @override
+  String get profile_signOutContent => '退出后需要重新登录才能使用分析功能。确定退出吗？';
+
+  @override
+  String get profile_cancel => '取消';
+
+  @override
+  String get profile_signOutConfirm => '退出';
+
+  @override
+  String get profile_deleteAccountTitle => '注销账号';
+
+  @override
+  String get profile_deleteAccountContent =>
+      '注销后，你的账号、所有分析历史记录和个人健康信息将被永久删除，且无法恢复。确定要注销账号吗？';
+
+  @override
+  String get profile_deleteAccountConfirm => '确认注销';
+
+  @override
+  String get profile_finalConfirmTitle => '最终确认';
+
+  @override
+  String get profile_finalConfirmContent => '此操作不可撤销。确认注销将立即删除你的账号及所有数据。';
+
+  @override
+  String get profile_thinkAgain => '我再想想';
+
+  @override
+  String get profile_accountDeleted => '账号已注销';
+
+  @override
+  String get profile_deleteFailed => '注销失败: ';
+
+  @override
+  String get profile_healthDialogTitle => '个人与健康信息';
+
+  @override
+  String get profile_nickname => '昵称';
+
+  @override
+  String get profile_gender => '性别';
+
+  @override
+  String get profile_height => '身高(cm)';
+
+  @override
+  String get profile_weight => '体重(kg)';
+
+  @override
+  String get profile_healthHistory => '过往健康情况';
+
+  @override
+  String get profile_healthHistoryHint => '例如：高血压，糖耐量异常，肾病（可留空）';
+
+  @override
+  String get profile_healthNote => '分析时会结合这些信息给出个性化提示，例如高糖、高盐或不适合你的配料提醒。';
+
+  @override
+  String get profile_save => '保存';
+
+  @override
+  String get profile_ok => '确定';
+
+  @override
+  String get profile_male => '男';
+
+  @override
+  String get profile_female => '女';
+
+  @override
+  String get profile_otherGender => '其他';
+
+  @override
+  String get profile_noDisclose => '不透露';
+
+  @override
+  String profile_heightFormat(Object v) {
+    return '身高 $v cm';
+  }
+
+  @override
+  String profile_weightFormat(Object v) {
+    return '体重 $v kg';
+  }
+
+  @override
+  String profile_conditionsFormat(Object v) {
+    return '既往情况 $v';
+  }
+
+  @override
+  String get profile_noHealthData => '补充健康信息后，分析结果会结合你的身体情况给出更具体的饮食提醒。';
+
+  @override
+  String get profile_helpTitle => '使用帮助';
+
+  @override
+  String get profile_helpStep1 => '1. 在「开始分析」页上传食品包装图片或手动输入配料。';
+
+  @override
+  String get profile_helpStep2 => '2. 系统先提取配料文本，再交给模型做逐项分析。';
+
+  @override
+  String get profile_helpStep3 => '3. 如果你补充了健康信息，结果会附带个性化饮食提醒。';
+
+  @override
+  String get profile_helpStep4 => '4. 每次分析完成后都会自动写入当前账号的历史记录。';
+
+  @override
+  String get profile_loginPromptTitle => '登录后使用完整功能';
+
+  @override
+  String get profile_loginPromptDesc => '登录账号后可以查看分析历史、管理健康画像、获得个性化饮食提醒。';
+
+  @override
+  String get profile_loginButton => '登录 / 注册';
 }

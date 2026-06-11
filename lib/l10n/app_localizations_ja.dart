@@ -678,4 +678,215 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get subscription_subscribeNow => '今すぐ登録';
+
+  @override
+  String get profile_defaultUserName => 'ユーザー';
+
+  @override
+  String get profile_loggedInUser => 'ログイン済み';
+
+  @override
+  String get profile_emailBound => '認証済み';
+
+  @override
+  String get profile_supabaseAccount => 'Supabaseアカウント';
+
+  @override
+  String get profile_healthProfileEnabled => '健康プロファイル有効。分析に個別の健康アドバイスが含まれます。';
+
+  @override
+  String get profile_healthProfileDisabled =>
+      '健康プロファイルを補完すると、高糖・高塩・高添加物製品があなたに適しているかより正確に判断できます。';
+
+  @override
+  String get profile_editHealthInfo => '健康情報を編集';
+
+  @override
+  String get profile_addHealthInfo => '健康情報を追加';
+
+  @override
+  String get profile_healthInfoTitle => '健康情報';
+
+  @override
+  String get profile_healthInfoSubtitle => 'このデータはモデルからの食事アラートとリスク警告に直接影響します。';
+
+  @override
+  String get profile_statsTitle => '使用統計';
+
+  @override
+  String get profile_statsSubtitle => 'このアカウントに同期された分析記録に基づきます。';
+
+  @override
+  String get profile_analysisCount => '分析回数';
+
+  @override
+  String get profile_healthyFood => '良好食品';
+
+  @override
+  String get profile_attentionFood => '要注意';
+
+  @override
+  String get profile_accountSection => 'アカウントとサービス';
+
+  @override
+  String get profile_accountSectionDesc => 'アカウント管理、ガイドの閲覧、データの使用方法を確認。';
+
+  @override
+  String get profile_helpDesc => 'アップロード、認識、分析、履歴のガイド';
+
+  @override
+  String get profile_privacyPolicyDesc => '健康データ、画像、分析結果の取り扱いについて';
+
+  @override
+  String get profile_icpRecord => 'ICP登録情報';
+
+  @override
+  String get profile_deleteAccountDesc => 'アカウントとすべての分析履歴を完全に削除';
+
+  @override
+  String get profile_signOutDesc => 'ログアウトしてログインページに戻る';
+
+  @override
+  String get profile_pro => '配料探偵 Pro';
+
+  @override
+  String get profile_upgradePro => 'Proにアップグレード';
+
+  @override
+  String get profile_proActive => '有効';
+
+  @override
+  String get profile_proInactive => '無効';
+
+  @override
+  String get profile_proEnabledDesc => '有効 — 画像アップロードとテキスト分析がロック解除されました';
+
+  @override
+  String get profile_proDisabledDesc => '無効 — カメラ、ギャラリー、手動入力分析を利用するには登録してください';
+
+  @override
+  String get profile_checkingStatus => '会員ステータスを確認中...';
+
+  @override
+  String get profile_signOutTitle => 'ログアウト';
+
+  @override
+  String get profile_signOutContent => '分析機能を使用するには再ログインが必要です。ログアウトしますか？';
+
+  @override
+  String get profile_cancel => 'キャンセル';
+
+  @override
+  String get profile_signOutConfirm => 'ログアウト';
+
+  @override
+  String get profile_deleteAccountTitle => 'アカウント削除';
+
+  @override
+  String get profile_deleteAccountContent =>
+      'アカウント、すべての分析履歴、健康情報は完全に削除され、復元できません。確認しますか？';
+
+  @override
+  String get profile_deleteAccountConfirm => '削除を確認';
+
+  @override
+  String get profile_finalConfirmTitle => '最終確認';
+
+  @override
+  String get profile_finalConfirmContent =>
+      'この操作は元に戻せません。確認するとアカウントとすべてのデータが即座に削除されます。';
+
+  @override
+  String get profile_thinkAgain => 'もう一度考える';
+
+  @override
+  String get profile_accountDeleted => 'アカウントが削除されました';
+
+  @override
+  String get profile_deleteFailed => '削除失敗: ';
+
+  @override
+  String get profile_healthDialogTitle => '個人・健康情報';
+
+  @override
+  String get profile_nickname => 'ニックネーム';
+
+  @override
+  String get profile_gender => '性別';
+
+  @override
+  String get profile_height => '身長(cm)';
+
+  @override
+  String get profile_weight => '体重(kg)';
+
+  @override
+  String get profile_healthHistory => '既往健康状況';
+
+  @override
+  String get profile_healthHistoryHint => '例：高血圧、耐糖能異常、腎疾患（空欄可）';
+
+  @override
+  String get profile_healthNote => '分析時にこの情報を基に、高糖・高塩や不適切な成分の個別アラートを提供します。';
+
+  @override
+  String get profile_save => '保存';
+
+  @override
+  String get profile_ok => 'OK';
+
+  @override
+  String get profile_male => '男性';
+
+  @override
+  String get profile_female => '女性';
+
+  @override
+  String get profile_otherGender => 'その他';
+
+  @override
+  String get profile_noDisclose => '非公開';
+
+  @override
+  String profile_heightFormat(Object v) {
+    return '身長 $v cm';
+  }
+
+  @override
+  String profile_weightFormat(Object v) {
+    return '体重 $v kg';
+  }
+
+  @override
+  String profile_conditionsFormat(Object v) {
+    return '既往歴: $v';
+  }
+
+  @override
+  String get profile_noHealthData => '健康情報を追加すると、分析結果に個別の食事アラートが含まれます。';
+
+  @override
+  String get profile_helpTitle => 'ヘルプ';
+
+  @override
+  String get profile_helpStep1 => '1. 分析ページで食品パッケージ画像をアップロードするか、手動で成分を入力します。';
+
+  @override
+  String get profile_helpStep2 => '2. システムが成分テキストを抽出し、モデルが項目ごとに分析します。';
+
+  @override
+  String get profile_helpStep3 => '3. 健康情報を追加している場合、結果に個別の食事アラートが含まれます。';
+
+  @override
+  String get profile_helpStep4 => '4. 各分析は自動的にアカウントの履歴に保存されます。';
+
+  @override
+  String get profile_loginPromptTitle => 'ログインして全機能を利用';
+
+  @override
+  String get profile_loginPromptDesc =>
+      'ログインすると分析履歴の表示、健康プロファイルの管理、個別の食事アラートが利用できます。';
+
+  @override
+  String get profile_loginButton => 'ログイン / 登録';
 }

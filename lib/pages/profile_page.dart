@@ -31,7 +31,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final UserHealthProfileService _healthProfileService =
       UserHealthProfileService();
 
-  String _userName = '用户';
+  String _userName = '';
   String _gender = '';
   double? _heightCm;
   double? _weightKg;
@@ -75,7 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!mounted) return;
     setState(() {
-      _userName = prefs.getString('userName') ?? '用户';
+      _userName = prefs.getString('userName') ?? '';
       _gender = healthProfile.gender;
       _heightCm = healthProfile.heightCm;
       _weightKg = healthProfile.weightKg;
@@ -126,17 +126,17 @@ class _ProfilePageState extends State<ProfilePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('退出登录'),
-        content: const Text('退出后需要重新登录才能使用分析功能。确定退出吗？'),
+        title: Text(AppLocalizations.of(ctx).profile_signOutTitle),
+        content: Text(AppLocalizations.of(ctx).profile_signOutContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(ctx).profile_cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
-            child: const Text('退出'),
+            child: Text(AppLocalizations.of(ctx).profile_signOutConfirm),
           ),
         ],
       ),
@@ -152,19 +152,17 @@ class _ProfilePageState extends State<ProfilePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('注销账号'),
-        content: const Text(
-          '注销后，你的账号、所有分析历史记录和个人健康信息将被永久删除，且无法恢复。确定要注销账号吗？',
-        ),
+        title: Text(AppLocalizations.of(ctx).profile_deleteAccountTitle),
+        content: Text(AppLocalizations.of(ctx).profile_deleteAccountContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(ctx).profile_cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
-            child: const Text('确认注销'),
+            child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
       ),
@@ -176,17 +174,17 @@ class _ProfilePageState extends State<ProfilePage> {
     final doubleCheck = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('最终确认'),
-        content: const Text('此操作不可撤销。确认注销将立即删除你的账号及所有数据。'),
+        title: Text(AppLocalizations.of(ctx).profile_finalConfirmTitle),
+        content: Text(AppLocalizations.of(ctx).profile_finalConfirmContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('我再想想'),
+            child: Text(AppLocalizations.of(ctx).profile_thinkAgain),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
-            child: const Text('确认注销'),
+            child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
       ),
@@ -200,14 +198,14 @@ class _ProfilePageState extends State<ProfilePage> {
       _subscriptionManager.reset();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('账号已注销')),
+          SnackBar(content: Text(AppLocalizations.of(context).profile_accountDeleted)),
         );
         setState(() {});
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('注销失败: $e')),
+          SnackBar(content: Text('${AppLocalizations.of(context).profile_deleteFailed}$e')),
         );
       }
     }
@@ -219,17 +217,17 @@ class _ProfilePageState extends State<ProfilePage> {
       parts.add(_gender.trim());
     }
     if (_heightCm != null) {
-      parts.add('身高 ${_heightCm!.toStringAsFixed(0)} cm');
+      parts.add(AppLocalizations.of(context).profile_heightFormat(_heightCm!.toStringAsFixed(0)));
     }
     if (_weightKg != null) {
-      parts.add('体重 ${_weightKg!.toStringAsFixed(1)} kg');
+      parts.add(AppLocalizations.of(context).profile_weightFormat(_weightKg!.toStringAsFixed(1)));
     }
     if (_healthConditions.isNotEmpty) {
-      parts.add('既往情况 ${_healthConditions.join('、')}');
+      parts.add(AppLocalizations.of(context).profile_conditionsFormat(_healthConditions.join('、')));
     }
 
     if (parts.isEmpty) {
-      return '补充健康信息后，分析结果会结合你的身体情况给出更具体的饮食提醒。';
+      return AppLocalizations.of(context).profile_noHealthData;
     }
     return parts.join(' · ');
   }
@@ -257,6 +255,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showProfileEditDialog() {
+    final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: _userName);
     final heightController = TextEditingController(
       text: _heightCm?.toStringAsFixed(0) ?? '',
@@ -269,13 +268,18 @@ class _ProfilePageState extends State<ProfilePage> {
     );
     String selectedGender = _gender;
 
-    const genderOptions = ['男', '女', '其他', '不透露'];
+    final genderOptions = [
+      l10n.profile_male,
+      l10n.profile_female,
+      l10n.profile_otherGender,
+      l10n.profile_noDisclose,
+    ];
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('个人与健康信息'),
+          title: Text(l10n.profile_healthDialogTitle),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -285,9 +289,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   TextField(
                     controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: '昵称',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.profile_nickname,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -308,9 +312,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         selectedGender = value ?? '';
                       });
                     },
-                    decoration: const InputDecoration(
-                      labelText: '性别',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.profile_gender,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -322,9 +326,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '身高(cm)',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: l10n.profile_height,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
@@ -335,9 +339,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '体重(kg)',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: l10n.profile_weight,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
@@ -347,15 +351,15 @@ class _ProfilePageState extends State<ProfilePage> {
                   TextField(
                     controller: conditionsController,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: '过往健康情况',
-                      hintText: '例如：高血压，糖耐量异常，肾病（可留空）',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.profile_healthHistory,
+                      hintText: l10n.profile_healthHistoryHint,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '分析时会结合这些信息给出个性化提示，例如高糖、高盐或不适合你的配料提醒。',
+                    l10n.profile_healthNote,
                     style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                 ],
@@ -365,7 +369,7 @@ class _ProfilePageState extends State<ProfilePage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('取消'),
+              child: Text(l10n.profile_cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -397,7 +401,7 @@ class _ProfilePageState extends State<ProfilePage> {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F7D32),
               ),
-              child: const Text('保存'),
+              child: Text(l10n.profile_save),
             ),
           ],
         ),
@@ -406,6 +410,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildHeroCard() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -449,7 +454,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _userName,
+                      _userName.isNotEmpty ? _userName : l10n.profile_defaultUserName,
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
@@ -458,7 +463,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _authService.currentUser?.email ?? '已登录用户',
+                      _authService.currentUser?.email ?? l10n.profile_loggedInUser,
                       style: const TextStyle(
                         fontSize: 13,
                         color: Color(0xFF5C7663),
@@ -472,8 +477,8 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 18),
           Text(
             _hasHealthProfile
-                ? '健康画像已启用，分析会结合你的身体情况给出个性化提示。'
-                : '先补全健康画像，系统才能更准确判断高糖、高盐、高添加剂产品是否适合你。',
+                ? l10n.profile_healthProfileEnabled
+                : l10n.profile_healthProfileDisabled,
             style: const TextStyle(
               fontSize: 13,
               height: 1.6,
@@ -492,7 +497,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             icon: const Icon(Icons.edit_outlined),
-            label: Text(_hasHealthProfile ? '编辑健康信息' : '补充健康信息'),
+            label: Text(_hasHealthProfile ? l10n.profile_editHealthInfo : l10n.profile_addHealthInfo),
           ),
         ],
       ),
@@ -500,11 +505,12 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildHealthCard() {
+    final l10n = AppLocalizations.of(context);
     final tags = _healthTags();
 
     return _buildSectionCard(
-      title: '身体健康信息',
-      subtitle: '这些信息会直接影响模型给出的饮食提醒与风险提示。',
+      title: l10n.profile_healthInfoTitle,
+      subtitle: l10n.profile_healthInfoSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -560,15 +566,16 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildStatsCard() {
+    final l10n = AppLocalizations.of(context);
     final stats = [
-      ('分析次数', _analysisCount.toString(), const Color(0xFF2F7D32)),
-      ('较优食品', _healthyFoodCount.toString(), const Color(0xFF1B8A5A)),
-      ('需关注', _attentionFoodCount.toString(), const Color(0xFFC73535)),
+      (l10n.profile_analysisCount, _analysisCount.toString(), const Color(0xFF2F7D32)),
+      (l10n.profile_healthyFood, _healthyFoodCount.toString(), const Color(0xFF1B8A5A)),
+      (l10n.profile_attentionFood, _attentionFoodCount.toString(), const Color(0xFFC73535)),
     ];
 
     return _buildSectionCard(
-      title: '使用统计',
-      subtitle: '基于最近同步到当前账号的分析记录。',
+      title: l10n.profile_statsTitle,
+      subtitle: l10n.profile_statsSubtitle,
       child: Row(
         children: stats
             .map(
@@ -755,7 +762,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showLanguagePicker() {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     showModalBottomSheet(
       context: context,
@@ -808,36 +815,36 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showHelpDialog() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('使用帮助'),
-        content: const SingleChildScrollView(
+        title: Text(l10n.profile_helpTitle),
+        content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('1. 在“开始分析”页上传食品包装图片或手动输入配料。'),
-              SizedBox(height: 8),
-              Text('2. 系统先提取配料文本，再交给模型做逐项分析。'),
-              SizedBox(height: 8),
-              Text('3. 如果你补充了健康信息，结果会附带个性化饮食提醒。'),
-              SizedBox(height: 8),
-              Text('4. 每次分析完成后都会自动写入当前账号的历史记录。'),
+              Text(l10n.profile_helpStep1),
+              const SizedBox(height: 8),
+              Text(l10n.profile_helpStep2),
+              const SizedBox(height: 8),
+              Text(l10n.profile_helpStep3),
+              const SizedBox(height: 8),
+              Text(l10n.profile_helpStep4),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
+            child: Text(l10n.profile_ok),
           ),
         ],
       ),
     );
   }
 
-  @override
   bool get _isSignedIn => _authService.isSignedIn;
 
   Future<void> _navigateToLogin() async {
@@ -851,6 +858,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildLoginPrompt() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Container(
         padding: const EdgeInsets.all(32),
@@ -873,21 +881,21 @@ class _ProfilePageState extends State<ProfilePage> {
               child: const Icon(Icons.person_outline, size: 36, color: Color(0xFF2F7D32)),
             ),
             const SizedBox(height: 18),
-            const Text(
-              '登录后使用完整功能',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+            Text(
+              l10n.profile_loginPromptTitle,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
             ),
             const SizedBox(height: 10),
-            const Text(
-              '登录账号后可以查看分析历史、管理健康画像、获得个性化饮食提醒。',
+            Text(
+              l10n.profile_loginPromptDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
+              style: const TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _navigateToLogin,
               icon: const Icon(Icons.login_rounded, size: 18),
-              label: const Text('登录 / 注册'),
+              label: Text(l10n.profile_loginButton),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F7D32),
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
@@ -900,7 +908,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (!_isSignedIn) {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F8F4),
@@ -940,21 +951,19 @@ class _ProfilePageState extends State<ProfilePage> {
                       ],
                       const SizedBox(height: 16),
                       _buildActionGroup(
-                        title: '账号与服务',
-                        subtitle: '管理个人账号、查看说明和了解数据使用方式。',
+                        title: l10n.profile_accountSection,
+                        subtitle: l10n.profile_accountSectionDesc,
                         children: [
                           _buildActionTile(
                             icon: Icons.language_rounded,
-                            title: AppLocalizations.of(context)!.profile_language,
+                            title: l10n.profile_language,
                             subtitle: '中文 / English / 日本語 / 한국어',
                             onTap: _showLanguagePicker,
                           ),
                           _buildActionTile(
                             icon: Icons.mail_outline_rounded,
-                            title: '账号邮箱',
-                            subtitle:
-                                _authService.currentUser?.email ??
-                                'Supabase 登录账号',
+                            title: _authService.currentUser?.email ?? l10n.profile_supabaseAccount,
+                            subtitle: l10n.profile_emailBound,
                             onTap: () {},
                             trailing: Container(
                               padding: const EdgeInsets.symmetric(
@@ -965,9 +974,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                 color: const Color(0xFFEAF8F1),
                                 borderRadius: BorderRadius.circular(999),
                               ),
-                              child: const Text(
-                                '已绑定',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.profile_emailBound,
+                                style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF1B5E20),
@@ -978,13 +987,13 @@ class _ProfilePageState extends State<ProfilePage> {
                           _buildActionTile(
                             icon: Icons.workspace_premium_outlined,
                             title: _subscriptionManager.isProUser
-                                ? '配料侦探 Pro'
-                                : '升级到 Pro',
+                                ? l10n.profile_pro
+                                : l10n.profile_upgradePro,
                             subtitle: _subscriptionManager.isLoading
-                                ? '正在检查会员状态...'
+                                ? l10n.profile_checkingStatus
                                 : _subscriptionManager.isProUser
-                                ? '已开通，图片上传和文字分析功能已解锁'
-                                : '未开通，开通后才可使用拍照、相册和手动输入分析',
+                                ? l10n.profile_proEnabledDesc
+                                : l10n.profile_proDisabledDesc,
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -1003,7 +1012,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                _subscriptionManager.isProUser ? '已开通' : '未开通',
+                                _subscriptionManager.isProUser ? l10n.profile_proActive : l10n.profile_proInactive,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
@@ -1016,14 +1025,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.help_outline_rounded,
-                            title: '使用帮助',
-                            subtitle: '查看上传、识别、分析与历史记录说明',
+                            title: l10n.profile_help,
+                            subtitle: l10n.profile_helpDesc,
                             onTap: _showHelpDialog,
                           ),
                           _buildActionTile(
                             icon: Icons.privacy_tip_outlined,
-                            title: '隐私政策',
-                            subtitle: '查看健康信息、图片与分析结果的使用说明',
+                            title: l10n.profile_privacyPolicy,
+                            subtitle: l10n.profile_privacyPolicyDesc,
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -1033,7 +1042,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.verified_user_outlined,
-                            title: '备案信息',
+                            title: l10n.profile_icpRecord,
                             subtitle: '鲁ICP备2026019011号-2A',
                             onTap: () async {
                               final uri = Uri.parse('https://beian.miit.gov.cn/');
@@ -1044,15 +1053,15 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.delete_forever_outlined,
-                            title: '注销账号',
-                            subtitle: '永久删除账号及所有分析历史数据',
+                            title: l10n.profile_deleteAccount,
+                            subtitle: l10n.profile_deleteAccountDesc,
                             onTap: _deleteAccount,
                             danger: true,
                           ),
                           _buildActionTile(
                             icon: Icons.logout_rounded,
-                            title: '退出登录',
-                            subtitle: '退出当前账号并返回登录页',
+                            title: l10n.profile_signOut,
+                            subtitle: l10n.profile_signOutDesc,
                             onTap: _signOut,
                             danger: true,
                           ),

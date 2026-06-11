@@ -1397,6 +1397,408 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'立即订阅'**
   String get subscription_subscribeNow;
+
+  /// No description provided for @profile_defaultUserName.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户'**
+  String get profile_defaultUserName;
+
+  /// No description provided for @profile_loggedInUser.
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录用户'**
+  String get profile_loggedInUser;
+
+  /// No description provided for @profile_emailBound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已绑定'**
+  String get profile_emailBound;
+
+  /// No description provided for @profile_supabaseAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'Supabase 登录账号'**
+  String get profile_supabaseAccount;
+
+  /// No description provided for @profile_healthProfileEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'健康画像已启用，分析会结合你的身体情况给出个性化提示。'**
+  String get profile_healthProfileEnabled;
+
+  /// No description provided for @profile_healthProfileDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'先补全健康画像，系统才能更准确判断高糖、高盐、高添加剂产品是否适合你。'**
+  String get profile_healthProfileDisabled;
+
+  /// No description provided for @profile_editHealthInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑健康信息'**
+  String get profile_editHealthInfo;
+
+  /// No description provided for @profile_addHealthInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'补充健康信息'**
+  String get profile_addHealthInfo;
+
+  /// No description provided for @profile_healthInfoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'身体健康信息'**
+  String get profile_healthInfoTitle;
+
+  /// No description provided for @profile_healthInfoSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'这些信息会直接影响模型给出的饮食提醒与风险提示。'**
+  String get profile_healthInfoSubtitle;
+
+  /// No description provided for @profile_statsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用统计'**
+  String get profile_statsTitle;
+
+  /// No description provided for @profile_statsSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'基于最近同步到当前账号的分析记录。'**
+  String get profile_statsSubtitle;
+
+  /// No description provided for @profile_analysisCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析次数'**
+  String get profile_analysisCount;
+
+  /// No description provided for @profile_healthyFood.
+  ///
+  /// In zh, this message translates to:
+  /// **'较优食品'**
+  String get profile_healthyFood;
+
+  /// No description provided for @profile_attentionFood.
+  ///
+  /// In zh, this message translates to:
+  /// **'需关注'**
+  String get profile_attentionFood;
+
+  /// No description provided for @profile_accountSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号与服务'**
+  String get profile_accountSection;
+
+  /// No description provided for @profile_accountSectionDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理个人账号、查看说明和了解数据使用方式。'**
+  String get profile_accountSectionDesc;
+
+  /// No description provided for @profile_helpDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看上传、识别、分析与历史记录说明'**
+  String get profile_helpDesc;
+
+  /// No description provided for @profile_privacyPolicyDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看健康信息、图片与分析结果的使用说明'**
+  String get profile_privacyPolicyDesc;
+
+  /// No description provided for @profile_icpRecord.
+  ///
+  /// In zh, this message translates to:
+  /// **'备案信息'**
+  String get profile_icpRecord;
+
+  /// No description provided for @profile_deleteAccountDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'永久删除账号及所有分析历史数据'**
+  String get profile_deleteAccountDesc;
+
+  /// No description provided for @profile_signOutDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出当前账号并返回登录页'**
+  String get profile_signOutDesc;
+
+  /// No description provided for @profile_pro.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料侦探 Pro'**
+  String get profile_pro;
+
+  /// No description provided for @profile_upgradePro.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级到 Pro'**
+  String get profile_upgradePro;
+
+  /// No description provided for @profile_proActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开通'**
+  String get profile_proActive;
+
+  /// No description provided for @profile_proInactive.
+  ///
+  /// In zh, this message translates to:
+  /// **'未开通'**
+  String get profile_proInactive;
+
+  /// No description provided for @profile_proEnabledDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开通，图片上传和文字分析功能已解锁'**
+  String get profile_proEnabledDesc;
+
+  /// No description provided for @profile_proDisabledDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'未开通，开通后才可使用拍照、相册和手动输入分析'**
+  String get profile_proDisabledDesc;
+
+  /// No description provided for @profile_checkingStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查会员状态...'**
+  String get profile_checkingStatus;
+
+  /// No description provided for @profile_signOutTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录'**
+  String get profile_signOutTitle;
+
+  /// No description provided for @profile_signOutContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出后需要重新登录才能使用分析功能。确定退出吗？'**
+  String get profile_signOutContent;
+
+  /// No description provided for @profile_cancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get profile_cancel;
+
+  /// No description provided for @profile_signOutConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出'**
+  String get profile_signOutConfirm;
+
+  /// No description provided for @profile_deleteAccountTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销账号'**
+  String get profile_deleteAccountTitle;
+
+  /// No description provided for @profile_deleteAccountContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销后，你的账号、所有分析历史记录和个人健康信息将被永久删除，且无法恢复。确定要注销账号吗？'**
+  String get profile_deleteAccountContent;
+
+  /// No description provided for @profile_deleteAccountConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认注销'**
+  String get profile_deleteAccountConfirm;
+
+  /// No description provided for @profile_finalConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'最终确认'**
+  String get profile_finalConfirmTitle;
+
+  /// No description provided for @profile_finalConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'此操作不可撤销。确认注销将立即删除你的账号及所有数据。'**
+  String get profile_finalConfirmContent;
+
+  /// No description provided for @profile_thinkAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'我再想想'**
+  String get profile_thinkAgain;
+
+  /// No description provided for @profile_accountDeleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已注销'**
+  String get profile_accountDeleted;
+
+  /// No description provided for @profile_deleteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销失败: '**
+  String get profile_deleteFailed;
+
+  /// No description provided for @profile_healthDialogTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人与健康信息'**
+  String get profile_healthDialogTitle;
+
+  /// No description provided for @profile_nickname.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称'**
+  String get profile_nickname;
+
+  /// No description provided for @profile_gender.
+  ///
+  /// In zh, this message translates to:
+  /// **'性别'**
+  String get profile_gender;
+
+  /// No description provided for @profile_height.
+  ///
+  /// In zh, this message translates to:
+  /// **'身高(cm)'**
+  String get profile_height;
+
+  /// No description provided for @profile_weight.
+  ///
+  /// In zh, this message translates to:
+  /// **'体重(kg)'**
+  String get profile_weight;
+
+  /// No description provided for @profile_healthHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'过往健康情况'**
+  String get profile_healthHistory;
+
+  /// No description provided for @profile_healthHistoryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'例如：高血压，糖耐量异常，肾病（可留空）'**
+  String get profile_healthHistoryHint;
+
+  /// No description provided for @profile_healthNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析时会结合这些信息给出个性化提示，例如高糖、高盐或不适合你的配料提醒。'**
+  String get profile_healthNote;
+
+  /// No description provided for @profile_save.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get profile_save;
+
+  /// No description provided for @profile_ok.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get profile_ok;
+
+  /// No description provided for @profile_male.
+  ///
+  /// In zh, this message translates to:
+  /// **'男'**
+  String get profile_male;
+
+  /// No description provided for @profile_female.
+  ///
+  /// In zh, this message translates to:
+  /// **'女'**
+  String get profile_female;
+
+  /// No description provided for @profile_otherGender.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他'**
+  String get profile_otherGender;
+
+  /// No description provided for @profile_noDisclose.
+  ///
+  /// In zh, this message translates to:
+  /// **'不透露'**
+  String get profile_noDisclose;
+
+  /// No description provided for @profile_heightFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'身高 {v} cm'**
+  String profile_heightFormat(Object v);
+
+  /// No description provided for @profile_weightFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'体重 {v} kg'**
+  String profile_weightFormat(Object v);
+
+  /// No description provided for @profile_conditionsFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'既往情况 {v}'**
+  String profile_conditionsFormat(Object v);
+
+  /// No description provided for @profile_noHealthData.
+  ///
+  /// In zh, this message translates to:
+  /// **'补充健康信息后，分析结果会结合你的身体情况给出更具体的饮食提醒。'**
+  String get profile_noHealthData;
+
+  /// No description provided for @profile_helpTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用帮助'**
+  String get profile_helpTitle;
+
+  /// No description provided for @profile_helpStep1.
+  ///
+  /// In zh, this message translates to:
+  /// **'1. 在「开始分析」页上传食品包装图片或手动输入配料。'**
+  String get profile_helpStep1;
+
+  /// No description provided for @profile_helpStep2.
+  ///
+  /// In zh, this message translates to:
+  /// **'2. 系统先提取配料文本，再交给模型做逐项分析。'**
+  String get profile_helpStep2;
+
+  /// No description provided for @profile_helpStep3.
+  ///
+  /// In zh, this message translates to:
+  /// **'3. 如果你补充了健康信息，结果会附带个性化饮食提醒。'**
+  String get profile_helpStep3;
+
+  /// No description provided for @profile_helpStep4.
+  ///
+  /// In zh, this message translates to:
+  /// **'4. 每次分析完成后都会自动写入当前账号的历史记录。'**
+  String get profile_helpStep4;
+
+  /// No description provided for @profile_loginPromptTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后使用完整功能'**
+  String get profile_loginPromptTitle;
+
+  /// No description provided for @profile_loginPromptDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录账号后可以查看分析历史、管理健康画像、获得个性化饮食提醒。'**
+  String get profile_loginPromptDesc;
+
+  /// No description provided for @profile_loginButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 / 注册'**
+  String get profile_loginButton;
 }
 
 class _AppLocalizationsDelegate
