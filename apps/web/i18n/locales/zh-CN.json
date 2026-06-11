@@ -228,5 +228,18 @@
   "analysis_composer.downloadIosDesc": "App Store 下载演示占位符",
   "analysis_composer.downloadIosButton": "打开 iOS 占位链接",
   "analysis_composer.downloadAndroidDesc": "Android 下载演示占位符",
-  "analysis_composer.downloadAndroidButton": "打开 Android 占位链接"
+  "analysis_composer.downloadAndroidButton": "打开 Android 占位链接",
+  "analysis_result_card.emptyTitle": "暂无分析结果",
+  "analysis_result_card.emptyHint": "上传食品配料开始分析",
+  "analysis_result_card.analyzingTitle": "正在分析中…",
+  "analysis_result_card.analyzingDesc": "系统正在进行 OCR 识别与 AI 分析",
+  "analysis_result_card.analyzingEstimate": "预计需要 10-30 秒，请稍候",
+  "analysis_result_card.pending": "待分析",
+  "analysis_result_card.processingPrefix": "加工 ",
+  "analysis_result_card.analyzingFallback": "分析中...",
+  "analysis_result_card.recommendationLabel": "对你的提醒",
+  "analysis_result_card.ingredientsTitle": "配料分析",
+  "analysis_result_card.detailLabel": "详细",
+  "analysis_result_card.loadingLabel": "加载中",
+  "analysis_result_card.ingredientsPending": "详细配料分析生成中，请稍候..."
 }

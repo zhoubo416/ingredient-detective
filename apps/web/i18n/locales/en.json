@@ -228,5 +228,18 @@
   "analysis_composer.downloadIosDesc": "App Store download placeholder",
   "analysis_composer.downloadIosButton": "Open iOS placeholder link",
   "analysis_composer.downloadAndroidDesc": "Android download placeholder",
-  "analysis_composer.downloadAndroidButton": "Open Android placeholder link"
+  "analysis_composer.downloadAndroidButton": "Open Android placeholder link",
+  "analysis_result_card.emptyTitle": "No analysis results yet",
+  "analysis_result_card.emptyHint": "Upload food ingredients to start analysis",
+  "analysis_result_card.analyzingTitle": "Analyzing...",
+  "analysis_result_card.analyzingDesc": "System is performing OCR recognition and AI analysis",
+  "analysis_result_card.analyzingEstimate": "Estimated 10-30 seconds, please wait",
+  "analysis_result_card.pending": "Pending",
+  "analysis_result_card.processingPrefix": "Processing ",
+  "analysis_result_card.analyzingFallback": "Analyzing...",
+  "analysis_result_card.recommendationLabel": "Recommendations for you",
+  "analysis_result_card.ingredientsTitle": "Ingredient Analysis",
+  "analysis_result_card.detailLabel": "Details",
+  "analysis_result_card.loadingLabel": "Loading",
+  "analysis_result_card.ingredientsPending": "Detailed ingredient analysis is being generated, please wait..."
 }

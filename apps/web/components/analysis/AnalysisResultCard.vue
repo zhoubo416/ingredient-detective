@@ -23,8 +23,8 @@ const renderedMarkdown = computed(() => {
     <!-- Empty State -->
     <div v-if="isEmpty" class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center h-full">
       <UIcon name="i-lucide-clipboard-list" class="mx-auto text-4xl text-slate-400" />
-      <p class="mt-3 text-sm text-slate-500">暂无分析结果</p>
-      <p class="mt-1 text-xs text-slate-400">上传食品配料开始分析</p>
+      <p class="mt-3 text-sm text-slate-500">{{ $t('analysis_result_card.emptyTitle') }}</p>
+      <p class="mt-1 text-xs text-slate-400">{{ $t('analysis_result_card.emptyHint') }}</p>
     </div>
 
     <!-- Analyzing State -->
@@ -32,9 +32,9 @@ const renderedMarkdown = computed(() => {
       <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
         <UIcon name="i-lucide-loader-2" class="text-3xl text-emerald-600 animate-spin" />
       </div>
-      <p class="mt-4 text-base font-semibold text-slate-900">正在分析中…</p>
-      <p class="mt-2 text-sm text-slate-500">系统正在进行 OCR 识别与 AI 分析</p>
-      <p class="mt-1 text-xs text-slate-400">预计需要 10-30 秒，请稍候</p>
+      <p class="mt-4 text-base font-semibold text-slate-900">{{ $t('analysis_result_card.analyzingTitle') }}</p>
+      <p class="mt-2 text-sm text-slate-500">{{ $t('analysis_result_card.analyzingDesc') }}</p>
+      <p class="mt-1 text-xs text-slate-400">{{ $t('analysis_result_card.analyzingEstimate') }}</p>
       <div class="mx-auto mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-slate-200">
         <div class="h-full w-1/3 animate-pulse rounded-full bg-emerald-500"></div>
       </div>
@@ -47,7 +47,7 @@ const renderedMarkdown = computed(() => {
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <h2 class="text-xl font-bold text-slate-900 truncate">{{ result?.foodName || '待分析' }}</h2>
+              <h2 class="text-xl font-bold text-slate-900 truncate">{{ result?.foodName || $t('analysis_result_card.pending') }}</h2>
             </div>
             <div class="mt-2 flex flex-wrap gap-1.5">
               <span
@@ -59,11 +59,11 @@ const renderedMarkdown = computed(() => {
               </span>
               <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                 <UIcon name="i-lucide-shield-check" class="size-3" />
-                {{ result?.compliance.status || '待分析' }}
+                {{ result?.compliance.status || $t('analysis_result_card.pending') }}
               </span>
               <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-600">
                 <UIcon name="i-lucide-factory" class="size-3" />
-                加工 {{ result?.processing.level || '待分析' }}
+                {{ $t('analysis_result_card.processingPrefix') }}{{ result?.processing.level || $t('analysis_result_card.pending') }}
               </span>
             </div>
           </div>
@@ -79,14 +79,14 @@ const renderedMarkdown = computed(() => {
         </div>
 
         <p class="mt-2.5 text-[13px] leading-relaxed text-slate-600">
-          {{ result?.overallAssessment || '分析中...' }}
+          {{ result?.overallAssessment || $t('analysis_result_card.analyzingFallback') }}
         </p>
 
         <!-- 个性化提醒 -->
         <div v-if="result?.recommendations" class="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
           <div class="flex items-center gap-1.5 mb-1.5">
             <UIcon name="i-lucide-user" class="size-3.5 text-amber-700" />
-            <span class="text-xs font-semibold text-amber-800">对你的提醒</span>
+            <span class="text-xs font-semibold text-amber-800">{{ $t('analysis_result_card.recommendationLabel') }}</span>
           </div>
           <p class="text-sm leading-relaxed text-amber-900">{{ result.recommendations }}</p>
         </div>
@@ -95,15 +95,15 @@ const renderedMarkdown = computed(() => {
       <!-- Ingredients Raw Markdown -->
       <div class="rounded-2xl border border-[#dee9e0] bg-white p-3.5">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">配料分析</h3>
-          <span class="text-xs text-slate-500">{{ result?.rawMarkdown ? '详细' : '加载中' }}</span>
+          <h3 class="text-base font-bold text-slate-900">{{ $t('analysis_result_card.ingredientsTitle') }}</h3>
+          <span class="text-xs text-slate-500">{{ result?.rawMarkdown ? $t('analysis_result_card.detailLabel') : $t('analysis_result_card.loadingLabel') }}</span>
         </div>
 
         <div v-if="result?.rawMarkdown" class="max-h-[400px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3">
           <div class="markdown-body" v-html="renderedMarkdown" />
         </div>
         <div v-else class="rounded-xl border border-dashed border-slate-300 bg-amber-50/50 px-4 py-6 text-sm text-slate-600">
-          <p>详细配料分析生成中，请稍候...</p>
+          <p>{{ $t('analysis_result_card.ingredientsPending') }}</p>
           <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-200">
             <div class="h-full w-1/3 animate-pulse bg-amber-400"></div>
           </div>

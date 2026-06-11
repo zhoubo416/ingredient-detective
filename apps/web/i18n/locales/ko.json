@@ -228,5 +228,18 @@
   "analysis_composer.downloadIosDesc": "App Store 다운로드 플레이스홀더",
   "analysis_composer.downloadIosButton": "iOS 플레이스홀더 링크 열기",
   "analysis_composer.downloadAndroidDesc": "Android 다운로드 플레이스홀더",
-  "analysis_composer.downloadAndroidButton": "Android 플레이스홀더 링크 열기"
+  "analysis_composer.downloadAndroidButton": "Android 플레이스홀더 링크 열기",
+  "analysis_result_card.emptyTitle": "분석 결과가 아직 없습니다",
+  "analysis_result_card.emptyHint": "식품 성분을 업로드하여 분석 시작",
+  "analysis_result_card.analyzingTitle": "분석 중...",
+  "analysis_result_card.analyzingDesc": "시스템이 OCR 인식 및 AI 분석을 수행 중입니다",
+  "analysis_result_card.analyzingEstimate": "약 10-30초 소요됩니다. 잠시만 기다려 주세요",
+  "analysis_result_card.pending": "대기 중",
+  "analysis_result_card.processingPrefix": "가공 ",
+  "analysis_result_card.analyzingFallback": "분석 중...",
+  "analysis_result_card.recommendationLabel": "회원님을 위한 추천",
+  "analysis_result_card.ingredientsTitle": "성분 분석",
+  "analysis_result_card.detailLabel": "상세",
+  "analysis_result_card.loadingLabel": "로딩 중",
+  "analysis_result_card.ingredientsPending": "상세 성분 분석이 생성 중입니다. 잠시만 기다려 주세요..."
 }

@@ -228,5 +228,18 @@
   "analysis_composer.downloadIosDesc": "App Storeダウンロードプレースホルダー",
   "analysis_composer.downloadIosButton": "iOSプレースホルダーリンクを開く",
   "analysis_composer.downloadAndroidDesc": "Androidダウンロードプレースホルダー",
-  "analysis_composer.downloadAndroidButton": "Androidプレースホルダーリンクを開く"
+  "analysis_composer.downloadAndroidButton": "Androidプレースホルダーリンクを開く",
+  "analysis_result_card.emptyTitle": "分析結果はまだありません",
+  "analysis_result_card.emptyHint": "食品成分をアップロードして分析を開始",
+  "analysis_result_card.analyzingTitle": "分析中…",
+  "analysis_result_card.analyzingDesc": "システムがOCR認識とAI分析を実行中です",
+  "analysis_result_card.analyzingEstimate": "約10〜30秒かかります。お待ちください",
+  "analysis_result_card.pending": "未分析",
+  "analysis_result_card.processingPrefix": "加工 ",
+  "analysis_result_card.analyzingFallback": "分析中...",
+  "analysis_result_card.recommendationLabel": "あなたへのおすすめ",
+  "analysis_result_card.ingredientsTitle": "成分分析",
+  "analysis_result_card.detailLabel": "詳細",
+  "analysis_result_card.loadingLabel": "読み込み中",
+  "analysis_result_card.ingredientsPending": "詳細な成分分析を生成中です。しばらくお待ちください..."
 }
