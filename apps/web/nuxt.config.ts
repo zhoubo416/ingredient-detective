@@ -76,12 +76,7 @@ export default defineNuxtConfig({
       { code: 'ja',    name: '日本語', iso: 'ja', file: 'ja.json' },
       { code: 'ko',    name: '한국어', iso: 'ko', file: 'ko.json' },
     ],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      alwaysRedirect: false,
-      fallbackLocale: 'zh-CN',
-    },
+    detectBrowserLanguage: false,
     vueI18n: './i18n/i18n.config.ts',
   }
 })
