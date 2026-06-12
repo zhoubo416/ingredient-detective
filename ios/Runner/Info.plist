@@ -65,6 +65,7 @@
 		<dict>
 			<key>UIWindowSceneSessionRoleApplication</key>
 			<array>
+		<string>arm64</string>
 				<dict>
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
@@ -86,11 +87,11 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>camera-flash</string>
-		<string>still-camera</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
+		<string>arm64</string>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
