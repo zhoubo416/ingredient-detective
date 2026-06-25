@@ -65,7 +65,6 @@
 		<dict>
 			<key>UIWindowSceneSessionRoleApplication</key>
 			<array>
-		<string>arm64</string>
 				<dict>
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
@@ -91,7 +90,6 @@
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
-		<string>arm64</string>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>

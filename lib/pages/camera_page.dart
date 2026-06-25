@@ -43,10 +43,13 @@ class _CameraPageState extends State<CameraPage> {
   void initState() {
     super.initState();
     _subscriptionManager.addListener(_handleSubscriptionChanged);
-    _warmUpSubscriptionStatus();
-    _warmUpCamera();
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
       if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _warmUpSubscriptionStatus();
+      _warmUpCamera();
     });
   }
 

@@ -250,6 +250,9 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                           ),
                         ),
                 ),
+                Positioned.fill(
+                  child: IgnorePointer(child: _buildViewfinderFrame()),
+                ),
                 Positioned(
                   left: 20,
                   right: 20,
@@ -274,80 +277,76 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                     ),
                   ),
                 ),
-                Positioned.fill(
-                  child: IgnorePointer(child: _buildViewfinderFrame()),
-                ),
                 Positioned(
-                  left: 28,
-                  right: 28,
-                  bottom: 132,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Text(
-                      '避免反光、模糊和倾斜，尽量让配料名称完整可见',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        height: 1.5,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.6),
+                        ],
                       ),
                     ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SafeArea(
-                    minimum: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-                    child: Row(
-                      children: [
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: _takePhoto,
-                          child: Container(
-                            width: 78,
-                            height: 78,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 4),
-                            ),
-                            child: Center(
-                              child: Container(
-                                width: 62,
-                                height: 62,
-                                decoration: BoxDecoration(
-                                  color: _isCapturing
-                                      ? Colors.white54
-                                      : Colors.white,
-                                  shape: BoxShape.circle,
+                    child: SafeArea(
+                      minimum: const EdgeInsets.fromLTRB(0, 48, 0, 24),
+                      child: SizedBox(
+                        height: 120,
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: GestureDetector(
+                                onTap: _takePhoto,
+                                child: Container(
+                                  width: 78,
+                                  height: 78,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 4,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: Container(
+                                      width: 62,
+                                      height: 62,
+                                      decoration: BoxDecoration(
+                                        color: _isCapturing
+                                            ? Colors.white54
+                                            : Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: IconButton(
-                              onPressed: _cameras.length > 1
-                                  ? _switchCamera
-                                  : null,
-                              icon: const Icon(
-                                Icons.cameraswitch_rounded,
-                                color: Colors.white,
-                                size: 28,
+                            Positioned(
+                              right: 24,
+                              top: 0,
+                              bottom: 0,
+                              child: Center(
+                                child: IconButton(
+                                  onPressed: _cameras.length > 1
+                                      ? _switchCamera
+                                      : null,
+                                  icon: const Icon(
+                                    Icons.cameraswitch_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                  tooltip: '切换摄像头',
+                                ),
                               ),
-                              tooltip: '切换摄像头',
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

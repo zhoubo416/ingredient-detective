@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import 'camera_page.dart';
 import 'history_page.dart';
-import 'permission_test_page.dart';
 import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -26,6 +26,17 @@ class _HomePageState extends State<HomePage> {
     HistoryPage(key: _historyKey),
     const ProfilePage(),
   ];
+
+  void _sendFeedback() async {
+    final uri = Uri(
+      scheme: 'mailto',
+      path: 'zhou.2516@qq.com',
+      query: 'subject=配料侦探%20意见反馈',
+    );
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    }
+  }
 
   @override
   void initState() {
@@ -150,16 +161,9 @@ class _HomePageState extends State<HomePage> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 18),
             child: IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const PermissionTestPage(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.security_rounded),
-              tooltip: AppLocalizations.of(context).home_permissionTest,
+              onPressed: _sendFeedback,
+              icon: const Icon(Icons.feedback_outlined),
+              tooltip: '意见反馈',
             ),
           ),
         ),
@@ -188,16 +192,9 @@ class _HomePageState extends State<HomePage> {
                 ? null
                 : [
                     IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PermissionTestPage(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.security_rounded),
-                      tooltip: AppLocalizations.of(context).home_permissionTest,
+                      onPressed: _sendFeedback,
+                      icon: const Icon(Icons.feedback_outlined),
+                      tooltip: '意见反馈',
                     ),
                   ],
           ),

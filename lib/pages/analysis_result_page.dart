@@ -346,6 +346,70 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     return advice.join('\n\n');
   }
 
+  ({int highRisk, int caution, int safe}) _additiveCounts() {
+    final markdown = _result.rawMarkdown;
+    if (markdown.isEmpty) {
+      return (highRisk: 0, caution: 0, safe: 0);
+    }
+    final highRisk = '🔴高风险'.allMatches(markdown).length;
+    final caution = '🟡需注意'.allMatches(markdown).length;
+    final safe = '🟢安全'.allMatches(markdown).length;
+    return (highRisk: highRisk, caution: caution, safe: safe);
+  }
+
+  Widget _buildAdditiveSummary() {
+    final counts = _additiveCounts();
+    final total = counts.highRisk + counts.caution + counts.safe;
+    if (total == 0 || _result.rawMarkdown.isEmpty) return const SizedBox.shrink();
+
+    final children = <Widget>[];
+    if (counts.highRisk > 0) {
+      children.add(_buildCountBadge(
+        '🔴 ${counts.highRisk}项高风险',
+        const Color(0xFFDC2626),
+        const Color(0xFFFEF2F2),
+      ));
+    }
+    if (counts.caution > 0) {
+      children.add(_buildCountBadge(
+        '🟡 ${counts.caution}项需注意',
+        const Color(0xFFD97706),
+        const Color(0xFFFFFBD5),
+      ));
+    }
+    if (counts.safe > 0) {
+      children.add(_buildCountBadge(
+        '🟢 ${counts.safe}项安全',
+        const Color(0xFF16A34A),
+        const Color(0xFFEAF8F1),
+      ));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(spacing: 8, runSpacing: 6, children: children),
+    );
+  }
+
+  Widget _buildCountBadge(String label, Color color, Color bgColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withAlpha(40)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+
   List<IngredientAnalysis> get _visibleIngredients {
     if (_showAllIngredients || _result.ingredients.length <= 3) {
       return _result.ingredients;
@@ -496,6 +560,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               color: Color(0xFF57705D),
             ),
           ),
+          _buildAdditiveSummary(),
           if (reminderAdvice != null) ...[
             const SizedBox(height: 8),
             Container(
@@ -974,6 +1039,71 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     return Icons.dashboard_customize_outlined;
   }
 
+  ({Color dotColor, Color textColor, Color? bgColor, bool isBold}) _lineHighlight(
+    String content,
+  ) {
+    const defaultHighlight = (
+      dotColor: Color(0xFF9CA3AF),
+      textColor: Color(0xFF374151),
+      bgColor: null,
+      isBold: false,
+    );
+
+    if (content.contains('🔴高风险')) {
+      return (
+        dotColor: const Color(0xFFDC2626),
+        textColor: const Color(0xFF991B1B),
+        bgColor: const Color(0xFFFEF2F2),
+        isBold: true,
+      );
+    }
+    if (content.contains('🟡需注意')) {
+      return (
+        dotColor: const Color(0xFFD97706),
+        textColor: const Color(0xFF92400E),
+        bgColor: const Color(0xFFFFFBD5),
+        isBold: true,
+      );
+    }
+    if (content.contains('🟢安全')) {
+      return (
+        dotColor: const Color(0xFF16A34A),
+        textColor: const Color(0xFF166534),
+        bgColor: null,
+        isBold: false,
+      );
+    }
+    if (content.startsWith('类别: 食品添加剂')) {
+      return (
+        dotColor: const Color(0xFFD97706),
+        textColor: const Color(0xFF92400E),
+        bgColor: const Color(0xFFFEF3C7),
+        isBold: true,
+      );
+    }
+    if (content.startsWith('添加剂详情:')) {
+      return (
+        dotColor: const Color(0xFF2563EB),
+        textColor: const Color(0xFF1E3A5F),
+        bgColor: const Color(0xFFEFF6FF),
+        isBold: false,
+      );
+    }
+    if (content.startsWith('提醒:') &&
+        !content.contains('无特别提醒') &&
+        !content.contains('无特别') &&
+        !content.contains('通用建议')) {
+      return (
+        dotColor: const Color(0xFF7C3AED),
+        textColor: const Color(0xFF4C1D95),
+        bgColor: const Color(0xFFF5F3FF),
+        isBold: true,
+      );
+    }
+
+    return defaultHighlight;
+  }
+
   Widget _buildMarkdownView(String markdown) {
     final lines = markdown.split('\n');
     final widgets = <Widget>[];
@@ -1036,35 +1166,63 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
       if (line.startsWith('- ')) {
         final content = line.substring(2);
+        final highlight = _lineHighlight(content);
         const baseStyle = TextStyle(fontSize: 12.5, height: 1.5);
-        widgets.add(
-          Padding(
-            padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 5,
-                  height: 5,
-                  margin: const EdgeInsets.only(top: 6),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF9CA3AF),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: RichText(
-                    text: TextSpan(
-                      style: baseStyle.copyWith(color: const Color(0xFF374151)),
-                      children: _buildInlineSpans(content, baseStyle),
-                    ),
-                  ),
-                ),
-              ],
+
+        final dotColor = highlight.dotColor;
+        final bgColor = highlight.bgColor;
+        final textColor = highlight.textColor;
+        final isBold = highlight.isBold;
+
+        final row = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 5,
+              height: 5,
+              margin: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  style: baseStyle.copyWith(
+                    color: textColor,
+                    fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                  children: _buildInlineSpans(content, baseStyle),
+                ),
+              ),
+            ),
+          ],
         );
+
+        if (bgColor != null) {
+          widgets.add(
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: row,
+              ),
+            ),
+          );
+        } else {
+          widgets.add(
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
+              child: row,
+            ),
+          );
+        }
         continue;
       }
 
