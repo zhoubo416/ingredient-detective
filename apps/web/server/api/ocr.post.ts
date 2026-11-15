@@ -1,14 +1,29 @@
 import { readBody, readMultipartFormData } from 'h3'
-import { decodeBase64Image, extractIngredientLines, extractIngredientsFromImageBuffer } from '~/server/utils/ocr'
-import { requireApiUser } from '~/server/utils/supabase'
+import { resolveRequestLang } from '~/server/utils/analysis-input'
+import { decodeBase64Image, extractIngredientsFromImageBuffer } from '~/server/utils/ocr'
+import { checkRateLimit } from '~/server/utils/rate-limit'
+import { assertImageBuffer, assertImageType, assertUploadSize } from '~/server/utils/request-guard'
+import { requireApiUser } from '~/server/utils/auth'
 import type { TimingMap } from '~/server/utils/timing'
 import { flattenTimingMap, measureTiming, recordTiming } from '~/server/utils/timing'
 
 export default defineEventHandler(async event => {
   const startedAt = Date.now()
   const timings: TimingMap = {}
-  await measureTiming(timings, 'auth', () => requireApiUser(event))
+  const user = await measureTiming(timings, 'auth', () => requireApiUser(event))
+
+  const rateLimit = checkRateLimit(`ocr:${user.id}`, 12)
+  if (!rateLimit.allowed) {
+    throw createError({
+      statusCode: 429,
+      statusMessage: 'rate_limited',
+      data: { retryAfterSeconds: rateLimit.retryAfterSeconds }
+    })
+  }
+
   const contentType = event.node.req.headers['content-type'] ?? ''
+  const lang = resolveRequestLang(event)
+  assertUploadSize(event)
 
   let rawText = ''
   let ingredientLines: string[] = []
@@ -21,14 +36,17 @@ export default defineEventHandler(async event => {
       throw createError({ statusCode: 400, statusMessage: '请上传一张配料表图片' })
     }
 
+    assertImageType(imagePart.type, imagePart.data)
+    assertImageBuffer(imagePart.data)
+
     const ocr = await measureTiming(
       timings,
       'ocr.total',
-      () => extractIngredientsFromImageBuffer(imagePart.data, timings),
+      () => extractIngredientsFromImageBuffer(imagePart.data, timings, lang),
       { bytes: imagePart.data.byteLength }
     )
     rawText = ocr.rawText
-    ingredientLines = ocr.ingredientLines.length > 0 ? ocr.ingredientLines : extractIngredientLines(ocr.rawText)
+    ingredientLines = ocr.ingredientLines
   } else {
     const rawBody = await measureTiming(timings, 'request.read_body', () => readBody(event))
     const body = rawBody as { imageBase64?: string }
@@ -41,11 +59,11 @@ export default defineEventHandler(async event => {
     const ocr = await measureTiming(
       timings,
       'ocr.total',
-      () => extractIngredientsFromImageBuffer(imageBuffer, timings),
+      () => extractIngredientsFromImageBuffer(imageBuffer, timings, lang),
       { bytes: imageBuffer.byteLength }
     )
     rawText = ocr.rawText
-    ingredientLines = ocr.ingredientLines.length > 0 ? ocr.ingredientLines : extractIngredientLines(ocr.rawText)
+    ingredientLines = ocr.ingredientLines
   }
 
   const totalMs = Date.now() - startedAt

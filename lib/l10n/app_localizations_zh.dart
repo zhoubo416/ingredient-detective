@@ -63,10 +63,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_deleteAccount => '注销账号';
 
   @override
-  String get analysis_score => '健康评分';
+  String get analysis_score => '配料健康度';
 
   @override
-  String get analysis_compliance => '合规状态';
+  String get analysis_compliance => '标签检查';
+
+  @override
+  String get analysis_complianceNoObviousIssue => '未发现明显问题';
+
+  @override
+  String get analysis_complianceCheckLabel => '建议核对标签';
+
+  @override
+  String get analysis_complianceInsufficient => '信息不足';
+
+  @override
+  String get analysis_scoreBasis => '评分依据';
+
+  @override
+  String get analysis_scoreBasisHighRiskAdditive => '高风险添加剂';
+
+  @override
+  String get analysis_scoreBasisCautionAdditive => '需注意的添加剂';
+
+  @override
+  String get analysis_scoreBasisAdditiveCount => '添加剂数量偏多';
+
+  @override
+  String get analysis_scoreBasisSugarFirst => '糖类排在前三位';
+
+  @override
+  String get analysis_scoreBasisSaltFirst => '盐/钠排在前三位';
+
+  @override
+  String get analysis_scoreBasisFatFirst => '油脂排在前三位';
+
+  @override
+  String get analysis_scoreBasisUltraProcessed => '香精、色素、增稠剂同时出现';
+
+  @override
+  String get analysis_scoreBasisProcessingHigh => '加工程度较高';
+
+  @override
+  String get analysis_basisVerified => '依据';
+
+  @override
+  String get analysis_basisUnverified => '模型判断';
+
+  @override
+  String get analysis_streamWaitingHeader => '正在读取配料表…';
+
+  @override
+  String get analysis_streamGenerating => '正在逐条分析配料…';
+
+  @override
+  String analysis_quotaRemaining(Object count) {
+    return '今日剩余 $count 次';
+  }
+
+  @override
+  String get analysis_quotaExceeded => '今日额度已用完，请明天再试';
+
+  @override
+  String get analysis_rateLimited => '操作过于频繁，请稍后再试';
+
+  @override
+  String get analysis_cachedHint => '相同配料表已分析过，本次直接复用结果';
+
+  @override
+  String get analysis_retry => '重新分析';
+
+  @override
+  String get analysis_errorGeneric => '分析失败，请稍后重试';
+
+  @override
+  String get analysis_errorTimeout => '分析超时，请重试';
+
+  @override
+  String get analysis_errorOutput => '模型返回内容异常，请重试';
+
+  @override
+  String get analysis_errorNoIngredients => '没有识别到配料，请重新拍照或手动输入';
+
+  @override
+  String get analysis_errorImageTooLarge => '图片太大或格式不支持，请压缩后重试';
 
   @override
   String get analysis_warnings => '注意事项';
@@ -383,6 +463,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysis_scorePoor => '关注';
 
   @override
+  String get analysis_processingLight => '轻度加工';
+
+  @override
+  String get analysis_processingMedium => '中度加工';
+
+  @override
+  String get analysis_processingHigh => '高度加工';
+
+  @override
+  String get analysis_processingUnknown => '未知';
+
+  @override
+  String get analysis_ingredientHigh => '高风险';
+
+  @override
+  String get analysis_ingredientSafe => '安全';
+
+  @override
   String get analysis_ingredientCaution => '需关注';
 
   @override
@@ -477,7 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analysis_disclaimerContent =>
-      '本分析由 AI 模型生成，仅供参考，不构成医疗建议。\n食品添加剂评估依据《GB 2760-2024 食品添加剂使用标准》。\n营养成分参考《中国居民膳食指南（2022）》。\n如有特殊健康状况，请咨询专业医生或营养师。';
+      '本分析由 AI 模型根据配料表与公开资料生成，仅供参考，不构成医疗或法律建议。\n食品添加剂信息参考《GB 2760-2024 食品添加剂使用标准》及公开资料。\n是否合规以监管部门和产品标签为准。\n如有特殊健康状况，请咨询专业医生或营养师。';
 
   @override
   String get analysis_reportClaimTitle => '宣称分析';
@@ -825,6 +923,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_healthNote => '分析时会结合这些信息给出个性化提示，例如高糖、高盐或不适合你的配料提醒。';
 
   @override
+  String get profile_healthConsent => '我同意将上述健康信息发送给第三方 AI 服务，仅用于生成本次分析结果。';
+
+  @override
+  String get profile_healthConsentRequired => '请先阅读并同意健康信息使用说明。';
+
+  @override
   String get profile_save => '保存';
 
   @override
@@ -931,4 +1035,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ocr_review_analysisFailed => '分析失败: ';
+
+  @override
+  String get login_forgotPasswordUnavailable =>
+      '账号暂不支持自助找回密码。请用注册邮箱联系 support@ingredient-detective.com 处理。';
 }

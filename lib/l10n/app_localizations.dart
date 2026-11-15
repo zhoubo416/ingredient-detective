@@ -213,14 +213,170 @@ abstract class AppLocalizations {
   /// No description provided for @analysis_score.
   ///
   /// In zh, this message translates to:
-  /// **'健康评分'**
+  /// **'配料健康度'**
   String get analysis_score;
 
   /// No description provided for @analysis_compliance.
   ///
   /// In zh, this message translates to:
-  /// **'合规状态'**
+  /// **'标签检查'**
   String get analysis_compliance;
+
+  /// No description provided for @analysis_complianceNoObviousIssue.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现明显问题'**
+  String get analysis_complianceNoObviousIssue;
+
+  /// No description provided for @analysis_complianceCheckLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'建议核对标签'**
+  String get analysis_complianceCheckLabel;
+
+  /// No description provided for @analysis_complianceInsufficient.
+  ///
+  /// In zh, this message translates to:
+  /// **'信息不足'**
+  String get analysis_complianceInsufficient;
+
+  /// No description provided for @analysis_scoreBasis.
+  ///
+  /// In zh, this message translates to:
+  /// **'评分依据'**
+  String get analysis_scoreBasis;
+
+  /// No description provided for @analysis_scoreBasisHighRiskAdditive.
+  ///
+  /// In zh, this message translates to:
+  /// **'高风险添加剂'**
+  String get analysis_scoreBasisHighRiskAdditive;
+
+  /// No description provided for @analysis_scoreBasisCautionAdditive.
+  ///
+  /// In zh, this message translates to:
+  /// **'需注意的添加剂'**
+  String get analysis_scoreBasisCautionAdditive;
+
+  /// No description provided for @analysis_scoreBasisAdditiveCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加剂数量偏多'**
+  String get analysis_scoreBasisAdditiveCount;
+
+  /// No description provided for @analysis_scoreBasisSugarFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'糖类排在前三位'**
+  String get analysis_scoreBasisSugarFirst;
+
+  /// No description provided for @analysis_scoreBasisSaltFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'盐/钠排在前三位'**
+  String get analysis_scoreBasisSaltFirst;
+
+  /// No description provided for @analysis_scoreBasisFatFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'油脂排在前三位'**
+  String get analysis_scoreBasisFatFirst;
+
+  /// No description provided for @analysis_scoreBasisUltraProcessed.
+  ///
+  /// In zh, this message translates to:
+  /// **'香精、色素、增稠剂同时出现'**
+  String get analysis_scoreBasisUltraProcessed;
+
+  /// No description provided for @analysis_scoreBasisProcessingHigh.
+  ///
+  /// In zh, this message translates to:
+  /// **'加工程度较高'**
+  String get analysis_scoreBasisProcessingHigh;
+
+  /// No description provided for @analysis_basisVerified.
+  ///
+  /// In zh, this message translates to:
+  /// **'依据'**
+  String get analysis_basisVerified;
+
+  /// No description provided for @analysis_basisUnverified.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型判断'**
+  String get analysis_basisUnverified;
+
+  /// No description provided for @analysis_streamWaitingHeader.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取配料表…'**
+  String get analysis_streamWaitingHeader;
+
+  /// No description provided for @analysis_streamGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在逐条分析配料…'**
+  String get analysis_streamGenerating;
+
+  /// No description provided for @analysis_quotaRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日剩余 {count} 次'**
+  String analysis_quotaRemaining(Object count);
+
+  /// No description provided for @analysis_quotaExceeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日额度已用完，请明天再试'**
+  String get analysis_quotaExceeded;
+
+  /// No description provided for @analysis_rateLimited.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作过于频繁，请稍后再试'**
+  String get analysis_rateLimited;
+
+  /// No description provided for @analysis_cachedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'相同配料表已分析过，本次直接复用结果'**
+  String get analysis_cachedHint;
+
+  /// No description provided for @analysis_retry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新分析'**
+  String get analysis_retry;
+
+  /// No description provided for @analysis_errorGeneric.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析失败，请稍后重试'**
+  String get analysis_errorGeneric;
+
+  /// No description provided for @analysis_errorTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析超时，请重试'**
+  String get analysis_errorTimeout;
+
+  /// No description provided for @analysis_errorOutput.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型返回内容异常，请重试'**
+  String get analysis_errorOutput;
+
+  /// No description provided for @analysis_errorNoIngredients.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有识别到配料，请重新拍照或手动输入'**
+  String get analysis_errorNoIngredients;
+
+  /// No description provided for @analysis_errorImageTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片太大或格式不支持，请压缩后重试'**
+  String get analysis_errorImageTooLarge;
 
   /// No description provided for @analysis_warnings.
   ///
@@ -846,6 +1002,42 @@ abstract class AppLocalizations {
   /// **'关注'**
   String get analysis_scorePoor;
 
+  /// No description provided for @analysis_processingLight.
+  ///
+  /// In zh, this message translates to:
+  /// **'轻度加工'**
+  String get analysis_processingLight;
+
+  /// No description provided for @analysis_processingMedium.
+  ///
+  /// In zh, this message translates to:
+  /// **'中度加工'**
+  String get analysis_processingMedium;
+
+  /// No description provided for @analysis_processingHigh.
+  ///
+  /// In zh, this message translates to:
+  /// **'高度加工'**
+  String get analysis_processingHigh;
+
+  /// No description provided for @analysis_processingUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知'**
+  String get analysis_processingUnknown;
+
+  /// No description provided for @analysis_ingredientHigh.
+  ///
+  /// In zh, this message translates to:
+  /// **'高风险'**
+  String get analysis_ingredientHigh;
+
+  /// No description provided for @analysis_ingredientSafe.
+  ///
+  /// In zh, this message translates to:
+  /// **'安全'**
+  String get analysis_ingredientSafe;
+
   /// No description provided for @analysis_ingredientCaution.
   ///
   /// In zh, this message translates to:
@@ -1029,7 +1221,7 @@ abstract class AppLocalizations {
   /// No description provided for @analysis_disclaimerContent.
   ///
   /// In zh, this message translates to:
-  /// **'本分析由 AI 模型生成，仅供参考，不构成医疗建议。\n食品添加剂评估依据《GB 2760-2024 食品添加剂使用标准》。\n营养成分参考《中国居民膳食指南（2022）》。\n如有特殊健康状况，请咨询专业医生或营养师。'**
+  /// **'本分析由 AI 模型根据配料表与公开资料生成，仅供参考，不构成医疗或法律建议。\n食品添加剂信息参考《GB 2760-2024 食品添加剂使用标准》及公开资料。\n是否合规以监管部门和产品标签为准。\n如有特殊健康状况，请咨询专业医生或营养师。'**
   String get analysis_disclaimerContent;
 
   /// No description provided for @analysis_reportClaimTitle.
@@ -1692,6 +1884,18 @@ abstract class AppLocalizations {
   /// **'分析时会结合这些信息给出个性化提示，例如高糖、高盐或不适合你的配料提醒。'**
   String get profile_healthNote;
 
+  /// No description provided for @profile_healthConsent.
+  ///
+  /// In zh, this message translates to:
+  /// **'我同意将上述健康信息发送给第三方 AI 服务，仅用于生成本次分析结果。'**
+  String get profile_healthConsent;
+
+  /// No description provided for @profile_healthConsentRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先阅读并同意健康信息使用说明。'**
+  String get profile_healthConsentRequired;
+
   /// No description provided for @profile_save.
   ///
   /// In zh, this message translates to:
@@ -1889,6 +2093,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'分析失败: '**
   String get ocr_review_analysisFailed;
+
+  /// No description provided for @login_forgotPasswordUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号暂不支持自助找回密码。请用注册邮箱联系 support@ingredient-detective.com 处理。'**
+  String get login_forgotPasswordUnavailable;
 }
 
 class _AppLocalizationsDelegate

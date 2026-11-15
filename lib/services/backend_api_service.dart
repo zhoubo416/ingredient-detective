@@ -1,13 +1,42 @@
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+
 import '../config/api_config.dart';
 import '../models/analysis_history_item.dart';
-import '../models/ingredient_analysis.dart';
-import '../models/subscription_status.dart';
+import '../models/usage_status.dart';
+import '../utils/image_media_type.dart';
 import 'auth_service.dart';
 import 'locale_provider.dart';
+
+const Duration _ocrTimeout = Duration(seconds: 60);
+const Duration _lightTimeout = Duration(seconds: 20);
+
+/// 统一的接口异常：保留状态码与服务端错误码，便于 UI 本地化。
+class ApiException implements Exception {
+  final int statusCode;
+  final String code;
+  final String message;
+  final Map<String, dynamic>? data;
+
+  ApiException({
+    required this.statusCode,
+    required this.code,
+    required this.message,
+    this.data,
+  });
+
+  Map<String, dynamic>? get quota {
+    final value = data?['quota'];
+    return value is Map ? Map<String, dynamic>.from(value) : null;
+  }
+
+  @override
+  String toString() => message;
+}
 
 class BackendApiService {
   static final BackendApiService _instance = BackendApiService._internal();
@@ -42,127 +71,51 @@ class BackendApiService {
     final token = session?.accessToken;
 
     if (token == null || token.isEmpty) {
-      throw Exception('当前未登录，请重新登录后再试');
+      throw UnauthorizedException('当前未登录，请重新登录后再试');
     }
 
     return {'Authorization': 'Bearer $token'};
   }
 
-  FoodAnalysisResult _buildQuickAnalysisResult(
-    Map<String, dynamic> quickResult, {
-    String? analysisId,
-  }) {
-    final compliance = Map<String, dynamic>.from(
-      (quickResult['compliance'] as Map?) ?? const {},
-    );
-    final processing = Map<String, dynamic>.from(
-      (quickResult['processing'] as Map?) ?? const {},
-    );
+  /// 先解析响应体再判断状态码：网关返回 HTML 时也能给出可读错误。
+  Map<String, dynamic> _decodeBody(http.Response response) {
+    if (response.body.isEmpty) {
+      return const {};
+    }
 
-    return FoodAnalysisResult(
-      foodName: quickResult['foodName']?.toString() ?? '',
-      ingredients: [], // 初始为空，稍后轮询填充
-      healthScore: (quickResult['healthScore'] as num?)?.toDouble() ?? 0.0,
-      compliance: ComplianceAnalysis(
-        status: compliance['status']?.toString() ?? '',
-        description: compliance['description']?.toString() ?? '',
-        issues: const [],
-      ),
-      processing: ProcessingAnalysis(
-        level: processing['level']?.toString() ?? '',
-        description: processing['description']?.toString() ?? '',
-        score: (processing['score'] as num?)?.toDouble() ?? 1.0,
-      ),
-      claims: ClaimsAnalysis(
-        detectedClaims: const [],
-        supportedClaims: const [],
-        questionableClaims: const [],
-        assessment: '',
-      ),
-      overallAssessment: quickResult['overallAssessment']?.toString() ?? '',
-      recommendations: quickResult['recommendations']?.toString() ?? '',
-      detailedStatus: 'pending',
-      analysisTime: DateTime.now(),
-      analysisId: analysisId,
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : const {};
+    } catch (_) {
+      final text = response.body.trim();
+      return {
+        'statusMessage': text.length > 200 ? '${text.substring(0, 200)}…' : text,
+      };
+    }
+  }
+
+  Never _throwForResponse(http.Response response, String fallbackMessage) {
+    final payload = _decodeBody(response);
+    final code = payload['statusMessage']?.toString() ?? '';
+    final dataRaw = payload['data'];
+    final data = dataRaw is Map ? Map<String, dynamic>.from(dataRaw) : null;
+
+    if (response.statusCode == 401) {
+      throw UnauthorizedException(code.isEmpty ? '登录已失效，请重新登录' : code);
+    }
+    if (response.statusCode == 403) {
+      throw ForbiddenException(code.isEmpty ? '当前账号暂无权限执行该操作' : code);
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      code: code,
+      message: code.isNotEmpty ? code : fallbackMessage,
+      data: data,
     );
   }
 
-  Future<FoodAnalysisResult> analyzeImage(
-    XFile image, {
-    String? productName,
-    Map<String, dynamic>? userHealthProfile,
-  }) async {
-    if (!ApiConfig.isBackendConfigured) {
-      throw Exception('BACKEND_API_URL 未配置');
-    }
-
-    final request = http.MultipartRequest('POST', _buildUri('/api/analysis'));
-
-    request.headers.addAll(await _authorizedHeaders());
-    request.headers.addAll(_langHeader());
-
-    if (productName != null && productName.trim().isNotEmpty) {
-      request.fields['productName'] = productName.trim();
-    }
-    if (userHealthProfile != null && userHealthProfile.isNotEmpty) {
-      request.fields['userHealthProfile'] = jsonEncode(userHealthProfile);
-    }
-
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        'image',
-        await image.readAsBytes(),
-        filename: image.name,
-      ),
-    );
-
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      if (response.statusCode == 403) {
-        throw ForbiddenException(
-          payload['statusMessage']?.toString() ?? '当前账号暂无权限执行该操作',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? '分析失败');
-    }
-
-    // 处理新的两阶段响应格式
-    final quickResultRaw = payload['quick'];
-    final quickResult = quickResultRaw is Map
-        ? Map<String, dynamic>.from(quickResultRaw)
-        : null;
-    final analysisId = payload['id']?.toString();
-    if (quickResult == null) {
-      throw Exception('API 返回数据格式错误');
-    }
-
-    // 如果详细结果已返回，直接使用
-    final detailedResultRaw = payload['detailed'];
-    final detailedResult = detailedResultRaw is Map
-        ? Map<String, dynamic>.from(detailedResultRaw)
-        : null;
-
-    if (detailedResult != null) {
-      detailedResult['analysisId'] = analysisId;
-      return FoodAnalysisResult.fromMap(detailedResult);
-    }
-
-    // 否则返回快速结果（带有 analysisId 以便后续轮询）
-    return _buildQuickAnalysisResult(
-      quickResult,
-      analysisId: analysisId,
-    );
-  }
-
-  /// OCR 识别图片中的配料文字，返回原始文本供用户编辑确认
+  /// OCR 识别图片中的配料文字，返回原始文本供用户编辑确认。
   Future<OcrResult> ocrImage(XFile image) async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
@@ -171,98 +124,30 @@ class BackendApiService {
     final request = http.MultipartRequest('POST', _buildUri('/api/ocr'));
 
     request.headers.addAll(await _authorizedHeaders());
+    request.headers.addAll(_langHeader());
 
+    final bytes = await image.readAsBytes();
     request.files.add(
       http.MultipartFile.fromBytes(
         'image',
-        await image.readAsBytes(),
+        bytes,
         filename: image.name,
+        // 不传 contentType 时默认是 application/octet-stream，
+        // 服务端会以 unsupported_image_type 拒绝。
+        contentType: sniffImageMediaType(bytes, filename: image.name),
       ),
     );
 
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    final streamedResponse = await request.send().timeout(_ocrTimeout);
+    final response = await http.Response.fromStream(
+      streamedResponse,
+    ).timeout(_ocrTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? 'OCR 识别失败');
+      _throwForResponse(response, 'OCR 识别失败');
     }
 
-    return OcrResult.fromMap(payload);
-  }
-
-  Future<FoodAnalysisResult> analyzeIngredientsText(
-    String ingredientsText, {
-    String? productName,
-    Map<String, dynamic>? userHealthProfile,
-  }) async {
-    if (!ApiConfig.isBackendConfigured) {
-      throw Exception('BACKEND_API_URL 未配置');
-    }
-
-    final response = await http.post(
-      _buildUri('/api/analysis'),
-      headers: {
-        'Content-Type': 'application/json',
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-      body: jsonEncode({
-        'ingredientsText': ingredientsText,
-        if (productName != null && productName.trim().isNotEmpty)
-          'productName': productName.trim(),
-        if (userHealthProfile != null && userHealthProfile.isNotEmpty)
-          'userHealthProfile': userHealthProfile,
-      }),
-    );
-
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      if (response.statusCode == 403) {
-        throw ForbiddenException(
-          payload['statusMessage']?.toString() ?? '当前账号暂无权限执行该操作',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? '分析失败');
-    }
-
-    // 处理新的两阶段响应格式
-    final quickResultRaw = payload['quick'];
-    final quickResult = quickResultRaw is Map
-        ? Map<String, dynamic>.from(quickResultRaw)
-        : null;
-    final analysisId = payload['id']?.toString();
-    if (quickResult == null) {
-      throw Exception('API 返回数据格式错误');
-    }
-
-    // 如果详细结果已返回，直接使用
-    final detailedResultRaw = payload['detailed'];
-    final detailedResult = detailedResultRaw is Map
-        ? Map<String, dynamic>.from(detailedResultRaw)
-        : null;
-
-    if (detailedResult != null) {
-      detailedResult['analysisId'] = analysisId;
-      return FoodAnalysisResult.fromMap(detailedResult);
-    }
-
-    // 否则返回快速结果（带有 analysisId 以便后续轮询）
-    return _buildQuickAnalysisResult(
-      quickResult,
-      analysisId: analysisId,
-    );
+    return OcrResult.fromMap(_decodeBody(response));
   }
 
   Future<List<AnalysisHistoryItem>> fetchHistory({int limit = 30}) async {
@@ -273,24 +158,26 @@ class BackendApiService {
     final uri = _buildUri('/api/history', {'limit': '$limit'});
     debugPrint('[fetchHistory] GET $uri');
 
-    final response = await http.get(uri, headers: {
-      ...await _authorizedHeaders(),
-      ..._langHeader(),
-    });
+    final response = await http
+        .get(
+          uri,
+          headers: {
+            ...await _authorizedHeaders(),
+            ..._langHeader(),
+          },
+        )
+        .timeout(_lightTimeout);
 
     debugPrint(
       '[fetchHistory] status=${response.statusCode} bodyLength=${response.body.length}',
     );
 
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      debugPrint('[fetchHistory] error: ${response.body}');
-      throw Exception(payload['statusMessage']?.toString() ?? '加载历史失败');
+      _throwForResponse(response, '加载历史失败');
     }
 
+    final payload = _decodeBody(response);
     final items = payload['items'] as List<dynamic>? ?? [];
-    debugPrint('[fetchHistory] items count: ${items.length}');
     return items
         .map(
           (item) => AnalysisHistoryItem.fromMap(
@@ -305,17 +192,18 @@ class BackendApiService {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http.delete(
-      _buildUri('/api/history/$id'),
-      headers: {
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-    );
+    final response = await http
+        .delete(
+          _buildUri('/api/history/$id'),
+          headers: {
+            ...await _authorizedHeaders(),
+            ..._langHeader(),
+          },
+        )
+        .timeout(_lightTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final payload = jsonDecode(response.body) as Map<String, dynamic>;
-      throw Exception(payload['statusMessage']?.toString() ?? '删除失败');
+      _throwForResponse(response, '删除失败');
     }
   }
 
@@ -324,125 +212,41 @@ class BackendApiService {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http.delete(
-      _buildUri('/api/user'),
-      headers: {
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-    );
+    final response = await http
+        .delete(
+          _buildUri('/api/user'),
+          headers: {
+            ...await _authorizedHeaders(),
+            ..._langHeader(),
+          },
+        )
+        .timeout(_lightTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final payload = jsonDecode(response.body) as Map<String, dynamic>;
-      throw Exception(payload['statusMessage']?.toString() ?? '注销账号失败');
+      _throwForResponse(response, '注销账号失败');
     }
   }
 
-  Future<SubscriptionStatus> getSubscriptionStatus() async {
+  Future<UsageStatus> getUsage() async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http.get(
-      _buildUri('/api/subscription/status'),
-      headers: {
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-    );
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    final response = await http
+        .get(
+          _buildUri('/api/usage'),
+          headers: {
+            ...await _authorizedHeaders(),
+            ..._langHeader(),
+          },
+        )
+        .timeout(_lightTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? '获取订阅状态失败');
+      _throwForResponse(response, '获取额度失败');
     }
 
-    return SubscriptionStatus.fromMap(payload);
-  }
-
-  Future<SubscriptionStatus> syncSubscriptionStatus({
-    required bool isPro,
-    String source = 'revenuecat',
-    String? subscriptionStatus,
-    String? expirationDate,
-  }) async {
-    if (!ApiConfig.isBackendConfigured) {
-      throw Exception('BACKEND_API_URL 未配置');
-    }
-
-    final response = await http.post(
-      _buildUri('/api/subscription/sync'),
-      headers: {
-        'Content-Type': 'application/json',
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-      body: jsonEncode({
-        'isPro': isPro,
-        'source': source,
-        if (subscriptionStatus != null && subscriptionStatus.trim().isNotEmpty)
-          'subscriptionStatus': subscriptionStatus.trim(),
-        if (expirationDate != null && expirationDate.trim().isNotEmpty)
-          'expirationDate': expirationDate.trim(),
-      }),
-    );
-
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? '同步订阅状态失败');
-    }
-
-    return SubscriptionStatus.fromMap(payload);
-  }
-
-  // 获取单个分析结果的详情（用于轮询）
-  Future<FoodAnalysisResult> getAnalysisResult(String analysisId) async {
-    if (!ApiConfig.isBackendConfigured) {
-      throw Exception('BACKEND_API_URL 未配置');
-    }
-
-    final response = await http.get(
-      _buildUri('/api/analysis/$analysisId'),
-      headers: {
-        ...await _authorizedHeaders(),
-        ..._langHeader(),
-      },
-    );
-
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401) {
-        throw UnauthorizedException(
-          payload['statusMessage']?.toString() ?? '登录已失效，请重新登录',
-        );
-      }
-      if (response.statusCode == 403) {
-        throw ForbiddenException(
-          payload['statusMessage']?.toString() ?? '当前账号暂无权限执行该操作',
-        );
-      }
-      throw Exception(payload['statusMessage']?.toString() ?? '获取分析结果失败');
-    }
-
-    // API 返回 AnalysisHistoryItem 格式
-    final payloadResult = payload['result'];
-    final result = payloadResult is Map
-        ? Map<String, dynamic>.from(payloadResult)
-        : Map<String, dynamic>.from(payload);
-
-    result['analysisId'] = result['analysisId'] ?? payload['id'] ?? analysisId;
-    return FoodAnalysisResult.fromMap(result);
+    return UsageStatus.fromMap(_decodeBody(response));
   }
 }
 

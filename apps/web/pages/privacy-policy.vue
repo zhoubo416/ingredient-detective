@@ -32,7 +32,7 @@ useSeoMeta({
     <section class="glass-panel rounded-[1.6rem] p-6 sm:p-8">
       <h2 class="text-2xl font-semibold text-slate-900">3. 第三方服务</h2>
       <div class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
-        <p>本服务依赖以下第三方平台：Supabase（数据存储与认证）、Google/Apple（第三方登录）、Google Analytics/百度统计（网站访问分析）。</p>
+        <p>本服务依赖以下第三方平台：本服务自建数据库与账号系统、Google Analytics/百度统计（网站访问分析）。</p>
         <p>这些第三方服务有其各自的隐私政策，我们建议你在使用前阅读并了解其数据收集方式。</p>
         <p>我们不会向第三方出售、出租或交易你的个人信息。仅在法律法规要求、司法或行政机关依法要求时，我们可能依法提供必要信息。</p>
       </div>

@@ -2,20 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/analysis_history_item.dart';
 import '../models/user_health_profile.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
-import '../services/subscription_manager.dart';
 import '../services/user_health_profile_service.dart';
 import '../l10n/app_localizations.dart';
 import '../services/locale_provider.dart';
 import 'login_page.dart';
 import 'privacy_policy_page.dart';
-import 'subscription_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -27,7 +24,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final AuthService _authService = AuthService();
   final BackendApiService _backendApiService = BackendApiService();
-  final SubscriptionManager _subscriptionManager = SubscriptionManager();
   final UserHealthProfileService _healthProfileService =
       UserHealthProfileService();
 
@@ -36,21 +32,18 @@ class _ProfilePageState extends State<ProfilePage> {
   double? _heightCm;
   double? _weightKg;
   List<String> _healthConditions = [];
+  bool _healthConsent = false;
   int _analysisCount = 0;
   int _healthyFoodCount = 0;
   int _attentionFoodCount = 0;
-  StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<bool>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
-    _subscriptionManager.addListener(_handleSubscriptionChanged);
     _loadSettings();
     _loadStatistics();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _subscriptionManager.reloadSubscriptionStatus();
-    });
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+    _authSubscription = AuthService().authStateChanges.listen((_) {
       if (mounted) setState(() {});
     });
   }
@@ -58,20 +51,13 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void dispose() {
     _authSubscription?.cancel();
-    _subscriptionManager.removeListener(_handleSubscriptionChanged);
     super.dispose();
-  }
-
-  void _handleSubscriptionChanged() {
-    if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final healthProfile = await _healthProfileService.loadProfile();
+    final consented = await _healthProfileService.hasConsent();
 
     if (!mounted) return;
     setState(() {
@@ -80,12 +66,14 @@ class _ProfilePageState extends State<ProfilePage> {
       _heightCm = healthProfile.heightCm;
       _weightKg = healthProfile.weightKg;
       _healthConditions = healthProfile.healthConditions;
+      _healthConsent = consented;
     });
   }
 
   Future<void> _saveSettings() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('userName', _userName);
+    await _healthProfileService.setConsent(_healthConsent);
     await _healthProfileService.saveProfile(
       UserHealthProfile(
         gender: _gender,
@@ -144,7 +132,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (confirmed != true || !mounted) return;
     await _authService.signOut();
-    _subscriptionManager.reset();
     if (mounted) setState(() {});
   }
 
@@ -195,7 +182,6 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       await _backendApiService.deleteAccount();
       await _authService.signOut();
-      _subscriptionManager.reset();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).profile_accountDeleted)),
@@ -267,6 +253,8 @@ class _ProfilePageState extends State<ProfilePage> {
       text: _healthConditions.join('，'),
     );
     String selectedGender = _gender;
+    bool consent = _healthConsent;
+    String? consentError;
 
     final genderOptions = [
       l10n.profile_male,
@@ -362,6 +350,34 @@ class _ProfilePageState extends State<ProfilePage> {
                     l10n.profile_healthNote,
                     style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
+                  const SizedBox(height: 4),
+                  CheckboxListTile(
+                    value: consent,
+                    onChanged: (value) {
+                      setDialogState(() {
+                        consent = value ?? false;
+                        consentError = null;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      l10n.profile_healthConsent,
+                      style: TextStyle(
+                        color: Colors.grey[700],
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  if (consentError != null)
+                    Text(
+                      consentError!,
+                      style: const TextStyle(
+                        color: Color(0xFFC73535),
+                        fontSize: 12,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -386,6 +402,18 @@ class _ProfilePageState extends State<ProfilePage> {
                     .toSet()
                     .toList();
 
+                final hasHealthData = selectedGender.trim().isNotEmpty ||
+                    parsedHeight != null ||
+                    parsedWeight != null ||
+                    conditions.isNotEmpty;
+
+                if (hasHealthData && !consent) {
+                  setDialogState(() {
+                    consentError = l10n.profile_healthConsentRequired;
+                  });
+                  return;
+                }
+
                 setState(() {
                   _userName = nameController.text.trim().isEmpty
                       ? _userName
@@ -394,6 +422,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   _heightCm = parsedHeight;
                   _weightKg = parsedWeight;
                   _healthConditions = conditions;
+                  _healthConsent = consent;
                 });
                 _saveSettings();
                 Navigator.pop(context);
@@ -463,7 +492,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _authService.currentUser?.email ?? l10n.profile_loggedInUser,
+                      _authService.currentEmail ?? l10n.profile_loggedInUser,
                       style: const TextStyle(
                         fontSize: 13,
                         color: Color(0xFF5C7663),
@@ -962,7 +991,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.mail_outline_rounded,
-                            title: _authService.currentUser?.email ?? l10n.profile_supabaseAccount,
+                            title: _authService.currentEmail ?? l10n.profile_supabaseAccount,
                             subtitle: l10n.profile_emailBound,
                             onTap: () {},
                             trailing: Container(
@@ -980,45 +1009,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF1B5E20),
-                                ),
-                              ),
-                            ),
-                          ),
-                          _buildActionTile(
-                            icon: Icons.workspace_premium_outlined,
-                            title: _subscriptionManager.isProUser
-                                ? l10n.profile_pro
-                                : l10n.profile_upgradePro,
-                            subtitle: _subscriptionManager.isLoading
-                                ? l10n.profile_checkingStatus
-                                : _subscriptionManager.isProUser
-                                ? l10n.profile_proEnabledDesc
-                                : l10n.profile_proDisabledDesc,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SubscriptionPage(),
-                              ),
-                            ),
-                            trailing: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _subscriptionManager.isProUser
-                                    ? const Color(0xFFEAF8F1)
-                                    : const Color(0xFFFFF4E5),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                _subscriptionManager.isProUser ? l10n.profile_proActive : l10n.profile_proInactive,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: _subscriptionManager.isProUser
-                                      ? const Color(0xFF1B5E20)
-                                      : const Color(0xFF9A6700),
                                 ),
                               ),
                             ),

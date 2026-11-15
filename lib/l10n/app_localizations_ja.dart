@@ -63,10 +63,91 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profile_deleteAccount => 'アカウント削除';
 
   @override
-  String get analysis_score => '健康スコア';
+  String get analysis_score => '成分健康度';
 
   @override
-  String get analysis_compliance => 'コンプライアンス';
+  String get analysis_compliance => 'ラベル確認';
+
+  @override
+  String get analysis_complianceNoObviousIssue => '明らかな問題は見つかりません';
+
+  @override
+  String get analysis_complianceCheckLabel => 'ラベルの確認をおすすめします';
+
+  @override
+  String get analysis_complianceInsufficient => '情報不足';
+
+  @override
+  String get analysis_scoreBasis => '評価の根拠';
+
+  @override
+  String get analysis_scoreBasisHighRiskAdditive => '高リスク添加物';
+
+  @override
+  String get analysis_scoreBasisCautionAdditive => '注意が必要な添加物';
+
+  @override
+  String get analysis_scoreBasisAdditiveCount => '添加物が多い';
+
+  @override
+  String get analysis_scoreBasisSugarFirst => '糖類が上位3位以内';
+
+  @override
+  String get analysis_scoreBasisSaltFirst => '塩/ナトリウムが上位3位以内';
+
+  @override
+  String get analysis_scoreBasisFatFirst => '油脂が上位3位以内';
+
+  @override
+  String get analysis_scoreBasisUltraProcessed => '香料・着色料・増粘剤が同時に含まれる';
+
+  @override
+  String get analysis_scoreBasisProcessingHigh => '加工度が高い';
+
+  @override
+  String get analysis_basisVerified => '根拠';
+
+  @override
+  String get analysis_basisUnverified => 'モデル判断';
+
+  @override
+  String get analysis_streamWaitingHeader => '原材料名を読み取っています…';
+
+  @override
+  String get analysis_streamGenerating => '成分を1つずつ分析しています…';
+
+  @override
+  String analysis_quotaRemaining(Object count) {
+    return '本日あと$count回';
+  }
+
+  @override
+  String get analysis_quotaExceeded => '本日の回数上限に達しました。明日もう一度お試しください。';
+
+  @override
+  String get analysis_rateLimited => 'リクエストが多すぎます。しばらくしてからお試しください。';
+
+  @override
+  String get analysis_cachedHint => '同じ原材料名は分析済みのため、結果を再利用しています';
+
+  @override
+  String get analysis_retry => '再分析';
+
+  @override
+  String get analysis_errorGeneric => '分析に失敗しました。しばらくしてからお試しください。';
+
+  @override
+  String get analysis_errorTimeout => '分析がタイムアウトしました。もう一度お試しください。';
+
+  @override
+  String get analysis_errorOutput => 'モデルの出力形式が不正です。もう一度お試しください。';
+
+  @override
+  String get analysis_errorNoIngredients => '原材料を認識できませんでした。撮り直すか手動で入力してください。';
+
+  @override
+  String get analysis_errorImageTooLarge =>
+      '画像が大きすぎるか形式に対応していません。圧縮して再試行してください。';
 
   @override
   String get analysis_warnings => '注意事項';
@@ -383,6 +464,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get analysis_scorePoor => '要注意';
 
   @override
+  String get analysis_processingLight => '軽度加工';
+
+  @override
+  String get analysis_processingMedium => '中度加工';
+
+  @override
+  String get analysis_processingHigh => '高度加工';
+
+  @override
+  String get analysis_processingUnknown => '不明';
+
+  @override
+  String get analysis_ingredientHigh => '高リスク';
+
+  @override
+  String get analysis_ingredientSafe => '安全';
+
+  @override
   String get analysis_ingredientCaution => '要注意';
 
   @override
@@ -479,7 +578,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analysis_disclaimerContent =>
-      'この分析はAIモデルによって生成された参考情報であり、医療アドバイスを構成するものではありません。\n食品添加物の評価はGB 2760-2024に基づいています。\n栄養参考値は中国居民膳食指南（2022）に準拠しています。\n特定の健康状態については、医師または栄養士に相談してください。';
+      'この分析はAIモデルが原材料名と公開情報に基づいて生成した参考情報であり、医療・法律上の助言ではありません。\n食品添加物の情報はGB 2760-2024および公開情報を参照しています。\n法令適合性は監督機関および製品ラベルに基づいて判断されます。\n特定の健康状態については、医師または栄養士に相談してください。';
 
   @override
   String get analysis_reportClaimTitle => 'クレーム分析';
@@ -830,6 +929,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profile_healthNote => '分析時にこの情報を基に、高糖・高塩や不適切な成分の個別アラートを提供します。';
 
   @override
+  String get profile_healthConsent =>
+      '上記の健康情報を、今回の分析結果の生成のみを目的として第三者AIサービスに送信することに同意します。';
+
+  @override
+  String get profile_healthConsentRequired => '先に健康情報の取り扱いについて確認し、同意してください。';
+
+  @override
   String get profile_save => '保存';
 
   @override
@@ -937,4 +1043,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ocr_review_analysisFailed => '分析失敗: ';
+
+  @override
+  String get login_forgotPasswordUnavailable =>
+      'パスワードのセルフリセットは現在ご利用いただけません。登録メールから support@ingredient-detective.com までご連絡ください。';
 }

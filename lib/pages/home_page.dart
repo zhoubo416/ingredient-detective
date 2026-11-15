@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/auth_service.dart';
 import 'camera_page.dart';
 import 'history_page.dart';
 import 'profile_page.dart';
@@ -19,7 +19,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
   final _historyKey = GlobalKey<HistoryPageState>();
-  StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<bool>? _authSubscription;
 
   late final List<Widget> _pages = [
     const CameraPage(),
@@ -41,12 +41,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      if ((data.event == AuthChangeEvent.signedOut ||
-           data.event == AuthChangeEvent.signedIn) &&
-          mounted) {
-        setState(() {});
-      }
+    _authSubscription = AuthService().authStateChanges.listen((_) {
+      if (mounted) setState(() {});
     });
   }
 

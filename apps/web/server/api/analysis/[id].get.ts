@@ -1,36 +1,57 @@
-import type { AnalysisHistoryItem } from '~/shared/analysis'
-import type { AnalysisSourceType } from '~/shared/analysis'
-import type { FoodAnalysisResult } from '~/shared/analysis'
+import { createError, getRouterParam } from 'h3'
+import type {
+  AnalysisHistoryItem,
+  AnalysisSourceType,
+  FoodAnalysisResult
+} from '~/shared/analysis'
 import { normalizeFoodAnalysisResult } from '~/server/utils/analysis'
-import { getSupabaseAdminClient, requireApiUser } from '~/server/utils/supabase'
+import { requireApiUser } from '~/server/utils/auth'
+import { queryOne } from '~/server/utils/db'
 
-function mapHistoryRow(row: Record<string, unknown>): AnalysisHistoryItem {
-  const ingredientLines = Array.isArray(row.ingredient_lines) ? row.ingredient_lines.map(item => String(item)) : []
+interface DetailRow {
+  id: string
+  source_type: AnalysisSourceType
+  image_filename: string | null
+  ingredient_lines: unknown
+  raw_ocr_text: string | null
+  food_name: string
+  health_score: string | number
+  result: unknown
+  created_at: string | Date
+}
+
+function mapDetailRow(row: DetailRow): AnalysisHistoryItem {
+  const ingredientLines = Array.isArray(row.ingredient_lines)
+    ? row.ingredient_lines.map(item => String(item))
+    : []
   const foodName = String(row.food_name)
-  const storedResult = row.result && typeof row.result === 'object' ? row.result as Record<string, unknown> : {}
+  const storedResult =
+    row.result && typeof row.result === 'object'
+      ? (row.result as Record<string, unknown>)
+      : {}
 
   return {
     id: String(row.id),
-    sourceType: row.source_type as AnalysisSourceType,
+    sourceType: row.source_type,
     imageFilename: row.image_filename ? String(row.image_filename) : null,
     ingredientLines,
     rawOcrText: row.raw_ocr_text ? String(row.raw_ocr_text) : null,
     foodName,
     healthScore: Number(row.health_score ?? 0),
-    createdAt: String(row.created_at),
+    createdAt: new Date(row.created_at).toISOString(),
     result: {
-      // 直接使用数据库中存储的结果，避免重复规范化导致数据丢失
       ...normalizeFoodAnalysisResult(storedResult, ingredientLines, {
         foodName,
         healthScore: Number(row.health_score ?? 0),
-        analysisTime: String(row.created_at)
+        analysisTime: new Date(row.created_at).toISOString()
       }),
-      // 确保 detailedStatus 和 detailedError 从原始 storedResult 中读取，不被覆盖
       detailedStatus:
-        storedResult.detailedStatus === 'complete' || storedResult.detailedStatus === 'failed'
-          ? storedResult.detailedStatus as FoodAnalysisResult['detailedStatus']
+        storedResult.detailedStatus === 'complete' ||
+        storedResult.detailedStatus === 'failed'
+          ? (storedResult.detailedStatus as FoodAnalysisResult['detailedStatus'])
           : 'pending',
-      detailedError: typeof storedResult.detailedError === 'string' ? storedResult.detailedError : ''
+      detailedError:
+        typeof storedResult.detailedError === 'string' ? storedResult.detailedError : ''
     }
   }
 }
@@ -45,25 +66,24 @@ export default defineEventHandler(async event => {
   }
 
   const user = await requireApiUser(event)
-  const supabase = getSupabaseAdminClient()
 
-  const { data, error } = await supabase
-    .from('analysis_results')
-    .select('*')
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .single()
+  const row = await queryOne<DetailRow>(
+    `select id, source_type, image_filename, ingredient_lines, raw_ocr_text,
+            food_name, health_score, result, created_at
+     from analysis_results
+     where id = $1 and user_id = $2`,
+    [id, user.id]
+  )
 
-  if (error || !data) {
+  if (!row) {
     throw createError({
       statusCode: 404,
       statusMessage: 'Analysis not found'
     })
   }
 
-  const history = mapHistoryRow(data)
+  const history = mapDetailRow(row)
 
-  // 详细分析完成或失败时都不应继续轮询
   const isComplete =
     history.result.detailedStatus === 'complete' ||
     history.result.detailedStatus === 'failed'

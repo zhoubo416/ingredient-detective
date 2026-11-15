@@ -1,52 +1,58 @@
-import { quickZhSystemPrompt, buildQuickZhUserPrompt } from './quick-zh'
-import { detailedZhSystemPrompt, buildDetailedZhUserPrompt } from './detailed-zh'
-import { quickEnSystemPrompt, buildQuickEnUserPrompt } from './quick-en'
-import { detailedEnSystemPrompt, buildDetailedEnUserPrompt } from './detailed-en'
-import { quickJaSystemPrompt, buildQuickJaUserPrompt } from './quick-ja'
-import { detailedJaSystemPrompt, buildDetailedJaUserPrompt } from './detailed-ja'
-import { quickKoSystemPrompt, buildQuickKoUserPrompt } from './quick-ko'
-import { detailedKoSystemPrompt, buildDetailedKoUserPrompt } from './detailed-ko'
+import {
+  analysisZhSystemPrompt,
+  buildAnalysisZhUserPrompt
+} from './analysis-zh'
+import {
+  analysisEnSystemPrompt,
+  buildAnalysisEnUserPrompt
+} from './analysis-en'
+import {
+  analysisJaSystemPrompt,
+  buildAnalysisJaUserPrompt
+} from './analysis-ja'
+import {
+  analysisKoSystemPrompt,
+  buildAnalysisKoUserPrompt
+} from './analysis-ko'
 
-export interface PromptSet {
-  quick: {
-    system: string
-    buildUserPrompt: (ingredients: string[], productName: string, healthPrompt: string) => string
-  }
-  detailed: {
-    system: string
-    buildUserPrompt: (ingredientBatch: string[], productName: string, healthPrompt: string) => string
-  }
+export interface AnalysisPromptSet {
+  system: string
+  buildUserPrompt: (
+    ingredients: string[],
+    productName: string,
+    healthPrompt: string
+  ) => string
 }
 
-const zhPromptSet: PromptSet = {
-  quick: { system: quickZhSystemPrompt, buildUserPrompt: buildQuickZhUserPrompt },
-  detailed: { system: detailedZhSystemPrompt, buildUserPrompt: buildDetailedZhUserPrompt },
+const zhPromptSet: AnalysisPromptSet = {
+  system: analysisZhSystemPrompt,
+  buildUserPrompt: buildAnalysisZhUserPrompt
 }
 
-const enPromptSet: PromptSet = {
-  quick: { system: quickEnSystemPrompt, buildUserPrompt: buildQuickEnUserPrompt },
-  detailed: { system: detailedEnSystemPrompt, buildUserPrompt: buildDetailedEnUserPrompt },
+const enPromptSet: AnalysisPromptSet = {
+  system: analysisEnSystemPrompt,
+  buildUserPrompt: buildAnalysisEnUserPrompt
 }
 
-const jaPromptSet: PromptSet = {
-  quick: { system: quickJaSystemPrompt, buildUserPrompt: buildQuickJaUserPrompt },
-  detailed: { system: detailedJaSystemPrompt, buildUserPrompt: buildDetailedJaUserPrompt },
+const jaPromptSet: AnalysisPromptSet = {
+  system: analysisJaSystemPrompt,
+  buildUserPrompt: buildAnalysisJaUserPrompt
 }
 
-const koPromptSet: PromptSet = {
-  quick: { system: quickKoSystemPrompt, buildUserPrompt: buildQuickKoUserPrompt },
-  detailed: { system: detailedKoSystemPrompt, buildUserPrompt: buildDetailedKoUserPrompt },
+const koPromptSet: AnalysisPromptSet = {
+  system: analysisKoSystemPrompt,
+  buildUserPrompt: buildAnalysisKoUserPrompt
 }
 
-const promptSets: Record<string, PromptSet> = {
+const promptSets: Record<string, AnalysisPromptSet> = {
   'zh-CN': zhPromptSet,
-  'zh': zhPromptSet,
-  'en': enPromptSet,
-  'ja': jaPromptSet,
-  'ko': koPromptSet,
+  zh: zhPromptSet,
+  en: enPromptSet,
+  ja: jaPromptSet,
+  ko: koPromptSet
 }
 
-export function getPromptSet(lang: string): PromptSet {
+export function getPromptSet(lang: string): AnalysisPromptSet {
   const primaryLang = lang.split('-')[0]!.split(',')[0]!.trim().toLowerCase()
   const exact = promptSets[lang]
   if (exact) return exact

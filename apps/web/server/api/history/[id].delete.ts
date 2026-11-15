@@ -1,5 +1,6 @@
-import { getRouterParam } from 'h3'
-import { getSupabaseAdminClient, requireApiUser } from '~/server/utils/supabase'
+import { createError, getRouterParam } from 'h3'
+import { requireApiUser } from '~/server/utils/auth'
+import { query } from '~/server/utils/db'
 
 export default defineEventHandler(async event => {
   const user = await requireApiUser(event)
@@ -12,21 +13,10 @@ export default defineEventHandler(async event => {
     })
   }
 
-  const supabase = getSupabaseAdminClient()
-  const { error } = await supabase
-    .from('analysis_results')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', user.id)
+  await query(`delete from analysis_results where id = $1 and user_id = $2`, [
+    id,
+    user.id
+  ])
 
-  if (error) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message
-    })
-  }
-
-  return {
-    success: true
-  }
+  return { success: true }
 })

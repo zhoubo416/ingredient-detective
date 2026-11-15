@@ -7,15 +7,44 @@
 
 ## 权限
 
-- `Pro` 会员可使用拍照分析、相册上传分析、手动输入配料分析
-- 非 `Pro` 用户可使用登录、个人资料、历史记录等非分析功能
-- 订阅状态由 Nuxt 后端管理（`/api/subscription/status`、`/api/subscription/sync`）
+- 所有**已登录**用户均可使用拍照分析、相册上传分析、手动输入配料分析，不再区分 Pro
+- 当前处于免费模式：`apps/web/server/utils/subscription.ts` 中的 `FREE_MODE = true` 会跳过 Pro 门禁，并让 `/api/subscription/status` 对旧版本客户端返回 `isPro: true`
+- 免费模式仍有**服务端日配额**：默认每个用户每天 15 次真实分析（命中缓存不计数），由 `DAILY_ANALYSIS_QUOTA` 控制
+- 订阅相关代码（RevenueCat、`/api/subscription/*`）保留但客户端入口和依赖已移除；未来恢复付费只需把 `FREE_MODE` 改为 `false` 并重新引入客户端入口
 - 最终放行以服务端校验为准
+
+## 分析管线
+
+- 新客户端使用 `POST /api/analysis/stream`（SSE）：`meta → stage → [ocr] → header → ingredient × N → result → done`
+- 旧版 v1.2.x 仍使用 `POST /api/analysis`，服务端内部走同一套 v2 管线并返回真实记录 ID
+- 一次分析只调用一次大模型；评分由 `apps/web/shared/scoring.ts` 的确定性规则计算，模型不参与打分
+- 常见添加剂由 `apps/web/server/utils/rules/additives.ts` 静态规则表校正，命中后标注依据
+- 相同配料表 + 同一语言 + 同一版本会命中 `analysis_cache`，不消耗配额；带健康档案的请求完全绕过缓存
+- 多语言 OCR：中/英/日/韩标签优先走正则，解析不足时用一次小请求兜底提取
+
+### 数据库
+
+数据层直连 Postgres（不再依赖 Supabase）：
+
+```bash
+cd apps/web && node scripts/db-init.mjs   # 幂等，创建 ingredient_detective schema
+```
+
+- 连接串与 schema 由 `NUXT_DATABASE_URL` / `NUXT_DATABASE_SCHEMA` 控制
+- 表结构见 `apps/web/db/schema.sql`
+- 生产环境把连接串指向 `127.0.0.1`，不要走公网
+
+### 认证
+
+- 自研邮箱密码认证：`scrypt` 哈希 + HS256 JWT（2 小时）+ 可撤销 refresh token（60 天）
+- 客户端用 `Authorization: Bearer`，Web 用 httpOnly cookie
+- 暂不提供邮箱验证与密码找回（未接入 SMTP）
 
 ## 端口分工
 
-- `3000` 固定给 Nuxt 后端
-- Flutter Web 不要绑定 `3000`
+- `3000` 是生产后端默认端口（见 `apps/web/ecosystem.config.cjs`）
+- 本地开发如果 `3000` 被占用，用 `--port 3100`，并把 `assets/.env` 的 `BACKEND_API_URL` 一起改掉
+- Flutter Web 不要绑定后端端口
 - Flutter 通过 `assets/.env` 里的 `BACKEND_API_URL` 调 Nuxt 的 `/api/*`
 
 ## 开发环境
@@ -23,7 +52,7 @@
 - Flutter 3.41+ / Dart 3.11+
 - Node.js 20+ / npm 10+
 - Xcode（macOS 桌面版需要）
-- Supabase 项目
+- PostgreSQL 14+
 - 可选：DashScope / DeepSeek / 阿里云 OCR
 
 ## 启动步骤
@@ -37,6 +66,7 @@ npm run dev -- --port 3000 --host 0.0.0.0
 ```
 
 启动后 `http://127.0.0.1:3000` 可本地访问，局域网设备通过 `http://<电脑IP>:3000` 访问。
+本机若 `3000` 已被其它项目占用，改用 `--port 3100`，并同步修改 `assets/.env`。
 
 ### 2. 启动 Flutter
 
@@ -71,29 +101,60 @@ cd ios && pod deintegrate && pod install && cd ..
 
 ## 环境变量
 
-**Flutter** — 读取 `assets/.env`：
+**Flutter** — 读取 `assets/.env`（该文件会打进 App 包，只能放公开配置）：
 
 ```env
 BACKEND_API_URL=http://127.0.0.1:3000
-SUPABASE_URL=...
-SUPABASE_ANON_KEY=...
-REVENUECAT_API_KEY=
 ```
 
-**Nuxt** — 在 `apps/web/.env` 配置：
+**Nuxt** — 在 `apps/web/.env.runtime` 配置（从 `.env.example` 复制，**不要命名为 `.env`**）：
 
-- `NUXT_PUBLIC_SUPABASE_URL`、`NUXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `LLM_PROVIDER`、`LLM_MODEL`
-- `DASHSCOPE_API_KEY`、`DEEPSEEK_API_KEY`
-- `ALIYUN_ACCESS_KEY_ID`、`ALIYUN_ACCESS_KEY_SECRET`
+- `NUXT_DATABASE_URL`、`NUXT_DATABASE_SCHEMA`（默认 `ingredient_detective`）、`NUXT_DATABASE_POOL_SIZE`
+- `NUXT_AUTH_JWT_SECRET`（`openssl rand -hex 32`）
+- `NUXT_LLM_PROVIDER`、`NUXT_LLM_MODEL`
+- `NUXT_DASHSCOPE_API_KEY`、`NUXT_DEEPSEEK_API_KEY`
+- `NUXT_ALIYUN_ACCESS_KEY_ID`、`NUXT_ALIYUN_ACCESS_KEY_SECRET`
+- 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 15）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）
 
-## Supabase 初始化
+所有服务端变量都必须带 `NUXT_` 前缀：Nitro 用它们覆盖 `runtimeConfig` 的默认值。
 
-1. SQL Editor 执行 [schema.sql](apps/web/supabase/schema.sql)
-2. Authentication → URL Configuration 添加：
-   - `http://127.0.0.1:3000/auth/confirm`
-   - `http://127.0.0.1:3000/auth/reset-password`
+> 为什么是 `.env.runtime` 而不是 `.env`：Nuxt 构建时会自动加载 `.env`，并把其中的值内嵌进
+> `.output`。用 `.env.runtime` 后，构建产物里没有任何密钥，可以放心打包外传。开发（`npm run dev`）
+> 和 PM2 启动都会显式加载这个文件。
+
+## 数据库初始化
+
+```bash
+cd apps/web
+node scripts/db-init.mjs
+```
+
+幂等，重复执行不会丢数据。
+
+## 自动化测试
+
+```bash
+# 后端：类型检查 + 单测
+cd apps/web && npm run typecheck && npm test
+
+# 全链路 E2E：自建临时账号，跑完自动清理
+cd apps/web && npm run e2e                       # 默认 http://127.0.0.1:3100
+E2E_BASE=https://i9d8.top npm run e2e            # 打线上
+
+# Flutter：静态检查 + 单测
+# 若当前 shell 设了 HTTP_PROXY/HTTPS_PROXY（例如 IDE 或代理工具注入的），
+# flutter_tester 会走代理导致 "Invalid WebSocket upgrade request"，需要先清掉
+flutter analyze
+env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy \
+  NO_PROXY='*' no_proxy='*' flutter test test
+```
+
+E2E 覆盖：注册 → 重复注册 409 → 错密码 401 → 登录 → 匿名 401 → SSE 分析 →
+缓存命中（两次评分一致）→ 配额只按真实分析计数 → 历史/详情/删除 →
+refresh 轮换后旧 token 失效 → 注销账号 → 注销后登录 401。
+
+默认配料表可能命中已有缓存，日志会提示「未验证真实模型调用」；换一组没跑过的配料即可验证完整链路：
+`E2E_INGREDIENTS='...' npm run e2e`。
 
 ## 发布
 
@@ -175,7 +236,15 @@ APK 上传国内应用商店，AAB 上传 Google Play。
 
 ## 常见问题
 
+**macOS 桌面版登录失败、所有请求都报网络错误** → 检查 `macos/Runner/*.entitlements` 是否有
+`com.apple.security.network.client`。macOS 沙箱默认只允许监听（`network.server`），
+没有这一项时 App 发起的任何出站请求都会被系统拒绝，且不会提示具体原因。
+
 **iPhone 连不上后端** → Nuxt 启动是否用了 `--host 0.0.0.0`？`assets/.env` 是否指向电脑局域网 IP？
+iOS 的 ATS 默认禁止明文 HTTP，`Info.plist` 里的 `NSAllowsLocalNetworking` 负责放行局域网地址。
+
+**Android 真机连不上后端** → Android 9+ 默认禁止明文 HTTP，`android/app/src/debug/` 下的
+`network_security_config.xml` 只在调试包放行，正式包仍强制 HTTPS。
 
 **Flutter Web 分析接口失败** → 确认 Nuxt 在 `3000` 运行，Flutter Web 没有绑定 `3000`。
 
@@ -183,6 +252,8 @@ APK 上传国内应用商店，AAB 上传 Google Play。
 
 ## 版本
 
+- **1.3.0** (2026-11-14) — 分析管线 v2：SSE 流式输出、单次模型调用、结构化配料、确定性评分、添加剂规则表、配料表缓存、服务端日配额、多语言 OCR 兜底；移除客户端订阅依赖；脱离 Supabase，改为自研认证 + 直连 Postgres；修复拍照上传因未声明 MIME 被服务端拒绝（`unsupported_image_type`）
+- **1.2.0** (2026-11-14) — 取消付费墙：所有登录用户免费使用全部分析功能，移除客户端 Pro 入口（订阅代码保留）
 - **1.1.0** (2026-06-11) — 国际化：支持中文、英文、日文、韩文 4 种语言，PC 端和 Flutter 端均可切换
 - **1.0.0** (2026-03-24) — 首个发布版本，拍照识别 + AI 分析 + 健康评分 + 历史记录
 

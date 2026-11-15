@@ -2,39 +2,28 @@
 const route = useRoute()
 const { t } = useI18n()
 const { signIn, signUp } = useAuthActions()
-const {
-  getSignUpSuccessMessage,
-  mapAuthError
-} = useAuthFeedback()
+const { mapAuthError } = useAuthFeedback()
 
 const isSignUp = ref(false)
 const email = ref('')
 const password = ref('')
 const pending = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
 
 async function handleSubmit() {
   pending.value = true
   errorMessage.value = ''
-  successMessage.value = ''
 
   try {
     if (isSignUp.value) {
-      const data = await signUp(email.value, password.value)
-
-      if (data.session) {
-        window.location.href = '/dashboard/history'
-        return
-      }
-
-      successMessage.value = getSignUpSuccessMessage(Boolean(data.session))
-    } else {
-      await signIn(email.value, password.value)
-      const target = (route.query.redirect as string) || '/dashboard/history'
-      window.location.href = target
+      await signUp(email.value, password.value)
+      window.location.href = '/dashboard/history'
       return
     }
+
+    await signIn(email.value, password.value)
+    const target = (route.query.redirect as string) || '/dashboard/history'
+    window.location.href = target
   } catch (error) {
     errorMessage.value = mapAuthError(error)
   } finally {
@@ -67,14 +56,6 @@ async function handleSubmit() {
         variant="soft"
         :title="$t('auth.errorTitle')"
         :description="errorMessage"
-      />
-
-      <UAlert
-        v-if="successMessage"
-        color="success"
-        variant="soft"
-        :title="$t('auth.successTitle')"
-        :description="successMessage"
       />
 
       <form class="space-y-4" @submit.prevent="handleSubmit">

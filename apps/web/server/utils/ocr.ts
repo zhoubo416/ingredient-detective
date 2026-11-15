@@ -2,41 +2,16 @@ import { createHmac } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 import { createError } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { normalizeIngredientLines } from '~/shared/analysis'
+import { extractIngredientLinesWithLlm } from '~/server/utils/ocr-llm'
+import {
+  extractIngredientLines,
+  findLabelIndex,
+  ingredientSectionLabels,
+  mergeIngredientLines
+} from '~/server/utils/ocr-text'
+import { assertImageBuffer } from '~/server/utils/request-guard'
 import type { TimingMap } from '~/server/utils/timing'
 import { recordTiming } from '~/server/utils/timing'
-
-const ingredientKeywords = [
-  '小麦粉', '面粉', '白砂糖', '糖', '植物油', '食用油', '油', '食盐', '盐', '水',
-  '奶粉', '牛奶', '鸡蛋', '蛋', '牛乳', '乳', '大豆', '豆', '肉', '猪肉', '牛肉', '鸡肉',
-  '淀粉', '玉米淀粉', '马铃薯', '土豆', '米', '大米',
-  '谷氨酸钠', '味精', '香精', '香料', '酵母', '发酵粉', '泡打粉',
-  '添加剂', '防腐剂', '色素', '甜味剂', '增稠剂', '乳化剂', '抗氧化剂',
-  '可可', '巧克力', '奶油', '黄油', '芝麻', '花生', '核桃', '杏仁',
-  '柠檬酸', '维生素', '钙', '铁', '锌'
-]
-
-const excludeWords = ['营养成分', '保质期', '生产日期', '厂家', '地址', '电话', '网址', '条码']
-
-const ingredientSectionLabels = ['配料表', '配料', '产品配料', '成分', '主要成分', '原料']
-const sectionStopMarkers = [
-  '营养成分表',
-  '营养成分',
-  '食用方法',
-  '贮存条件',
-  '储存条件',
-  '保质期',
-  '生产日期',
-  '生产商',
-  '制造商',
-  '委托方',
-  '地址',
-  '电话',
-  '净含量',
-  '执行标准',
-  '产品类型',
-  '过敏原'
-]
 
 function encodeAliyun(value: string) {
   return encodeURIComponent(value)
@@ -65,145 +40,51 @@ function generateSignature(
     .digest('base64')
 }
 
-export function parseIngredientsFromText(text: string) {
-  const lines = text.split('\n')
-  const ingredients = new Set<string>()
+/**
+ * 正则优先；多语言包装或解析失败时用一次小请求兜底。
+ */
+export async function extractIngredientLinesAsync(
+  text: string,
+  lang: string
+): Promise<string[]> {
+  const regexMatches = extractIngredientLines(text)
 
-  for (const rawLine of lines) {
-    const line = rawLine.trim()
-    if (!line) {
-      continue
-    }
-
-    if (sectionStopMarkers.some(marker => line.includes(marker))) {
-      continue
-    }
-
-    const cleanedLine = stripIngredientLabels(line)
-      .replace(/[【】[\]]/g, ' ')
-      .replace(/[：:]/g, ' ')
-      .trim()
-
-    const rawTokens = cleanedLine
-      .split(/[，,、；;。/]/g)
-      .map(token => normalizeToken(token))
-      .filter(Boolean)
-
-    const hasKeywordInLine = ingredientKeywords.some(keyword => cleanedLine.includes(keyword))
-
-    for (const token of rawTokens) {
-      if (!isLikelyIngredientToken(token)) {
-        continue
-      }
-
-      if (hasKeywordInLine || ingredientKeywords.some(keyword => token.includes(keyword))) {
-        ingredients.add(token)
-        continue
-      }
-
-      // 对没有命中关键词的 token 做保守保留：长度较短且中文占比高
-      if (token.length <= 16 && /[\u4e00-\u9fa5]{2,}/.test(token)) {
-        ingredients.add(token)
-      }
-    }
+  if (!shouldUseLlmFallback(regexMatches, text, lang)) {
+    return regexMatches
   }
 
-  return Array.from(ingredients)
+  const llmMatches = await extractIngredientLinesWithLlm(text, lang)
+  if (llmMatches.length === 0) {
+    return regexMatches
+  }
+
+  return mergeIngredientLines(regexMatches, llmMatches)
 }
 
-function stripIngredientLabels(text: string) {
-  return ingredientSectionLabels.reduce((current, label) => {
-    return current.replace(new RegExp(`${label}[：:]?`, 'g'), ' ')
-  }, text)
-}
-
-function extractIngredientSection(text: string) {
-  const matchedLabel = ingredientSectionLabels.find(label => text.includes(label))
-  if (!matchedLabel) {
-    return text
+function shouldUseLlmFallback(
+  regexMatches: string[],
+  text: string,
+  lang: string
+) {
+  if (regexMatches.length === 0) {
+    return true
   }
 
-  const index = text.indexOf(matchedLabel)
-  const section = text.slice(index + matchedLabel.length)
-  const stopIndexes = sectionStopMarkers
-    .map(marker => section.indexOf(marker))
-    .filter(pos => pos >= 0)
-
-  if (stopIndexes.length === 0) {
-    return section
-  }
-
-  return section.slice(0, Math.min(...stopIndexes))
-}
-
-function parseIngredientsFromLooseText(text: string) {
-  const baseText = stripIngredientLabels(extractIngredientSection(text))
-    .replace(/[·•]/g, ' ')
-    .replace(/[【】\[\]]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  if (!baseText) {
-    return []
-  }
-
-  const tokens = normalizeIngredientLines(
-    baseText
-      .replace(/\s+/g, '\n')
-      .replace(/[（(][^）)]*[）)]/g, match => match.replace(/[，,、；;]/g, ' '))
+  const hasSectionLabel = ingredientSectionLabels.some(
+    label => findLabelIndex(text, label) >= 0
   )
-
-  const candidates = tokens
-    .map(item => normalizeToken(item))
-    .filter(Boolean)
-    .filter(item => isLikelyIngredientToken(item))
-
-  return Array.from(new Set(candidates))
-}
-
-function normalizeToken(input: string) {
-  return input
-    .replace(/^[：:\-•\d.\s]+/, '')
-    .replace(/[()（）]/g, '')
-    .replace(/\s+/g, '')
-    .trim()
-}
-
-function isLikelyIngredientToken(token: string) {
-  if (!token) return false
-  if (token.length < 2 || token.length > 24) return false
-  if (excludeWords.some(word => token.includes(word))) return false
-  if (sectionStopMarkers.some(marker => token.includes(marker))) return false
-
-  if (/^\d+([./-]\d+)*$/.test(token)) return false
-  if (/^\d+(g|kg|ml|l|kcal|%)$/i.test(token)) return false
-  if (/^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(token)) return false
-
-  // 纯英文数字且非食品添加剂编码，视为噪音
-  if (/^[a-z0-9%.\-]+$/i.test(token) && !/^e\d{3,4}$/i.test(token)) {
-    return false
+  if (hasSectionLabel && regexMatches.length < 2) {
+    return true
   }
 
-  return /[\u4e00-\u9fa5a-zA-Z]/.test(token)
-}
-
-export function extractIngredientLines(text: string) {
-  const strictMatches = parseIngredientsFromText(text)
-  if (strictMatches.length > 0) {
-    return strictMatches
-  }
-
-  const looseMatches = parseIngredientsFromLooseText(text)
-  if (looseMatches.length > 0) {
-    return looseMatches
-  }
-
-  return []
+  const primary = lang.split('-')[0]!.toLowerCase()
+  return primary !== 'zh' && regexMatches.length < 3
 }
 
 export async function extractIngredientsFromImageBuffer(
   imageBuffer: Buffer,
-  timings?: TimingMap
+  timings?: TimingMap,
+  lang = 'zh-CN'
 ) {
   const config = useRuntimeConfig()
 
@@ -273,7 +154,7 @@ export async function extractIngredientsFromImageBuffer(
 
   const rawText = nested?.content?.trim() ?? ''
   const extractStartedAt = Date.now()
-  const ingredientLines = extractIngredientLines(rawText)
+  const ingredientLines = await extractIngredientLinesAsync(rawText, lang)
   recordTiming(timings ?? {}, 'ocr.extract_lines', Date.now() - extractStartedAt, {
     rawTextLength: rawText.length,
     ingredientCount: ingredientLines.length
@@ -294,5 +175,7 @@ export async function extractIngredientsFromImageBuffer(
 
 export function decodeBase64Image(input: string) {
   const cleaned = input.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '')
-  return Buffer.from(cleaned, 'base64')
+  const buffer = Buffer.from(cleaned, 'base64')
+  assertImageBuffer(buffer)
+  return buffer
 }

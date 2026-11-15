@@ -1,52 +1,84 @@
+/**
+ * 分析结果 v2：语言无关的枚举 + 结构化配料条目。
+ * 评分由服务端规则计算，模型只负责解释与文案。
+ */
+
+export const ANALYSIS_SCHEMA_VERSION = 2
+export const SCORE_VERSION = '2026-11-r1'
+export const PROMPT_VERSION = '2026-11-14'
+
 export type AnalysisSourceType = 'image' | 'manual'
+
+/** high = 有明确健康争议；caution = 适量可用但长期大量需注意；safe = 安全性明确；normal = 天然配料/基础原料 */
+export type RiskLevel = 'high' | 'caution' | 'safe' | 'normal'
+
+export type ComplianceStatus =
+  | 'no_obvious_issue'
+  | 'check_label'
+  | 'insufficient_info'
+
+export type ProcessingLevel = 'light' | 'medium' | 'high' | 'unknown'
+
+export type IngredientCategory = 'additive' | 'natural' | 'base'
 
 export interface IngredientAnalysis {
   ingredientName: string
+  category: IngredientCategory
+  /** 该配料在产品中的作用 */
   function: string
   nutritionalValue: string
-  complianceStatus: string
-  processingLevel: string
-  remarks: string
-  riskLevel: 'normal' | 'additive' | 'caution'
+  riskLevel: RiskLevel
   riskReason: string
-  actionableAdvice: string
   negativeImpact: string
+  actionableAdvice: string
   isAdditive: boolean
+  /** 配料表顺序，由服务端赋值 */
+  position: number
+  /** 命中的规则表条目 */
+  ruleId?: string
+  /** 规则依据，如 GB 2760-2024 表A.1 */
+  basis?: string
+  /** true = 规则表确认；false = 模型判断 */
+  verified: boolean
+}
+
+export interface ScoreBreakdownItem {
+  code: string
+  delta: number
+  detail?: string
 }
 
 export interface ComplianceAnalysis {
-  status: string
+  status: ComplianceStatus
   description: string
   issues: string[]
 }
 
 export interface ProcessingAnalysis {
-  level: string
+  level: ProcessingLevel
   description: string
   score: number
 }
 
-export interface ClaimsAnalysis {
-  detectedClaims: string[]
-  supportedClaims: string[]
-  questionableClaims: string[]
-  assessment: string
-}
-
 export interface FoodAnalysisResult {
+  schemaVersion: number
   foodName: string
   ingredients: IngredientAnalysis[]
   healthScore: number
+  scoreVersion: string
+  scoreBreakdown: ScoreBreakdownItem[]
   compliance: ComplianceAnalysis
   processing: ProcessingAnalysis
-  claims: ClaimsAnalysis
   overallAssessment: string
   recommendations: string
   warnings: string[]
-  detailedStatus?: 'pending' | 'complete' | 'failed'
-  detailedError?: string
   analysisTime: string
+  /** 服务端生成的展示视图，供 Web 历史页渲染旧记录 */
   rawMarkdown?: string
+  /** @deprecated 仅为 v1.2.x 客户端兼容保留 */
+  detailedStatus?: 'pending' | 'complete' | 'failed'
+  /** @deprecated 仅为 v1.2.x 客户端兼容保留 */
+  detailedError?: string
 }
 
 export interface AnalysisHistoryItem {
@@ -59,6 +91,30 @@ export interface AnalysisHistoryItem {
   healthScore: number
   createdAt: string
   result: FoodAnalysisResult
+}
+
+/** 旧版接口/旧客户端仍在使用的快速结果投影（状态为已本地化的字符串） */
+export interface LegacyQuickAnalysisResult {
+  foodName: string
+  healthScore: number
+  overallAssessment: string
+  compliance: {
+    status: string
+    description: string
+  }
+  processing: {
+    level: string
+    score: number
+  }
+  recommendations: string
+}
+
+/** 旧版 /api/analysis 的响应格式，保持 v1.2.x 客户端可用 */
+export interface AnalysisResponse {
+  id: string
+  quick: LegacyQuickAnalysisResult
+  detailed?: FoodAnalysisResult
+  isComplete: boolean
 }
 
 export function normalizeIngredientLines(input: string): string[] {
@@ -132,34 +188,4 @@ export function getScoreTone(score: number) {
     softHex: '#FEEBEC',
     borderHex: '#C7353526'
   }
-}
-
-// 第一阶段快速分析结果（2-3秒内返回）
-export interface QuickAnalysisResult {
-  foodName: string
-  healthScore: number
-  overallAssessment: string
-  compliance: {
-    status: string // '合规' | '不合规' | '待确认'
-    description: string
-  }
-  processing: {
-    level: string // '轻度加工' | '中度加工' | '高度加工'
-    score: number
-  }
-  recommendations: string
-}
-
-// API 响应格式：快速返回 + 完整版本
-export interface AnalysisResponse {
-  id: string // 分析记录 ID
-  quick: QuickAnalysisResult // 立即可用
-  detailed?: FoodAnalysisResult // 详细分析结果（可选）
-  isComplete: boolean // 是否已生成详细分析
-}
-
-// 标记：详细结果已完成
-export interface AnalysisCompleteEvent {
-  id: string
-  isComplete: true
 }

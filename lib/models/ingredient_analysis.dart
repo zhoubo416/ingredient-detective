@@ -1,43 +1,73 @@
+class ScoreBreakdownItem {
+  final String code;
+  final double delta;
+  final String detail;
+
+  ScoreBreakdownItem({
+    required this.code,
+    required this.delta,
+    this.detail = '',
+  });
+
+  factory ScoreBreakdownItem.fromMap(Map<String, dynamic> map) {
+    return ScoreBreakdownItem(
+      code: _asString(map['code']),
+      delta: _asDouble(map['delta'], 0),
+      detail: _asString(map['detail']),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {'code': code, 'delta': delta, 'detail': detail};
+  }
+}
+
 class IngredientAnalysis {
   final String ingredientName;
+  final String category; // additive / natural / base
   final String function;
   final String nutritionalValue;
-  final String complianceStatus; // 合规性状态
-  final String processingLevel; // 加工度等级
-  final String remarks;
-  final String riskLevel; // normal/additive/caution
+  final String riskLevel; // high / caution / safe / normal
   final String riskReason;
-  final String actionableAdvice;
   final String negativeImpact;
+  final String actionableAdvice;
   final bool isAdditive;
+  final int position;
+  final String? ruleId;
+  final String? basis;
+  final bool verified;
 
   IngredientAnalysis({
     required this.ingredientName,
+    this.category = 'natural',
     required this.function,
     required this.nutritionalValue,
-    required this.complianceStatus,
-    required this.processingLevel,
-    required this.remarks,
     this.riskLevel = 'normal',
     this.riskReason = '',
-    this.actionableAdvice = '',
     this.negativeImpact = '',
+    this.actionableAdvice = '',
     this.isAdditive = false,
+    this.position = 0,
+    this.ruleId,
+    this.basis,
+    this.verified = false,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'ingredientName': ingredientName,
+      'category': category,
       'function': function,
       'nutritionalValue': nutritionalValue,
-      'complianceStatus': complianceStatus,
-      'processingLevel': processingLevel,
-      'remarks': remarks,
       'riskLevel': riskLevel,
       'riskReason': riskReason,
-      'actionableAdvice': actionableAdvice,
       'negativeImpact': negativeImpact,
+      'actionableAdvice': actionableAdvice,
       'isAdditive': isAdditive,
+      'position': position,
+      'ruleId': ruleId,
+      'basis': basis,
+      'verified': verified,
     };
   }
 
@@ -51,35 +81,33 @@ class IngredientAnalysis {
       ),
     );
 
+    final isAdditive = _asBool(map['isAdditive'] ?? map['is_additive']);
+    final category = _normalizeCategory(map['category'], isAdditive);
+
     return IngredientAnalysis(
       ingredientName: name,
+      category: category,
       function: _asString(map['function'] ?? map['role']),
       nutritionalValue: _asString(map['nutritionalValue'] ?? map['nutrition']),
-      complianceStatus: _asString(
-        map['complianceStatus'] ?? map['compliance'] ?? map['status'],
-      ),
-      processingLevel: _asString(
-        map['processingLevel'] ?? map['processing'] ?? map['level'],
-      ),
-      remarks: _asString(map['remarks'] ?? map['note'] ?? map['notes']),
       riskLevel: _normalizeRiskLevel(map['riskLevel'] ?? map['risk_level']),
       riskReason: _asString(map['riskReason'] ?? map['risk_reason']),
+      negativeImpact: _asString(map['negativeImpact'] ?? map['negative_impact']),
       actionableAdvice: _asString(
         map['actionableAdvice'] ?? map['actionable_advice'] ?? map['advice'],
       ),
-      negativeImpact: _asString(
-        map['negativeImpact'] ?? map['negative_impact'],
-      ),
-      isAdditive: _asBool(map['isAdditive'] ?? map['is_additive']),
+      isAdditive: isAdditive,
+      position: (map['position'] as num?)?.toInt() ?? 0,
+      ruleId: _asNullableString(map['ruleId'] ?? map['rule_id']),
+      basis: _asNullableString(map['basis']),
+      verified: _asBool(map['verified']),
     );
   }
 }
 
-// 合规性分析结果
 class ComplianceAnalysis {
-  final String status; // 合规/不合规/待确认
-  final String description; // 详细说明
-  final List<String> issues; // 具体问题列表
+  final String status; // no_obvious_issue / check_label / insufficient_info
+  final String description;
+  final List<String> issues;
 
   ComplianceAnalysis({
     required this.status,
@@ -100,11 +128,10 @@ class ComplianceAnalysis {
   }
 }
 
-// 加工度分析结果
 class ProcessingAnalysis {
-  final String level; // 未加工/轻度加工/中度加工/高度加工/超加工
-  final String description; // 详细说明
-  final double score; // 加工度评分 (1-5分)
+  final String level; // light / medium / high / unknown
+  final String description;
+  final double score; // 1-5
 
   ProcessingAnalysis({
     required this.level,
@@ -125,66 +152,37 @@ class ProcessingAnalysis {
   }
 }
 
-// 特定宣称分析结果
-class ClaimsAnalysis {
-  final List<String> detectedClaims; // 检测到的宣称
-  final List<String> supportedClaims; // 有依据的宣称
-  final List<String> questionableClaims; // 可疑的宣称
-  final String assessment; // 整体评估
-
-  ClaimsAnalysis({
-    required this.detectedClaims,
-    required this.supportedClaims,
-    required this.questionableClaims,
-    required this.assessment,
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'detectedClaims': detectedClaims,
-      'supportedClaims': supportedClaims,
-      'questionableClaims': questionableClaims,
-      'assessment': assessment,
-    };
-  }
-
-  factory ClaimsAnalysis.fromMap(Map<String, dynamic> map) {
-    return ClaimsAnalysis(
-      detectedClaims: _asStringList(map['detectedClaims']),
-      supportedClaims: _asStringList(map['supportedClaims']),
-      questionableClaims: _asStringList(map['questionableClaims']),
-      assessment: _asString(map['assessment']),
-    );
-  }
-}
-
 class FoodAnalysisResult {
+  final int schemaVersion;
   final String foodName;
   final List<IngredientAnalysis> ingredients;
   final double healthScore;
-  final ComplianceAnalysis compliance; // 合规性分析
-  final ProcessingAnalysis processing; // 加工度分析
-  final ClaimsAnalysis claims; // 特定宣称分析
+  final String scoreVersion;
+  final List<ScoreBreakdownItem> scoreBreakdown;
+  final ComplianceAnalysis compliance;
+  final ProcessingAnalysis processing;
   final String overallAssessment;
   final String recommendations;
   final List<String> warnings;
-  final String detailedStatus; // pending/complete/failed
+  final String detailedStatus; // pending / complete / failed
   final String detailedError;
   final DateTime analysisTime;
-  final String? analysisId; // 用于轮询获取更新
-  final String rawMarkdown; // 原始 LLM 返回的 Markdown
+  final String? analysisId;
+  final String rawMarkdown;
 
   FoodAnalysisResult({
+    this.schemaVersion = 1,
     required this.foodName,
     required this.ingredients,
     required this.healthScore,
+    this.scoreVersion = '',
+    this.scoreBreakdown = const [],
     required this.compliance,
     required this.processing,
-    required this.claims,
     required this.overallAssessment,
     required this.recommendations,
     this.warnings = const [],
-    this.detailedStatus = 'pending',
+    this.detailedStatus = 'complete',
     this.detailedError = '',
     required this.analysisTime,
     this.analysisId,
@@ -193,14 +191,14 @@ class FoodAnalysisResult {
 
   Map<String, dynamic> toMap() {
     return {
+      'schemaVersion': schemaVersion,
       'foodName': foodName,
-      'ingredients': ingredients
-          .map((ingredient) => ingredient.toMap())
-          .toList(),
+      'ingredients': ingredients.map((ingredient) => ingredient.toMap()).toList(),
       'healthScore': healthScore,
+      'scoreVersion': scoreVersion,
+      'scoreBreakdown': scoreBreakdown.map((item) => item.toMap()).toList(),
       'compliance': compliance.toMap(),
       'processing': processing.toMap(),
-      'claims': claims.toMap(),
       'overallAssessment': overallAssessment,
       'recommendations': recommendations,
       'warnings': warnings,
@@ -218,11 +216,19 @@ class FoodAnalysisResult {
         : map;
 
     return FoodAnalysisResult(
+      schemaVersion: (input['schemaVersion'] as num?)?.toInt() ??
+          (input['schema_version'] as num?)?.toInt() ??
+          1,
       foodName: _asString(input['foodName'] ?? input['food_name']),
       ingredients: _parseIngredients(input['ingredients']),
       healthScore: _asDouble(
         input['healthScore'] ?? input['health_score'],
         0.0,
+      ),
+      scoreVersion:
+          _asString(input['scoreVersion'] ?? input['score_version']),
+      scoreBreakdown: _parseScoreBreakdown(
+        input['scoreBreakdown'] ?? input['score_breakdown'],
       ),
       compliance: ComplianceAnalysis.fromMap(
         _asMap(input['compliance'] ?? input['compliance_analysis']),
@@ -230,7 +236,6 @@ class FoodAnalysisResult {
       processing: ProcessingAnalysis.fromMap(
         _asMap(input['processing'] ?? input['processing_analysis']),
       ),
-      claims: ClaimsAnalysis.fromMap(_asMap(input['claims'])),
       overallAssessment: _asString(
         input['overallAssessment'] ?? input['overall_assessment'],
       ),
@@ -268,9 +273,7 @@ class FoodAnalysisResult {
             ingredientName: name,
             function: '',
             nutritionalValue: '',
-            complianceStatus: '',
-            processingLevel: '',
-            remarks: '',
+            position: items.length + 1,
           ),
         );
         continue;
@@ -286,62 +289,34 @@ class FoodAnalysisResult {
         items.add(
           IngredientAnalysis(
             ingredientName: name,
+            category: parsed.category,
             function: parsed.function,
             nutritionalValue: parsed.nutritionalValue,
-            complianceStatus: parsed.complianceStatus,
-            processingLevel: parsed.processingLevel,
-            remarks: parsed.remarks,
             riskLevel: parsed.riskLevel,
             riskReason: parsed.riskReason,
-            actionableAdvice: parsed.actionableAdvice,
             negativeImpact: parsed.negativeImpact,
+            actionableAdvice: parsed.actionableAdvice,
             isAdditive: parsed.isAdditive,
+            position: parsed.position > 0 ? parsed.position : items.length + 1,
+            ruleId: parsed.ruleId,
+            basis: parsed.basis,
+            verified: parsed.verified,
           ),
         );
       }
     }
     return items;
   }
-}
 
-// 快速分析结果 - 两阶段分析的第一阶段
-class QuickAnalysisResult {
-  final String foodName;
-  final double healthScore;
-  final ComplianceAnalysis compliance;
-  final ProcessingAnalysis processing;
-  final String overallAssessment;
-  final DateTime createdAt;
-
-  QuickAnalysisResult({
-    required this.foodName,
-    required this.healthScore,
-    required this.compliance,
-    required this.processing,
-    required this.overallAssessment,
-    required this.createdAt,
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'foodName': foodName,
-      'healthScore': healthScore,
-      'compliance': compliance.toMap(),
-      'processing': processing.toMap(),
-      'overallAssessment': overallAssessment,
-      'createdAt': createdAt.toIso8601String(),
-    };
-  }
-
-  factory QuickAnalysisResult.fromMap(Map<String, dynamic> map) {
-    return QuickAnalysisResult(
-      foodName: _asString(map['foodName']),
-      healthScore: _asDouble(map['healthScore'], 0.0),
-      compliance: ComplianceAnalysis.fromMap(_asMap(map['compliance'])),
-      processing: ProcessingAnalysis.fromMap(_asMap(map['processing'])),
-      overallAssessment: _asString(map['overallAssessment']),
-      createdAt: _asDateTime(map['createdAt']),
-    );
+  static List<ScoreBreakdownItem> _parseScoreBreakdown(dynamic value) {
+    if (value is! List) return const [];
+    return value
+        .whereType<Map>()
+        .map((item) => ScoreBreakdownItem.fromMap(
+              Map<String, dynamic>.from(item),
+            ))
+        .where((item) => item.code.isNotEmpty)
+        .toList();
   }
 }
 
@@ -414,23 +389,34 @@ String _normalizeIngredientName(String input) {
 String _normalizeRiskLevel(dynamic value) {
   final text = _asString(value, 'normal').toLowerCase();
   switch (text) {
-    case 'normal':
-    case 'additive':
+    case 'high':
     case 'caution':
+    case 'safe':
+    case 'normal':
       return text;
+    case 'additive':
+      return 'caution';
     default:
       return 'normal';
   }
 }
 
+String _normalizeCategory(dynamic value, bool isAdditive) {
+  final text = _asString(value).toLowerCase();
+  if (text == 'additive' || text == 'natural' || text == 'base') {
+    return text;
+  }
+  return isAdditive ? 'additive' : 'natural';
+}
+
 String _normalizeDetailedStatus(dynamic value) {
-  final text = _asString(value, 'pending').toLowerCase();
+  final text = _asString(value, 'complete').toLowerCase();
   switch (text) {
     case 'complete':
     case 'failed':
     case 'pending':
       return text;
     default:
-      return 'pending';
+      return 'complete';
   }
 }

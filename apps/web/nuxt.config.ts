@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-03-29',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
-  modules: ['@nuxt/ui', '@nuxtjs/supabase', '@nuxtjs/i18n'],
+  modules: ['@nuxt/ui', '@nuxtjs/i18n'],
   ui: {
     fonts: false
   },
@@ -39,32 +39,31 @@ export default defineNuxtConfig({
       ]
     }
   },
+  // 服务端密钥一律不在这里读 process.env：构建时读到的值会被内嵌进 .output。
+  // 运行时由 .env.runtime 以 NUXT_* 前缀注入，Nitro 自动覆盖这里的默认值。
   runtimeConfig: {
-    llmProvider: process.env.LLM_PROVIDER ?? '',
-    llmModel: process.env.LLM_MODEL ?? '',
-    dashscopeApiKey: process.env.DASHSCOPE_API_KEY ?? '',
-    deepseekApiKey: process.env.DEEPSEEK_API_KEY ?? '',
-    aliyunAccessKeyId: process.env.ALIYUN_ACCESS_KEY_ID ?? '',
-    aliyunAccessKeySecret: process.env.ALIYUN_ACCESS_KEY_SECRET ?? '',
-    aliyunOcrEndpoint: process.env.ALIYUN_OCR_ENDPOINT ?? 'https://ocr-api.cn-hangzhou.aliyuncs.com',
-    aliyunRegionId: process.env.ALIYUN_REGION_ID ?? 'cn-hangzhou',
-    supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
+    llmProvider: '',
+    llmModel: '',
+    dashscopeApiKey: '',
+    deepseekApiKey: '',
+    aliyunAccessKeyId: '',
+    aliyunAccessKeySecret: '',
+    aliyunOcrEndpoint: 'https://ocr-api.cn-hangzhou.aliyuncs.com',
+    aliyunRegionId: 'cn-hangzhou',
+    databaseUrl: '',
+    databaseSchema: 'ingredient_detective',
+    databasePoolSize: '10',
+    authJwtSecret: '',
+    dailyAnalysisQuota: '15',
+    globalDailyAnalysisCap: '3000',
+    analysisRateLimitPerMinute: '6',
+    quotaTimezoneOffsetMinutes: '480',
+    // public 会被打进前端，只能放公开值；需要构建时注入才能出现在客户端。
     public: {
       appName: '配料侦探',
       marketingSiteUrl: process.env.NUXT_PUBLIC_MARKETING_SITE_URL ?? 'http://localhost:3000',
-      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL ?? '',
-      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
       googleAnalyticsId: process.env.NUXT_PUBLIC_GOOGLE_ANALYTICS_ID ?? '',
       baiduTrackingId: process.env.NUXT_PUBLIC_BAIDU_TRACKING_ID ?? ''
-    }
-  },
-  supabase: {
-    redirect: false,
-    url: process.env.NUXT_PUBLIC_SUPABASE_URL,
-    key: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
-    cookieOptions: {
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production'
     }
   },
   i18n: {

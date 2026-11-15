@@ -1,7 +1,8 @@
-export default defineNuxtRouteMiddleware(() => {
-  const user = useSupabaseUser()
+export default defineNuxtRouteMiddleware(async () => {
+  const { user, fetchMe } = useAuth()
 
-  if (user.value) {
+  const current = user.value ?? (await fetchMe())
+  if (current) {
     return navigateTo('/dashboard')
   }
 })

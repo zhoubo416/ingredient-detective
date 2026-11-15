@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/analysis_history_item.dart';
@@ -23,7 +22,7 @@ class HistoryPageState extends State<HistoryPage> {
 
   List<AnalysisHistoryItem> _history = [];
   bool _isLoading = true;
-  StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<bool>? _authSubscription;
 
   bool get _isSignedIn => _authService.isSignedIn;
 
@@ -34,7 +33,7 @@ class HistoryPageState extends State<HistoryPage> {
   void initState() {
     super.initState();
     _loadHistory();
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+    _authSubscription = AuthService().authStateChanges.listen((_) {
       if (mounted) setState(() {});
     });
   }

@@ -63,10 +63,92 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccount => '계정 삭제';
 
   @override
-  String get analysis_score => '건강 점수';
+  String get analysis_score => '성분 건강도';
 
   @override
-  String get analysis_compliance => '규정 준수';
+  String get analysis_compliance => '라벨 확인';
+
+  @override
+  String get analysis_complianceNoObviousIssue => '뚜렷한 문제는 발견되지 않았습니다';
+
+  @override
+  String get analysis_complianceCheckLabel => '라벨 확인을 권장합니다';
+
+  @override
+  String get analysis_complianceInsufficient => '정보 부족';
+
+  @override
+  String get analysis_scoreBasis => '평가 근거';
+
+  @override
+  String get analysis_scoreBasisHighRiskAdditive => '고위험 첨가물';
+
+  @override
+  String get analysis_scoreBasisCautionAdditive => '주의가 필요한 첨가물';
+
+  @override
+  String get analysis_scoreBasisAdditiveCount => '첨가물이 많음';
+
+  @override
+  String get analysis_scoreBasisSugarFirst => '당류가 상위 3위 안에 포함';
+
+  @override
+  String get analysis_scoreBasisSaltFirst => '소금/나트륨이 상위 3위 안에 포함';
+
+  @override
+  String get analysis_scoreBasisFatFirst => '유지류가 상위 3위 안에 포함';
+
+  @override
+  String get analysis_scoreBasisUltraProcessed => '향료·착색료·증점제가 동시에 포함';
+
+  @override
+  String get analysis_scoreBasisProcessingHigh => '가공도가 높음';
+
+  @override
+  String get analysis_basisVerified => '근거';
+
+  @override
+  String get analysis_basisUnverified => '모델 판단';
+
+  @override
+  String get analysis_streamWaitingHeader => '원재료 목록을 읽는 중…';
+
+  @override
+  String get analysis_streamGenerating => '성분을 하나씩 분석하는 중…';
+
+  @override
+  String analysis_quotaRemaining(Object count) {
+    return '오늘 $count회 남음';
+  }
+
+  @override
+  String get analysis_quotaExceeded => '오늘 횟수를 모두 사용했습니다. 내일 다시 시도해 주세요.';
+
+  @override
+  String get analysis_rateLimited => '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get analysis_cachedHint => '같은 원재료 목록을 이미 분석해 결과를 재사용했습니다';
+
+  @override
+  String get analysis_retry => '다시 분석';
+
+  @override
+  String get analysis_errorGeneric => '분석에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get analysis_errorTimeout => '분석 시간이 초과되었습니다. 다시 시도해 주세요.';
+
+  @override
+  String get analysis_errorOutput => '모델 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.';
+
+  @override
+  String get analysis_errorNoIngredients =>
+      '원재료를 인식하지 못했습니다. 다시 촬영하거나 직접 입력해 주세요.';
+
+  @override
+  String get analysis_errorImageTooLarge =>
+      '이미지가 너무 크거나 지원하지 않는 형식입니다. 압축 후 다시 시도해 주세요.';
 
   @override
   String get analysis_warnings => '주의사항';
@@ -385,6 +467,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_scorePoor => '주의';
 
   @override
+  String get analysis_processingLight => '경도 가공';
+
+  @override
+  String get analysis_processingMedium => '중도 가공';
+
+  @override
+  String get analysis_processingHigh => '고도 가공';
+
+  @override
+  String get analysis_processingUnknown => '알 수 없음';
+
+  @override
+  String get analysis_ingredientHigh => '고위험';
+
+  @override
+  String get analysis_ingredientSafe => '안전';
+
+  @override
   String get analysis_ingredientCaution => '주의 필요';
 
   @override
@@ -481,7 +581,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analysis_disclaimerContent =>
-      '이 분석은 AI 모델이 생성한 참고용이며 의학적 조언을 대체하지 않습니다.\n식품 첨가물 평가는 GB 2760-2024에 따릅니다.\n영양 기준은 중국 주민 식이 지침(2022)을 참조합니다.\n특정 건강 상태에 대해서는 의사나 영양사와 상담하세요.';
+      '이 분석은 AI 모델이 원재료 목록과 공개 자료를 바탕으로 생성한 참고 정보이며, 의학적·법적 조언이 아닙니다.\n식품 첨가물 정보는 GB 2760-2024 및 공개 자료를 참조합니다.\n법규 준수 여부는 감독 기관과 제품 라벨을 기준으로 판단합니다.\n특정 건강 상태에 대해서는 의사나 영양사와 상담하세요.';
 
   @override
   String get analysis_reportClaimTitle => '클레임 분석';
@@ -836,6 +936,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '분석 시 이 데이터를 기반으로 고당, 고염 또는 부적합 성분에 대한 개인 맞춤 알림을 제공합니다.';
 
   @override
+  String get profile_healthConsent =>
+      '위 건강 정보를 이번 분석 결과 생성 목적으로만 제3자 AI 서비스에 전송하는 데 동의합니다.';
+
+  @override
+  String get profile_healthConsentRequired => '먼저 건강 정보 이용 안내를 확인하고 동의해 주세요.';
+
+  @override
   String get profile_save => '저장';
 
   @override
@@ -944,4 +1051,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ocr_review_analysisFailed => '분석 실패: ';
+
+  @override
+  String get login_forgotPasswordUnavailable =>
+      '비밀번호 셀프 재설정은 아직 지원되지 않습니다. 등록된 이메일에서 support@ingredient-detective.com 으로 문의해 주세요.';
 }

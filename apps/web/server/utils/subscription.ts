@@ -1,7 +1,10 @@
 import { createError } from 'h3'
 import { PRO_ENTITLEMENT_ID } from '~/shared/subscription'
 import type { SubscriptionStatusResponse } from '~/shared/subscription'
-import { getSupabaseAdminClient } from '~/server/utils/supabase'
+import { queryOne } from '~/server/utils/db'
+
+// 免费模式：关闭 Pro 门禁。保留全部订阅逻辑，未来恢复付费时改为 false。
+export const FREE_MODE = true
 
 type MetadataRecord = Record<string, unknown>
 
@@ -29,11 +32,11 @@ function asNullableString(value: unknown) {
   return trimmed ? trimmed : null
 }
 
-function normalizeSubscriptionStatus(appMetadata: MetadataRecord): SubscriptionStatusResponse {
-  const subscription = asRecord(appMetadata.subscription)
+function normalizeSubscriptionStatus(metadata: MetadataRecord): SubscriptionStatusResponse {
+  const subscription = asRecord(metadata.subscription)
   const nestedIsPro = typeof subscription.isPro === 'boolean' ? subscription.isPro : null
-  const topLevelIsPro = typeof appMetadata[PRO_ENTITLEMENT_ID] === 'boolean'
-    ? appMetadata[PRO_ENTITLEMENT_ID] as boolean
+  const topLevelIsPro = typeof metadata[PRO_ENTITLEMENT_ID] === 'boolean'
+    ? metadata[PRO_ENTITLEMENT_ID] as boolean
     : null
 
   return {
@@ -46,35 +49,35 @@ function normalizeSubscriptionStatus(appMetadata: MetadataRecord): SubscriptionS
   }
 }
 
-async function loadAuthUserById(userId: string) {
-  const supabase = getSupabaseAdminClient()
-  const { data, error } = await supabase.auth.admin.getUserById(userId)
+async function loadUserMetadata(userId: string) {
+  const row = await queryOne<{ metadata: MetadataRecord | null }>(
+    `select metadata from users where id = $1`,
+    [userId]
+  )
 
-  if (error || !data.user) {
+  if (!row) {
     throw createError({
-      statusCode: 500,
-      statusMessage: '无法读取当前账号的订阅状态。'
+      statusCode: 401,
+      statusMessage: 'invalid_session'
     })
   }
 
-  return data.user
+  return asRecord(row.metadata)
 }
 
 export async function getSubscriptionStatusForUser(userId: string) {
-  const user = await loadAuthUserById(userId)
-  return normalizeSubscriptionStatus(asRecord(user.app_metadata))
+  return normalizeSubscriptionStatus(await loadUserMetadata(userId))
 }
 
 export async function updateSubscriptionStatusForUser(
   userId: string,
   input: SubscriptionUpdateInput
 ) {
-  const user = await loadAuthUserById(userId)
-  const appMetadata = asRecord(user.app_metadata)
-  const currentSubscription = asRecord(appMetadata.subscription)
+  const metadata = await loadUserMetadata(userId)
+  const currentSubscription = asRecord(metadata.subscription)
 
-  const nextAppMetadata = {
-    ...appMetadata,
+  const nextMetadata: MetadataRecord = {
+    ...metadata,
     [PRO_ENTITLEMENT_ID]: input.isPro,
     subscription: {
       ...currentSubscription,
@@ -87,22 +90,26 @@ export async function updateSubscriptionStatusForUser(
     }
   }
 
-  const supabase = getSupabaseAdminClient()
-  const { data, error } = await supabase.auth.admin.updateUserById(userId, {
-    app_metadata: nextAppMetadata
-  })
+  await queryOne(
+    `update users set metadata = $2::jsonb, updated_at = now() where id = $1 returning id`,
+    [userId, JSON.stringify(nextMetadata)]
+  )
 
-  if (error || !data.user) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: '无法同步订阅状态。'
-    })
-  }
-
-  return normalizeSubscriptionStatus(asRecord(data.user.app_metadata))
+  return normalizeSubscriptionStatus(nextMetadata)
 }
 
 export async function requireProAccess(userId: string) {
+  if (FREE_MODE) {
+    return {
+      isPro: true,
+      entitlementId: PRO_ENTITLEMENT_ID,
+      source: 'free_mode',
+      subscriptionStatus: null,
+      expirationDate: null,
+      syncedAt: null
+    } satisfies SubscriptionStatusResponse
+  }
+
   const status = await getSubscriptionStatusForUser(userId)
 
   if (status.isPro) {

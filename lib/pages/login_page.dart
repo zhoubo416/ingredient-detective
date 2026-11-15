@@ -48,116 +48,21 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _handleGoogleSignIn() async {
-    setState(() {
-      _isSubmitting = true;
-      _message = null;
-    });
-
-    try {
-      final success = await _authService.signInWithGoogle();
-      if (!mounted) return;
-
-      if (success && _authService.isSignedIn) {
-        _navigateAfterLogin();
-      } else {
-        setState(() {
-          _message = AppLocalizations.of(context).login_googleFailed;
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _message = AuthFeedback.fromError(e);
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _handleAppleSignIn() async {
-    setState(() {
-      _isSubmitting = true;
-      _message = null;
-    });
-
-    try {
-      final success = await _authService.signInWithApple();
-      if (!mounted) return;
-
-      if (success && _authService.isSignedIn) {
-        _navigateAfterLogin();
-      } else {
-        setState(() {
-          _message = AppLocalizations.of(context).login_appleFailed;
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _message = AuthFeedback.fromError(e);
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
-  }
-
   Future<void> _handleForgotPassword() async {
-    final emailController = TextEditingController();
-    final result = await showDialog<bool>(
+    // 暂不提供邮件找回：服务端尚未接入 SMTP
+    await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).login_forgotPasswordTitle),
-        content: TextField(
-          controller: emailController,
-          keyboardType: TextInputType.emailAddress,
-          decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).login_forgotPasswordLabel,
-            hintText: AppLocalizations.of(context).login_forgotPasswordHint,
-          ),
-        ),
+        title: Text(AppLocalizations.of(ctx).login_forgotPasswordTitle),
+        content: Text(AppLocalizations.of(ctx).login_forgotPasswordUnavailable),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context).common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(AppLocalizations.of(context).login_forgotPasswordSend),
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(AppLocalizations.of(ctx).common_confirm),
           ),
         ],
       ),
     );
-
-    if (result != true) return;
-    final email = emailController.text.trim();
-    if (email.isEmpty || !email.contains('@')) {
-      setState(() => _message = AppLocalizations.of(context).login_forgotPasswordInvalidEmail);
-      return;
-    }
-
-    setState(() {
-      _isSubmitting = true;
-      _message = null;
-    });
-
-    try {
-      await _authService.resetPasswordForEmail(email: email);
-      if (!mounted) return;
-      setState(() => _message = AuthFeedback.resetPasswordSuccess());
-    } catch (e) {
-      setState(() => _message = AuthFeedback.fromError(e));
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
-    }
   }
 
   Future<void> _submit() async {
@@ -186,20 +91,13 @@ class _LoginPageState extends State<LoginPage> {
         if (!mounted) return;
         _navigateAfterLogin();
       } else {
-        final response = await _authService.signUp(
+        await _authService.signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
 
-        setState(() {
-          _message = AuthFeedback.signUpSuccess(
-            hasSession: response.session != null,
-          );
-        });
-
-        if (response.session != null && mounted) {
-          _navigateAfterLogin();
-        }
+        if (!mounted) return;
+        _navigateAfterLogin();
       }
     } catch (e) {
       setState(() {
@@ -216,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isConfigured = ApiConfig.isSupabaseConfigured && ApiConfig.isBackendConfigured;
+    final isConfigured = ApiConfig.isBackendConfigured;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F7F2),
@@ -474,86 +372,3 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  final Widget icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  const _SocialButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        side: BorderSide(color: Colors.grey[300]!),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          icon,
-          const SizedBox(width: 12),
-          Text(label),
-        ],
-      ),
-    );
-  }
-}
-
-class _GoogleLogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path();
-
-    final bluePaint = Paint()..color = const Color(0xFF4285F4);
-    final greenPaint = Paint()..color = const Color(0xFF34A853);
-    final yellowPaint = Paint()..color = const Color(0xFFFBBC05);
-    final redPaint = Paint()..color = const Color(0xFFEA4335);
-
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
-    final radius = size.width / 2;
-
-    canvas.save();
-    canvas.translate(centerX, centerY);
-
-    path.reset();
-    path.moveTo(0, -radius);
-    path.arcToPoint(Offset(radius, 0), radius: Radius.circular(radius));
-    path.lineTo(0, 0);
-    path.close();
-    canvas.drawPath(path, bluePaint);
-
-    path.reset();
-    path.moveTo(radius, 0);
-    path.arcToPoint(Offset(0, radius), radius: Radius.circular(radius));
-    path.lineTo(0, 0);
-    path.close();
-    canvas.drawPath(path, greenPaint);
-
-    path.reset();
-    path.moveTo(0, radius);
-    path.arcToPoint(Offset(-radius, 0), radius: Radius.circular(radius));
-    path.lineTo(0, 0);
-    path.close();
-    canvas.drawPath(path, yellowPaint);
-
-    path.reset();
-    path.moveTo(-radius, 0);
-    path.arcToPoint(Offset(0, -radius), radius: Radius.circular(radius));
-    path.lineTo(0, 0);
-    path.close();
-    canvas.drawPath(path, redPaint);
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

@@ -1,25 +1,67 @@
+import { useRuntimeConfig } from '#imports'
 import type {
-  ClaimsAnalysis,
-  ComplianceAnalysis,
+  ComplianceStatus,
   FoodAnalysisResult,
   IngredientAnalysis,
-  ProcessingAnalysis,
-  QuickAnalysisResult
+  IngredientCategory,
+  ProcessingLevel,
+  RiskLevel
 } from '~/shared/analysis'
-import { useRuntimeConfig } from '#imports'
+import {
+  ANALYSIS_SCHEMA_VERSION,
+  SCORE_VERSION,
+  guessFoodName
+} from '~/shared/analysis'
+import { computeHealthScore } from '~/shared/scoring'
+import {
+  NdjsonParser,
+  extractJsonObjects,
+  iterateLlmContent
+} from '~/server/utils/analysis-stream'
+import { getPromptSet } from '~/server/utils/prompts'
+import { ADDITIVE_BASIS, matchAdditive } from '~/server/utils/rules/additives'
 import type { TimingMap } from '~/server/utils/timing'
 import { recordTiming } from '~/server/utils/timing'
-import { getPromptSet } from './prompts'
-
-const REQUEST_TIMEOUT_MS = 90_000
-const DASHSCOPE_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
-const DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1/chat/completions'
 
 interface LlmConfig {
   apiKey: string
   model: string
   provider: 'qwen' | 'deepseek'
   url: string
+}
+
+const REQUEST_TIMEOUT_MS = 120_000
+const IDLE_TIMEOUT_MS = 30_000
+const DASHSCOPE_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
+const DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1/chat/completions'
+
+export function resolveLlmConfig(): LlmConfig | null {
+  const config = useRuntimeConfig()
+  const preferredProvider = String(config.llmProvider || '').trim().toLowerCase()
+  const configuredModel = String(config.llmModel || '').trim()
+
+  if (
+    (preferredProvider === 'deepseek' || (!preferredProvider && config.deepseekApiKey)) &&
+    config.deepseekApiKey
+  ) {
+    return {
+      provider: 'deepseek',
+      apiKey: config.deepseekApiKey,
+      model: configuredModel || 'deepseek-v4-flash',
+      url: DEEPSEEK_BASE_URL
+    }
+  }
+
+  if (config.dashscopeApiKey) {
+    return {
+      provider: 'qwen',
+      apiKey: config.dashscopeApiKey,
+      model: configuredModel || 'qwen-plus',
+      url: DASHSCOPE_BASE_URL
+    }
+  }
+
+  return null
 }
 
 export interface UserHealthProfileContext {
@@ -29,24 +71,9 @@ export interface UserHealthProfileContext {
   healthConditions?: string[]
 }
 
-type PartialFoodAnalysisResult = Partial<FoodAnalysisResult> & {
-  ingredients?: unknown
-  compliance?: Partial<ComplianceAnalysis> | null
-  processing?: Partial<ProcessingAnalysis> | null
-  claims?: Partial<ClaimsAnalysis> | null
-}
-
-function createTimeoutSignal() {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-
-  return {
-    signal: controller.signal,
-    clear: () => clearTimeout(timeout)
-  }
-}
-
-function buildUserHealthContextPrompt(profile?: UserHealthProfileContext | null) {
+export function buildUserHealthContextPrompt(
+  profile?: UserHealthProfileContext | null
+) {
   if (!profile) {
     return ''
   }
@@ -73,25 +100,304 @@ function buildUserHealthContextPrompt(profile?: UserHealthProfileContext | null)
   return `以下是用户健康背景，请在评估中给出个性化饮食提醒（使用“建议/可能/需注意”，不要做医疗诊断）：\n${lines.join('\n')}`
 }
 
-function normalizeIngredientEntry(entry: unknown): IngredientAnalysis | null {
-  if (typeof entry === 'string') {
-    const ingredientName = entry.trim()
-    if (!ingredientName) {
-      return null
+export interface AnalysisHeader {
+  foodName: string
+  processing: {
+    level: ProcessingLevel
+    description: string
+    score: number
+  }
+  compliance: {
+    status: ComplianceStatus
+    description: string
+    issues: string[]
+  }
+  overallAssessment: string
+}
+
+interface SummaryPayload {
+  recommendations: string
+  warnings: string[]
+}
+
+export interface RunAnalysisOptions {
+  ingredients: string[]
+  productName: string
+  userHealthProfile?: UserHealthProfileContext | null
+  lang?: string
+  signal?: AbortSignal
+  timings?: TimingMap
+  onHeader?: (header: AnalysisHeader) => void
+  onIngredient?: (ingredient: IngredientAnalysis, index: number) => void
+}
+
+export async function runAnalysisStream(
+  options: RunAnalysisOptions
+): Promise<FoodAnalysisResult> {
+  const startedAt = Date.now()
+  const llm = resolveLlmConfig()
+  if (!llm) {
+    throw new Error('LLM is not configured')
+  }
+
+  const lang = options.lang || 'zh-CN'
+  const promptSet = getPromptSet(lang)
+  const healthPrompt = buildUserHealthContextPrompt(options.userHealthProfile)
+
+  const requestBody = {
+    model: llm.model,
+    temperature: 0.2,
+    max_tokens: 6000,
+    stream: true,
+    messages: [
+      { role: 'system', content: promptSet.system },
+      {
+        role: 'user',
+        content: promptSet.buildUserPrompt(
+          options.ingredients,
+          options.productName,
+          healthPrompt
+        )
+      }
+    ]
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  const onExternalAbort = () => controller.abort()
+  options.signal?.addEventListener('abort', onExternalAbort)
+
+  const state: { header: AnalysisHeader | null } = { header: null }
+  let summary: SummaryPayload = { recommendations: '', warnings: [] }
+  const ingredients: IngredientAnalysis[] = []
+  const rawChunks: string[] = []
+
+  const handleObject = (obj: Record<string, unknown>) => {
+    const type = typeof obj.type === 'string' ? obj.type : ''
+    if (type === 'header' && !state.header) {
+      const parsedHeader = normalizeHeader(obj)
+      state.header = parsedHeader
+      options.onHeader?.(parsedHeader)
+      return
+    }
+    if (type === 'ingredient') {
+      const normalized = normalizeIngredientEntry(obj, ingredients.length + 1)
+      if (!normalized) {
+        return
+      }
+      const ingredient = applyAdditiveRules(normalized)
+      ingredients.push(ingredient)
+      options.onIngredient?.(ingredient, ingredients.length)
+      return
+    }
+    if (type === 'summary') {
+      summary = normalizeSummary(obj)
+    }
+  }
+
+  try {
+    const fetchStartedAt = Date.now()
+    const response = await fetch(llm.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${llm.apiKey}`
+      },
+      body: JSON.stringify(requestBody),
+      signal: controller.signal
+    })
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => '')
+      throw new Error(`LLM request failed (${response.status}): ${text.slice(0, 200)}`)
     }
 
+    recordTiming(options.timings ?? {}, 'ai.fetch_headers', Date.now() - fetchStartedAt, {
+      provider: llm.provider,
+      model: llm.model
+    })
+
+    const parser = new NdjsonParser(handleObject)
+    let firstTokenAt: number | null = null
+
+    for await (const delta of iterateLlmContent(response, controller, IDLE_TIMEOUT_MS)) {
+      if (firstTokenAt === null) {
+        firstTokenAt = Date.now()
+        recordTiming(options.timings ?? {}, 'ai.first_token', firstTokenAt - startedAt)
+      }
+      rawChunks.push(delta)
+      parser.push(delta)
+    }
+
+    const leftovers = parser.flush()
+
+    if (!state.header || ingredients.length === 0) {
+      const fullText = rawChunks.join('')
+      const recovered = extractJsonObjects(fullText)
+      if (recovered.length > 0) {
+        for (const obj of recovered) {
+          handleObject(obj)
+        }
+      } else if (leftovers.length > 0) {
+        for (const line of leftovers) {
+          for (const obj of extractJsonObjects(line)) {
+            handleObject(obj)
+          }
+        }
+      }
+    }
+
+    if (!state.header || ingredients.length === 0) {
+      const repaired = await repairAnalysisOutput(
+        llm,
+        promptSet,
+        options,
+        healthPrompt,
+        rawChunks.join(''),
+        controller.signal
+      )
+      for (const obj of repaired) {
+        handleObject(obj)
+      }
+    }
+
+    const resolvedHeader = state.header
+    if (!resolvedHeader || ingredients.length === 0) {
+      throw new Error('analysis_output_invalid')
+    }
+
+    ingredients.forEach((item, index) => {
+      item.position = index + 1
+    })
+
+    const scored = computeHealthScore({
+      ingredients,
+      processingLevel: resolvedHeader.processing.level
+    })
+
+    const result: FoodAnalysisResult = {
+      schemaVersion: ANALYSIS_SCHEMA_VERSION,
+      foodName: resolvedHeader.foodName || guessFoodName(options.ingredients),
+      ingredients,
+      healthScore: scored.score,
+      scoreVersion: SCORE_VERSION,
+      scoreBreakdown: scored.breakdown,
+      compliance: resolvedHeader.compliance,
+      processing: resolvedHeader.processing,
+      overallAssessment: resolvedHeader.overallAssessment,
+      recommendations: summary.recommendations,
+      warnings: summary.warnings,
+      analysisTime: new Date().toISOString()
+    }
+    result.rawMarkdown = buildRawMarkdown(result, lang)
+
+    recordTiming(options.timings ?? {}, 'ai.total', Date.now() - startedAt, {
+      ingredientCount: ingredients.length
+    })
+
+    return result
+  } finally {
+    clearTimeout(timeout)
+    options.signal?.removeEventListener('abort', onExternalAbort)
+  }
+}
+
+async function repairAnalysisOutput(
+  llm: LlmConfig,
+  promptSet: ReturnType<typeof getPromptSet>,
+  options: RunAnalysisOptions,
+  healthPrompt: string,
+  rawOutput: string,
+  signal?: AbortSignal
+): Promise<Record<string, unknown>[]> {
+  const response = await fetch(llm.url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${llm.apiKey}`
+    },
+    body: JSON.stringify({
+      model: llm.model,
+      temperature: 0,
+      max_tokens: 6000,
+      messages: [
+        { role: 'system', content: promptSet.system },
+        {
+          role: 'user',
+          content: `${promptSet.buildUserPrompt(
+            options.ingredients,
+            options.productName,
+            healthPrompt
+          )}\n\n上一次输出格式不符合要求。请只输出修正后的 NDJSON，不要任何解释。`
+        },
+        {
+          role: 'assistant',
+          content: rawOutput.slice(0, 4000)
+        }
+      ]
+    }),
+    signal
+  })
+
+  if (!response.ok) {
+    return []
+  }
+
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>
+  }
+  const content = payload.choices?.[0]?.message?.content ?? ''
+  return extractJsonObjects(content)
+}
+
+export function normalizeHeader(input: Record<string, unknown>): AnalysisHeader {
+  const processing = asRecord(input.processing)
+  const compliance = asRecord(input.compliance)
+
+  return {
+    foodName: asString(input.foodName),
+    processing: {
+      level: normalizeProcessingLevel(processing.level),
+      description: asString(processing.description),
+      score: clampNumber(Number(processing.score), 1, 5, 3)
+    },
+    compliance: {
+      status: normalizeComplianceStatus(compliance.status),
+      description: asString(compliance.description),
+      issues: []
+    },
+    overallAssessment: asString(input.overallAssessment)
+  }
+}
+
+export function normalizeSummary(input: Record<string, unknown>): SummaryPayload {
+  return {
+    recommendations: asString(input.recommendations),
+    warnings: Array.isArray(input.warnings)
+      ? input.warnings.map(item => asString(item)).filter(Boolean)
+      : []
+  }
+}
+
+export function normalizeIngredientEntry(
+  entry: unknown,
+  position: number
+): IngredientAnalysis | null {
+  if (typeof entry === 'string') {
+    const ingredientName = entry.trim()
+    if (!ingredientName) return null
     return {
       ingredientName,
+      category: 'natural',
       function: '',
       nutritionalValue: '',
-      complianceStatus: '',
-      processingLevel: '',
-      remarks: '',
       riskLevel: 'normal',
       riskReason: '',
-      actionableAdvice: '',
       negativeImpact: '',
-      isAdditive: false
+      actionableAdvice: '',
+      isAdditive: false,
+      position,
+      verified: false
     }
   }
 
@@ -100,45 +406,51 @@ function normalizeIngredientEntry(entry: unknown): IngredientAnalysis | null {
   }
 
   const candidate = entry as Record<string, unknown>
-  const ingredientName = String(
-    candidate.ingredientName
-    ?? candidate.name
-    ?? candidate.ingredient
-    ?? candidate.title
-    ?? ''
-  ).trim()
-
+  const ingredientName = asString(
+    candidate.ingredientName ?? candidate.name ?? candidate.ingredient ?? candidate.title
+  )
   if (!ingredientName) {
     return null
   }
 
+  const isAdditive = asBool(candidate.isAdditive ?? candidate.is_additive)
+  const category = normalizeCategory(candidate.category, isAdditive)
+
   return {
     ingredientName,
-    function: String(candidate.function ?? candidate.role ?? '').trim(),
-    nutritionalValue: String(candidate.nutritionalValue ?? candidate.nutrition ?? '').trim(),
-    complianceStatus: String(candidate.complianceStatus ?? candidate.compliance ?? candidate.status ?? '').trim(),
-    processingLevel: String(candidate.processingLevel ?? candidate.processing ?? candidate.level ?? '').trim(),
-    remarks: String(candidate.remarks ?? candidate.note ?? candidate.notes ?? '').trim(),
-    riskLevel: normalizeRiskLevel(candidate.riskLevel ?? candidate.risk_level),
-    riskReason: String(candidate.riskReason ?? candidate.risk_reason ?? '').trim(),
-    actionableAdvice: String(candidate.actionableAdvice ?? candidate.actionable_advice ?? candidate.advice ?? '').trim(),
-    negativeImpact: String(candidate.negativeImpact ?? candidate.negative_impact ?? '').trim(),
-    isAdditive: typeof candidate.isAdditive === 'boolean'
-      ? candidate.isAdditive
-      : typeof candidate.is_additive === 'boolean'
-        ? candidate.is_additive
-        : false
+    category,
+    function: asString(candidate.function ?? candidate.role),
+    nutritionalValue: asString(candidate.nutritionalValue ?? candidate.nutrition),
+    riskLevel: normalizeRiskLevel(
+      candidate.riskLevel ?? candidate.risk_level ?? candidate.risk
+    ),
+    riskReason: asString(candidate.riskReason ?? candidate.risk_reason),
+    negativeImpact: asString(candidate.negativeImpact ?? candidate.negative_impact),
+    actionableAdvice: asString(
+      candidate.actionableAdvice ?? candidate.actionable_advice ?? candidate.advice
+    ),
+    isAdditive,
+    position,
+    verified: false
   }
 }
 
-function normalizeIngredientRecords(input: unknown) {
-  if (Array.isArray(input)) {
-    return input
-      .map(entry => normalizeIngredientEntry(entry))
-      .filter((entry): entry is IngredientAnalysis => Boolean(entry))
+export function applyAdditiveRules(ingredient: IngredientAnalysis): IngredientAnalysis {
+  const rule = matchAdditive(ingredient.ingredientName)
+  if (!rule) {
+    return ingredient
   }
 
-  return []
+  return {
+    ...ingredient,
+    isAdditive: true,
+    category: 'additive',
+    riskLevel: rule.risk,
+    riskReason: ingredient.riskReason || rule.note,
+    ruleId: rule.id,
+    basis: rule.eNumber ? `${ADDITIVE_BASIS} (${rule.eNumber})` : ADDITIVE_BASIS,
+    verified: true
+  }
 }
 
 export function normalizeFoodAnalysisResult(
@@ -150,393 +462,255 @@ export function normalizeFoodAnalysisResult(
     analysisTime?: string
   } = {}
 ): FoodAnalysisResult {
-  const data = input && typeof input === 'object'
-    ? input as PartialFoodAnalysisResult
-    : {}
+  const data = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
+  const rawIngredients = Array.isArray(data.ingredients) ? data.ingredients : []
+  const ingredients = rawIngredients
+    .map((entry, index) => normalizeIngredientEntry(entry, index + 1))
+    .filter((entry): entry is IngredientAnalysis => Boolean(entry))
+    .map(applyAdditiveRules)
+    .sort((a, b) => a.position - b.position)
+
+  const compliance = asRecord(data.compliance)
+  const processing = asRecord(data.processing)
 
   return {
-    foodName: typeof data.foodName === 'string' && data.foodName.trim()
-      ? data.foodName
-      : fallback.foodName ?? '',
-    ingredients: normalizeIngredientRecords(data.ingredients),
-    healthScore: typeof data.healthScore === 'number'
-      ? data.healthScore
-      : fallback.healthScore ?? 0,
+    schemaVersion:
+      typeof data.schemaVersion === 'number'
+        ? data.schemaVersion
+        : typeof data.schema_version === 'number'
+          ? data.schema_version
+          : 1,
+    foodName: asString(data.foodName) || fallback.foodName || '',
+    ingredients,
+    healthScore:
+      typeof data.healthScore === 'number'
+        ? data.healthScore
+        : typeof data.health_score === 'number'
+          ? data.health_score
+          : fallback.healthScore ?? 0,
+    scoreVersion: asString(data.scoreVersion ?? data.score_version),
+    scoreBreakdown: normalizeScoreBreakdown(data.scoreBreakdown ?? data.score_breakdown),
     compliance: {
-      status: typeof data.compliance?.status === 'string' ? data.compliance.status : '',
-      description: typeof data.compliance?.description === 'string' ? data.compliance.description : '',
-      issues: Array.isArray(data.compliance?.issues)
-        ? data.compliance.issues.map(item => String(item).trim()).filter(Boolean)
+      status: normalizeComplianceStatus(compliance.status),
+      description: asString(compliance.description),
+      issues: Array.isArray(compliance.issues)
+        ? compliance.issues.map(item => asString(item)).filter(Boolean)
         : []
     },
     processing: {
-      level: typeof data.processing?.level === 'string' ? data.processing.level : '',
-      description: typeof data.processing?.description === 'string' ? data.processing.description : '',
-      score: typeof data.processing?.score === 'number' ? data.processing.score : 0
+      level: normalizeProcessingLevel(processing.level),
+      description: asString(processing.description),
+      score:
+        typeof processing.score === 'number'
+          ? processing.score
+          : Number(processing.score) || 0
     },
-    claims: {
-      detectedClaims: Array.isArray(data.claims?.detectedClaims)
-        ? data.claims.detectedClaims.map(item => String(item).trim()).filter(Boolean)
-        : [],
-      supportedClaims: Array.isArray(data.claims?.supportedClaims)
-        ? data.claims.supportedClaims.map(item => String(item).trim()).filter(Boolean)
-        : [],
-      questionableClaims: Array.isArray(data.claims?.questionableClaims)
-        ? data.claims.questionableClaims.map(item => String(item).trim()).filter(Boolean)
-        : [],
-      assessment: typeof data.claims?.assessment === 'string' ? data.claims.assessment : ''
-    },
-    overallAssessment: typeof data.overallAssessment === 'string' ? data.overallAssessment : '',
-    recommendations: typeof data.recommendations === 'string' ? data.recommendations : '',
-    warnings: Array.isArray((data as FoodAnalysisResult).warnings)
-      ? (data as FoodAnalysisResult).warnings.map(item => String(item).trim()).filter(Boolean)
+    overallAssessment: asString(data.overallAssessment),
+    recommendations: asString(data.recommendations),
+    warnings: Array.isArray(data.warnings)
+      ? data.warnings.map(item => asString(item)).filter(Boolean)
       : [],
-    detailedStatus: data.detailedStatus === 'complete' || data.detailedStatus === 'failed'
-      ? data.detailedStatus
-      : 'pending',
-    detailedError: typeof data.detailedError === 'string' ? data.detailedError : '',
-    analysisTime: typeof data.analysisTime === 'string'
-      ? data.analysisTime
-      : fallback.analysisTime ?? new Date(0).toISOString(),
-    rawMarkdown: typeof (data as Record<string, unknown>).rawMarkdown === 'string'
-      ? (data as Record<string, unknown>).rawMarkdown as string
-      : ''
+    analysisTime:
+      asString(data.analysisTime) || fallback.analysisTime || new Date(0).toISOString(),
+    rawMarkdown: asString(data.rawMarkdown ?? data.raw_markdown),
+    detailedStatus:
+      data.detailedStatus === 'complete' || data.detailedStatus === 'failed'
+        ? data.detailedStatus
+        : undefined,
+    detailedError: asString(data.detailedError) || undefined
   }
 }
 
-function normalizeRiskLevel(value: unknown): IngredientAnalysis['riskLevel'] {
-  const text = String(value ?? '').trim().toLowerCase()
-  if (text === 'additive' || text === 'caution') {
+function normalizeScoreBreakdown(input: unknown) {
+  if (!Array.isArray(input)) {
+    return []
+  }
+  return input
+    .map(item => {
+      const record = asRecord(item)
+      const delta = typeof record.delta === 'number' ? record.delta : Number(record.delta)
+      if (!Number.isFinite(delta)) return null
+      const detail = asString(record.detail)
+      return {
+        code: asString(record.code),
+        delta,
+        ...(detail ? { detail } : {})
+      }
+    })
+    .filter((item): item is { code: string; delta: number; detail?: string } => Boolean(item))
+}
+
+function normalizeRiskLevel(value: unknown): RiskLevel {
+  const text = asString(value).toLowerCase()
+  switch (text) {
+    case 'high':
+    case 'safe':
+    case 'normal':
+      return text
+    case 'caution':
+    case 'additive':
+      return 'caution'
+    default:
+      return 'normal'
+  }
+}
+
+function normalizeComplianceStatus(value: unknown): ComplianceStatus {
+  const text = asString(value).toLowerCase()
+  if (text === 'no_obvious_issue' || text === 'noobviousissue') return 'no_obvious_issue'
+  if (text === 'check_label' || text === 'checklabel') return 'check_label'
+  if (text === 'insufficient_info' || text === 'insufficientinfo') return 'insufficient_info'
+
+  if (
+    text.includes('不合规') ||
+    text.includes('不適合') ||
+    text.includes('부적합') ||
+    text.includes('non-compliant')
+  ) {
+    return 'check_label'
+  }
+  if (
+    text.includes('合规') ||
+    text.includes('適合') ||
+    text.includes('적합') ||
+    text.includes('compliant')
+  ) {
+    return 'no_obvious_issue'
+  }
+  return 'insufficient_info'
+}
+
+function normalizeProcessingLevel(value: unknown): ProcessingLevel {
+  const text = asString(value).toLowerCase()
+  switch (text) {
+    case 'light':
+    case 'low':
+      return 'light'
+    case 'medium':
+    case 'moderate':
+      return 'medium'
+    case 'high':
+    case 'ultra':
+      return 'high'
+    case 'unknown':
+      return 'unknown'
+  }
+  if (text.includes('轻') || text.includes('低') || text.includes('軽')) return 'light'
+  if (text.includes('中')) return 'medium'
+  if (text.includes('高') || text.includes('超')) return 'high'
+  return 'unknown'
+}
+
+function normalizeCategory(value: unknown, isAdditive: boolean): IngredientCategory {
+  const text = asString(value).toLowerCase()
+  if (text === 'additive' || text === 'natural' || text === 'base') {
     return text
   }
-  return 'normal'
+  return isAdditive ? 'additive' : 'natural'
 }
 
-function extractJsonObject(response: string) {
-  const jsonStart = response.indexOf('{')
-  const jsonEnd = response.lastIndexOf('}') + 1
-
-  if (jsonStart === -1 || jsonEnd <= jsonStart) {
-    throw new Error('Model response does not contain valid JSON')
+function asRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {}
   }
-
-  return JSON.parse(response.slice(jsonStart, jsonEnd)) as Record<string, unknown>
+  return value as Record<string, unknown>
 }
 
-function parseQuickAnalysisResult(response: string) {
-  const data = extractJsonObject(response)
-  const healthScore = typeof data.healthScore === 'number'
-    ? data.healthScore
-    : Number(data.healthScore)
-  const processingScore = data.processing && typeof data.processing === 'object' && typeof (data.processing as Record<string, unknown>).score === 'number'
-    ? (data.processing as Record<string, unknown>).score as number
-    : Number((data.processing as Record<string, unknown> | undefined)?.score)
-
-  const foodName = String(data.foodName ?? '').trim()
-  if (!foodName) {
-    throw new Error('Quick analysis response is missing foodName')
-  }
-  if (!Number.isFinite(healthScore)) {
-    throw new Error('Quick analysis response is missing healthScore')
-  }
-  if (!Number.isFinite(processingScore)) {
-    throw new Error('Quick analysis response is missing processing.score')
-  }
-
-  const compliance = data.compliance && typeof data.compliance === 'object'
-    ? data.compliance as Record<string, unknown>
-    : {}
-  const processing = data.processing && typeof data.processing === 'object'
-    ? data.processing as Record<string, unknown>
-    : {}
-
-  return {
-    foodName,
-    healthScore,
-    overallAssessment: String(data.overallAssessment ?? '').trim(),
-    compliance: {
-      status: String(compliance.status ?? '').trim(),
-      description: String(compliance.description ?? '').trim()
-    },
-    processing: {
-      level: String(processing.level ?? '').trim(),
-      score: processingScore
-    },
-    recommendations: String(data.recommendations ?? '').trim()
-  } satisfies QuickAnalysisResult
+function asString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
 }
 
-function parseDetailedAnalysisResult(response: string, ingredientLines: string[]) {
-  const data = extractJsonObject(response)
-  const result = normalizeFoodAnalysisResult(data, ingredientLines)
-
-  if (!result.foodName.trim()) {
-    throw new Error('Detailed analysis response is missing foodName')
+function asBool(value: unknown): boolean {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value !== 0
+  if (typeof value === 'string') {
+    const text = value.trim().toLowerCase()
+    return text === 'true' || text === '1' || text === 'yes'
   }
-  if (!result.ingredients.length) {
-    throw new Error('Detailed analysis response is missing ingredients')
-  }
-
-  return result
+  return false
 }
 
-function buildRequestBody(
-  llm: LlmConfig,
-  messages: Array<{ role: string; content: string }>,
-  temperature: number,
-  maxTokens: number,
-  useJsonMode: boolean = true
-) {
-  const baseBody = {
-    model: llm.model,
-    temperature,
-    max_tokens: maxTokens,
-    messages
-  } as Record<string, unknown>
+function clampNumber(value: number, min: number, max: number, fallback: number) {
+  if (!Number.isFinite(value)) return fallback
+  return Math.max(min, Math.min(max, value))
+}
 
-  // 为支持的模型添加 response_format
-  if (useJsonMode) {
-    if (llm.provider === 'deepseek') {
-      // DeepSeek 支持 JSON 对象格式
-      baseBody.response_format = {
-        type: 'json_object'
-      }
-    } else if (llm.provider === 'qwen') {
-      // Qwen/DashScope 使用字符串格式
-      baseBody.response_format = 'json'
+// ---------------------------------------------------------------------------
+// Markdown 投影（供 Web 历史页与旧记录展示）
+// ---------------------------------------------------------------------------
+
+const MARKDOWN_LABELS: Record<
+  string,
+  {
+    ingredients: string
+    function: string
+    risk: string
+    advice: string
+    summary: string
+    warnings: string
+    riskLabels: Record<string, string>
+  }
+> = {
+  zh: {
+    ingredients: '配料分析',
+    function: '作用',
+    risk: '风险',
+    advice: '建议',
+    summary: '综合建议',
+    warnings: '注意事项',
+    riskLabels: { high: '🔴高风险', caution: '🟡需注意', safe: '🟢安全', normal: '🟢常规' }
+  },
+  en: {
+    ingredients: 'Ingredient Analysis',
+    function: 'Purpose',
+    risk: 'Risk',
+    advice: 'Advice',
+    summary: 'Recommendations',
+    warnings: 'Warnings',
+    riskLabels: { high: '🔴High risk', caution: '🟡Caution', safe: '🟢Safe', normal: '🟢Normal' }
+  },
+  ja: {
+    ingredients: '原材料分析',
+    function: '役割',
+    risk: 'リスク',
+    advice: '提案',
+    summary: '総合的な提案',
+    warnings: '注意事項',
+    riskLabels: { high: '🔴高リスク', caution: '🟡注意', safe: '🟢安全', normal: '🟢通常' }
+  },
+  ko: {
+    ingredients: '원재료 분석',
+    function: '역할',
+    risk: '위험',
+    advice: '제안',
+    summary: '종합 제안',
+    warnings: '주의사항',
+    riskLabels: { high: '🔴고위험', caution: '🟡주의', safe: '🟢안전', normal: '🟢일반' }
+  }
+}
+
+export function buildRawMarkdown(result: FoodAnalysisResult, lang: string): string {
+  const primary = lang.split('-')[0]!.toLowerCase()
+  const labels = MARKDOWN_LABELS[primary] ?? MARKDOWN_LABELS.zh!
+  const lines: string[] = [`## ${labels.ingredients}`]
+
+  for (const item of result.ingredients) {
+    lines.push(`### ${item.ingredientName}`)
+    if (item.function) lines.push(`- ${labels.function}: ${item.function}`)
+    const riskLabel = labels.riskLabels[item.riskLevel] ?? labels.riskLabels.normal
+    if (item.riskReason) lines.push(`- ${labels.risk}: ${riskLabel} · ${item.riskReason}`)
+    if (item.actionableAdvice) lines.push(`- ${labels.advice}: ${item.actionableAdvice}`)
+  }
+
+  if (result.recommendations) {
+    lines.push(`## ${labels.summary}`, result.recommendations)
+  }
+  if (result.warnings.length > 0) {
+    lines.push(`## ${labels.warnings}`)
+    for (const warning of result.warnings) {
+      lines.push(`- ${warning}`)
     }
   }
 
-  return baseBody
-}
-
-function resolveLlmConfig() {
-  const config = useRuntimeConfig()
-  const preferredProvider = String(config.llmProvider || '').trim().toLowerCase()
-  const configuredModel = String(config.llmModel || '').trim()
-
-  if ((preferredProvider === 'deepseek' || (!preferredProvider && config.deepseekApiKey)) && config.deepseekApiKey) {
-    return {
-      provider: 'deepseek',
-      apiKey: config.deepseekApiKey,
-      model: configuredModel || 'deepseek-v4-flash',
-      url: DEEPSEEK_BASE_URL
-    } satisfies LlmConfig
-  }
-
-  if (config.dashscopeApiKey) {
-    return {
-      provider: 'qwen',
-      apiKey: config.dashscopeApiKey,
-      model: configuredModel || 'qwen-plus',
-      url: DASHSCOPE_BASE_URL
-    } satisfies LlmConfig
-  }
-
-  return null
-}
-
-export async function analyzeQuickMetrics(
-  ingredients: string[],
-  productName: string,
-  userHealthProfile?: UserHealthProfileContext | null,
-  timings?: TimingMap,
-  lang: string = 'zh-CN'
-): Promise<QuickAnalysisResult> {
-  const llm = resolveLlmConfig()
-
-  if (!llm) {
-    throw new Error('LLM is not configured')
-  }
-
-  const promptSet = getPromptSet(lang)
-  const healthPrompt = buildUserHealthContextPrompt(userHealthProfile)
-  const systemPrompt = promptSet.quick.system
-  const userPrompt = promptSet.quick.buildUserPrompt(ingredients, productName, healthPrompt)
-
-  const { signal, clear } = createTimeoutSignal()
-
-  try {
-    const requestStartedAt = Date.now()
-    const requestBody = buildRequestBody(
-      llm,
-      [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ],
-      0.2,
-      600,
-      true  // 启用 JSON 模式
-    )
-
-    console.info('[ai-quick-request]', JSON.stringify({
-      provider: llm.provider,
-      model: llm.model,
-      hasResponseFormat: 'response_format' in requestBody,
-      responseFormat: requestBody.response_format
-    }))
-
-    const response = await fetch(llm.url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${llm.apiKey}`
-      },
-      body: JSON.stringify(requestBody),
-      signal
-    })
-    recordTiming(timings ?? {}, 'ai.quick_fetch', Date.now() - requestStartedAt, {
-      provider: llm.provider,
-      model: llm.model
-    })
-
-    const parseStartedAt = Date.now()
-    const payload = await response.json() as {
-      choices?: Array<{ message?: { content?: string } }>
-    }
-    recordTiming(timings ?? {}, 'ai.quick_parse', Date.now() - parseStartedAt)
-
-    if (!response.ok) {
-      throw new Error('API error')
-    }
-
-    const content = payload.choices?.[0]?.message?.content
-    if (!content) {
-      throw new Error('No content')
-    }
-
-    return parseQuickAnalysisResult(content)
-  } catch (error) {
-    throw new Error(`Quick analysis failed: ${error instanceof Error ? error.message : String(error)}`)
-  } finally {
-    clear()
-  }
-}
-
-export async function analyzeIngredients(
-  ingredients: string[],
-  productName: string,
-  userHealthProfile?: UserHealthProfileContext | null,
-  timings?: TimingMap,
-  lang: string = 'zh-CN'
-): Promise<FoodAnalysisResult> {
-  const llm = resolveLlmConfig()
-  if (!llm) {
-    throw new Error('LLM is not configured')
-  }
-
-  const BATCH_SIZE = 5
-  const batches: string[][] = []
-  for (let i = 0; i < ingredients.length; i += BATCH_SIZE) {
-    batches.push(ingredients.slice(i, i + BATCH_SIZE))
-  }
-
-  const totalStartedAt = Date.now()
-  console.info('[detailed-analysis-batch]', {
-    totalIngredients: ingredients.length,
-    batchSize: BATCH_SIZE,
-    batchCount: batches.length,
-    productName
-  })
-
-  const batchTimings: Record<number, number> = {}
-  const batchResults = await Promise.all(
-    batches.map(async (batch, index) => {
-      const batchStart = Date.now()
-      const content = await analyzeBatch(batch, productName, userHealthProfile, lang)
-      const batchDuration = Date.now() - batchStart
-      batchTimings[index] = batchDuration
-      console.info(`[detailed-analysis-batch-${index}]`, {
-        batchIndex: index,
-        ingredientCount: batch.length,
-        ingredients: batch.join(', '),
-        durationMs: batchDuration
-      })
-      return { index, content }
-    })
-  )
-
-  const totalDuration = Date.now() - totalStartedAt
-  batchResults.sort((a, b) => a.index - b.index)
-  const combinedMarkdown = batchResults.map(r => r.content).join('\n')
-
-  recordTiming(timings ?? {}, 'ai.total', totalDuration, {
-    ingredientCount: ingredients.length,
-    batchCount: batches.length,
-    batchTimings: JSON.stringify(batchTimings)
-  })
-
-  return {
-    foodName: '',
-    ingredients: [],
-    healthScore: 0,
-    compliance: { status: '', description: '', issues: [] },
-    processing: { level: '', description: '', score: 0 },
-    claims: { detectedClaims: [], supportedClaims: [], questionableClaims: [], assessment: '' },
-    overallAssessment: '',
-    recommendations: '',
-    warnings: [],
-    detailedStatus: 'complete' as const,
-    detailedError: '',
-    analysisTime: new Date().toISOString(),
-    rawMarkdown: combinedMarkdown
-  } satisfies FoodAnalysisResult & { rawMarkdown: string }
-}
-
-async function analyzeBatch(
-  ingredientBatch: string[],
-  productName: string,
-  userHealthProfile?: UserHealthProfileContext | null,
-  lang: string = 'zh-CN'
-): Promise<string> {
-  const llm = resolveLlmConfig()
-  if (!llm) {
-    throw new Error('LLM is not configured')
-  }
-
-  const promptSet = getPromptSet(lang)
-  const healthPrompt = buildUserHealthContextPrompt(userHealthProfile)
-  const systemPrompt = promptSet.detailed.system
-  const userPrompt = promptSet.detailed.buildUserPrompt(ingredientBatch, productName, healthPrompt)
-
-  const { signal, clear } = createTimeoutSignal()
-
-  try {
-    const requestBody = buildRequestBody(
-      llm,
-      [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ],
-      0.3,
-      2500,
-      false
-    )
-
-    const response = await fetch(llm.url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${llm.apiKey}`
-      },
-      body: JSON.stringify(requestBody),
-      signal
-    })
-
-    if (!response.ok) {
-      throw new Error(`Detailed analysis API error: ${response.status}`)
-    }
-
-    const payload = await response.json() as {
-      choices?: Array<{ message?: { content?: string } }>
-    }
-    const content = payload.choices?.[0]?.message?.content
-    if (!content) {
-      throw new Error('Detailed analysis response is empty')
-    }
-
-    return content
-  } finally {
-    clear()
-  }
+  return lines.join('\n')
 }

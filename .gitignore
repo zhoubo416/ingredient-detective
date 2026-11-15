@@ -33,6 +33,14 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Platform build outputs (root /build/ above only covers the Flutter root)
+/android/build/
+/ios/build/
+/macos/build/
+/windows/build/
+/linux/build/
+/apps/web/logs/
+
 # Symbolication related
 app.*.symbols
 
@@ -46,6 +54,7 @@ app.*.map.json
 .env
 .env.local
 .env.production
+.env.runtime
 /assets/.env
 
 # Node / Nuxt

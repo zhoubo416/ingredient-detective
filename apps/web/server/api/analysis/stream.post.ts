@@ -1,0 +1,204 @@
+import { randomUUID } from 'node:crypto'
+import { createError, setResponseHeaders } from 'h3'
+import { useRuntimeConfig } from '#imports'
+import { parseAnalysisInput } from '~/server/utils/analysis-input'
+import { persistAnalysisResult } from '~/server/utils/analysis-persist'
+import { runAnalysisStream } from '~/server/utils/analysis'
+import { readAnalysisCache, writeAnalysisCache } from '~/server/utils/cache'
+import { buildAnalysisCacheKey } from '~/server/utils/cache-key'
+import { assertWithinQuota, getQuotaStatus } from '~/server/utils/quota'
+import { checkRateLimit } from '~/server/utils/rate-limit'
+import { requireProAccess } from '~/server/utils/subscription'
+import { requireApiUser } from '~/server/utils/auth'
+import type { TimingMap } from '~/server/utils/timing'
+import { measureTiming } from '~/server/utils/timing'
+
+const HEARTBEAT_MS = 15_000
+
+/**
+ * 流式分析接口（SSE）。
+ *
+ * 事件顺序：meta → stage → [ocr] → header → ingredient × N → result → done
+ * 缓存命中时：meta → result → done
+ */
+export default defineEventHandler(async event => {
+  const startedAt = Date.now()
+  const requestId = randomUUID()
+  const timings: TimingMap = {}
+
+  const user = await measureTiming(timings, 'auth', () => requireApiUser(event))
+  await measureTiming(timings, 'subscription', () => requireProAccess(user.id))
+
+  const rateLimit = checkRateLimit(
+    `analysis:${user.id}`,
+    Number(useRuntimeConfig().analysisRateLimitPerMinute) || 6
+  )
+  if (!rateLimit.allowed) {
+    throw createError({
+      statusCode: 429,
+      statusMessage: 'rate_limited',
+      data: { retryAfterSeconds: rateLimit.retryAfterSeconds }
+    })
+  }
+
+  const quota = await getQuotaStatus(user.id)
+
+  setResponseHeaders(event, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+    'X-Request-Id': requestId
+  })
+  event.node.res.statusCode = 200
+  // 头部发出后 h3 的 event.handled 会自动为 true（只读 getter，不能赋值），
+  // 因此这里只需要直接写裸响应，结束时自行 end()。
+  event.node.res.flushHeaders?.()
+
+  const controller = new AbortController()
+  let clientGone = false
+
+  const send = (name: string, data: unknown) => {
+    if (clientGone || event.node.res.writableEnded) {
+      return
+    }
+    event.node.res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)
+  }
+
+  const heartbeat = setInterval(() => {
+    if (!clientGone && !event.node.res.writableEnded) {
+      event.node.res.write(': ping\n\n')
+    }
+  }, HEARTBEAT_MS)
+
+  event.node.res.on('close', () => {
+    if (!event.node.res.writableEnded) {
+      clientGone = true
+      controller.abort()
+    }
+  })
+
+  try {
+    send('meta', { requestId, cached: false, quota })
+    send('stage', { stage: 'parsing' })
+
+    const input = await parseAnalysisInput(event, timings)
+
+    if (input.sourceType === 'image') {
+      send('ocr', {
+        ingredientLines: input.ingredientLines,
+        ingredientCount: input.ingredientLines.length
+      })
+    }
+
+    const cacheable = !input.userHealthProfile
+    const cacheKey = cacheable
+      ? buildAnalysisCacheKey(input.ingredientLines, input.lang)
+      : ''
+
+    let result = cacheable ? await readAnalysisCache(cacheKey) : null
+
+    if (result) {
+      const id = await persistAnalysisResult({
+        userId: user.id,
+        sourceType: input.sourceType,
+        imageFilename: input.imageFilename,
+        rawOcrText: input.rawOcrText,
+        ingredientLines: input.ingredientLines,
+        result,
+        cacheHit: true
+      })
+
+      logCompletion(requestId, user.id, true, startedAt, result.ingredients.length)
+      // 缓存结果在 meta 之后才能确定，这里补发一次带 cached 标记的 meta
+      send('meta', { requestId, cached: true, quota })
+      send('result', { id, result })
+      send('done', {})
+      return
+    }
+
+    await assertWithinQuota(user.id)
+    send('stage', { stage: 'analyzing' })
+
+    result = await runAnalysisStream({
+      ingredients: input.ingredientLines,
+      productName: input.productName,
+      userHealthProfile: input.userHealthProfile,
+      lang: input.lang,
+      timings,
+      signal: controller.signal,
+      onHeader: header => send('header', header),
+      onIngredient: (ingredient, index) => send('ingredient', { index, ingredient })
+    })
+
+    if (cacheable) {
+      await writeAnalysisCache(cacheKey, input.lang, result)
+    }
+
+    const id = await persistAnalysisResult({
+      userId: user.id,
+      sourceType: input.sourceType,
+      imageFilename: input.imageFilename,
+      rawOcrText: input.rawOcrText,
+      ingredientLines: input.ingredientLines,
+      result,
+      cacheHit: false
+    })
+
+    logCompletion(requestId, user.id, false, startedAt, result.ingredients.length)
+    // 带上落库后的最新额度，避免客户端自己猜剩余次数
+    send('result', { id, result, quota: await getQuotaStatus(user.id) })
+    send('done', {})
+  } catch (error) {
+    const code = clientGone ? 'client_aborted' : resolveErrorCode(error)
+    if (code !== 'client_aborted') {
+      console.error('[analysis-stream-error]', JSON.stringify({
+        requestId,
+        code,
+        message: error instanceof Error ? error.message : String(error)
+      }))
+      send('error', { code, message: code })
+      send('done', {})
+    }
+  } finally {
+    clearInterval(heartbeat)
+    if (!event.node.res.writableEnded) {
+      event.node.res.end()
+    }
+  }
+})
+
+function logCompletion(
+  requestId: string,
+  userId: string,
+  cached: boolean,
+  startedAt: number,
+  ingredientCount: number
+) {
+  console.info(
+    '[analysis-stream-complete]',
+    JSON.stringify({
+      requestId,
+      userId,
+      cached,
+      totalMs: Date.now() - startedAt,
+      ingredientCount
+    })
+  )
+}
+
+function resolveErrorCode(error: unknown) {
+  if (error && typeof error === 'object') {
+    const candidate = error as { statusMessage?: unknown; name?: unknown; message?: unknown }
+    if (typeof candidate.statusMessage === 'string' && candidate.statusMessage) {
+      return candidate.statusMessage
+    }
+    if (candidate.name === 'AbortError') {
+      return 'analysis_timeout'
+    }
+    if (typeof candidate.message === 'string' && candidate.message === 'analysis_output_invalid') {
+      return 'analysis_output_invalid'
+    }
+  }
+  return 'analysis_failed'
+}

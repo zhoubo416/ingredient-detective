@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
+import '../services/analysis_stream_client.dart';
 import '../services/backend_api_service.dart';
 import 'analysis_result_page.dart';
-import 'subscription_page.dart';
 
 class OcrReviewPage extends StatefulWidget {
   final OcrResult ocrResult;
@@ -23,8 +24,7 @@ class OcrReviewPage extends StatefulWidget {
 class _OcrReviewPageState extends State<OcrReviewPage> {
   late final TextEditingController _textController;
   late final TextEditingController _productNameController;
-  final BackendApiService _backendApiService = BackendApiService();
-  bool _isAnalyzing = false;
+  final AnalysisStreamClient _streamClient = AnalysisStreamClient();
   String? _error;
 
   @override
@@ -42,72 +42,34 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
     super.dispose();
   }
 
-  Future<void> _startAnalysis() async {
-    final l10n = AppLocalizations.of(context)!;
+  void _startAnalysis() {
+    final l10n = AppLocalizations.of(context);
     final text = _textController.text.trim();
     if (text.isEmpty) {
       setState(() => _error = l10n.ocr_review_enterContent);
       return;
     }
 
-    setState(() {
-      _isAnalyzing = true;
-      _error = null;
-    });
+    final productName = _productNameController.text.trim();
+    final healthProfile = widget.userHealthProfile;
 
-    try {
-      final result = await _backendApiService.analyzeIngredientsText(
-        text,
-        productName: _productNameController.text.trim(),
-        userHealthProfile: widget.userHealthProfile,
-      );
-
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AnalysisResultPage(analysisResult: result),
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AnalysisResultPage(
+          streamFactory: () => _streamClient.analyze(
+            ingredientsText: text,
+            productName: productName,
+            healthProfile: healthProfile,
+          ),
         ),
-      );
-    } on ForbiddenException catch (e) {
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.ocr_review_proOnly),
-          content: Text(e.message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(l10n.ocr_review_later),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SubscriptionPage(),
-                  ),
-                );
-              },
-              child: Text(l10n.ocr_review_upgradePro),
-            ),
-          ],
-        ),
-      );
-      setState(() => _isAnalyzing = false);
-    } catch (e) {
-      setState(() {
-        _error = '${l10n.ocr_review_analysisFailed}$e';
-        _isAnalyzing = false;
-      });
-    }
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F4),
@@ -115,20 +77,6 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
         title: Text(l10n.ocr_review_title),
         backgroundColor: const Color(0xFF2F7D32),
         foregroundColor: Colors.white,
-        actions: [
-          if (_isAnalyzing)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -231,8 +179,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed:
-                          _isAnalyzing ? null : () => Navigator.pop(context),
+                      onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         side: const BorderSide(color: Color(0xFFD1D5DB)),
@@ -248,20 +195,9 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                   Expanded(
                     flex: 2,
                     child: FilledButton.icon(
-                      onPressed: _isAnalyzing ? null : _startAnalysis,
-                      icon: _isAnalyzing
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.auto_awesome),
-                      label: Text(_isAnalyzing
-                          ? l10n.ocr_review_analyzing
-                          : l10n.ocr_review_startAnalysis),
+                      onPressed: _startAnalysis,
+                      icon: const Icon(Icons.auto_awesome),
+                      label: Text(l10n.ocr_review_startAnalysis),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2F7D32),
                         padding: const EdgeInsets.symmetric(vertical: 16),

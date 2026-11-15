@@ -3,22 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev",
+    "dev": "node --env-file-if-exists=.env.runtime ./node_modules/nuxt/bin/nuxt.mjs dev",
     "build": "nuxt build",
-    "preview": "nuxt preview",
-    "typecheck": "nuxt typecheck"
+    "preview": "node --env-file-if-exists=.env.runtime .output/server/index.mjs",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "@nuxt/ui": "latest",
     "@nuxtjs/i18n": "^10.4.0",
-    "@nuxtjs/supabase": "latest",
-    "@supabase/supabase-js": "^2.57.4",
+    "jose": "^6.2.17",
     "marked": "^17.0.5",
     "nuxt": "latest",
+    "pg": "^8.23.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "typescript": "^5.8.3",
+    "vitest": "^5.1.0",
     "vue-tsc": "^3.1.2"
   }
 }

@@ -1,199 +1,204 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/analysis_event.dart';
 import '../models/ingredient_analysis.dart';
+import '../models/usage_status.dart';
 import '../services/backend_api_service.dart';
+import '../services/usage_service.dart';
+import '../utils/analysis_labels.dart';
 import 'login_page.dart';
 
+/// 分析结果页。
+///
+/// - 新分析：传入 [streamFactory]，页面订阅 SSE 事件并渐进渲染。
+/// - 历史记录：传入 [analysisResult]，直接渲染结构化结果。
 class AnalysisResultPage extends StatefulWidget {
   final FoodAnalysisResult? analysisResult;
-  final QuickAnalysisResult? quickResult;
+  final Stream<AnalysisEvent> Function()? streamFactory;
   final bool isFromHistory;
 
   const AnalysisResultPage({
     super.key,
     this.analysisResult,
-    this.quickResult,
+    this.streamFactory,
     this.isFromHistory = false,
-  }) : assert(analysisResult != null || quickResult != null);
+  }) : assert(analysisResult != null || streamFactory != null);
 
   @override
   State<AnalysisResultPage> createState() => _AnalysisResultPageState();
 }
 
 class _AnalysisResultPageState extends State<AnalysisResultPage> {
-  final BackendApiService _apiService = BackendApiService();
+  StreamSubscription<AnalysisEvent>? _subscription;
 
-  late FoodAnalysisResult _result;
-  bool _isPolling = false;
+  FoodAnalysisResult? _result;
+  String _foodName = '';
+  ComplianceAnalysis? _compliance;
+  ProcessingAnalysis? _processing;
+  String _overallAssessment = '';
+  List<IngredientAnalysis> _ingredients = const [];
+  List<ScoreBreakdownItem> _scoreBreakdown = const [];
+  String _recommendations = '';
+  List<String> _warnings = const [];
+
+  bool _isStreaming = false;
   bool _showAllIngredients = false;
-  String? _pollError;
-
-  bool get _hasIngredients => _result.ingredients.isNotEmpty;
-
-  bool get _needsPolling =>
-      !widget.isFromHistory &&
-      _result.detailedStatus != 'failed' &&
-      _result.detailedStatus != 'complete' &&
-      _result.rawMarkdown.isEmpty &&
-      (_result.analysisId?.isNotEmpty ?? false);
+  String? _errorCode;
+  String? _requestId;
+  UsageStatus? _quota;
+  bool _cached = false;
+  String? _stage;
 
   @override
   void initState() {
     super.initState();
-    _result = widget.analysisResult ?? _fromQuickResult(widget.quickResult!);
-    if (_needsPolling) {
-      _startPolling();
+    final initial = widget.analysisResult;
+    if (initial != null) {
+      _applyResult(initial);
+    }
+    // 先用已知额度渲染，SSE 的 meta/result 事件到了再覆盖
+    _quota = UsageService().status.value;
+    if (widget.streamFactory != null) {
+      _startStream();
     }
   }
 
-  FoodAnalysisResult _fromQuickResult(QuickAnalysisResult quick) {
-    return FoodAnalysisResult(
-      foodName: quick.foodName,
-      ingredients: const [],
-      healthScore: quick.healthScore,
-      compliance: quick.compliance,
-      processing: quick.processing,
-      claims: ClaimsAnalysis(
-        detectedClaims: const [],
-        supportedClaims: const [],
-        questionableClaims: const [],
-        assessment: '',
-      ),
-      overallAssessment: quick.overallAssessment,
-      recommendations: '',
-      warnings: const [],
-      detailedStatus: 'pending',
-      analysisTime: quick.createdAt,
-    );
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
-  FoodAnalysisResult _mergeResult(
-    FoodAnalysisResult current,
-    FoodAnalysisResult incoming,
-  ) {
-    return FoodAnalysisResult(
-      foodName: incoming.foodName.trim().isNotEmpty
-          ? incoming.foodName
-          : current.foodName,
-      ingredients: incoming.ingredients.isNotEmpty
-          ? incoming.ingredients
-          : current.ingredients,
-      healthScore: incoming.healthScore > 0
-          ? incoming.healthScore
-          : current.healthScore,
-      compliance: incoming.compliance.status.trim().isNotEmpty
-          ? incoming.compliance
-          : current.compliance,
-      processing: incoming.processing.level.trim().isNotEmpty
-          ? incoming.processing
-          : current.processing,
-      claims: incoming.claims.assessment.trim().isNotEmpty
-          ? incoming.claims
-          : current.claims,
-      overallAssessment: incoming.overallAssessment.trim().isNotEmpty
-          ? incoming.overallAssessment
-          : current.overallAssessment,
-      recommendations: incoming.recommendations.trim().isNotEmpty
-          ? incoming.recommendations
-          : current.recommendations,
-      warnings: incoming.warnings.isNotEmpty
-          ? incoming.warnings
-          : current.warnings,
-      // 总是使用来自服务器的最新状态（优先完成/失败，再考虑待定）
-      detailedStatus: incoming.detailedStatus != 'pending'
-          ? incoming.detailedStatus
-          : current.detailedStatus,
-      // 总是优先使用来自服务器的错误信息（如果存在）
-      detailedError: incoming.detailedError.trim().isNotEmpty
-          ? incoming.detailedError
-          : current.detailedError,
-      analysisTime: incoming.analysisTime,
-      analysisId: incoming.analysisId ?? current.analysisId,
-      rawMarkdown: incoming.rawMarkdown.trim().isNotEmpty
-          ? incoming.rawMarkdown
-          : current.rawMarkdown,
-    );
+  void _applyResult(FoodAnalysisResult result) {
+    _result = result;
+    _foodName = result.foodName.isNotEmpty ? result.foodName : _foodName;
+    _compliance = result.compliance;
+    _processing = result.processing;
+    _overallAssessment = result.overallAssessment.isNotEmpty
+        ? result.overallAssessment
+        : _overallAssessment;
+    _ingredients = result.ingredients;
+    _scoreBreakdown = result.scoreBreakdown;
+    _recommendations = result.recommendations;
+    _warnings = result.warnings;
   }
 
-  void _startPolling() {
-    if (_isPolling || !_needsPolling) return;
+  void _startStream() {
+    final factory = widget.streamFactory;
+    if (factory == null || _isStreaming) {
+      return;
+    }
+
     setState(() {
-      _isPolling = true;
-      _pollError = null;
+      _isStreaming = true;
+      _errorCode = null;
+      _stage = null;
     });
-    _pollForDetails();
-  }
 
-  Future<void> _pollForDetails() async {
-    const maxAttempts = 90;
-    const pollInterval = Duration(seconds: 1);
-
-    try {
-      for (int i = 0; i < maxAttempts; i++) {
-        if (i > 0) {
-          await Future.delayed(pollInterval);
-        }
+    _subscription?.cancel();
+    _subscription = factory().listen(
+      _handleEvent,
+      onError: (error) {
         if (!mounted) return;
-
-        try {
-          final updated = await _apiService.getAnalysisResult(
-            _result.analysisId!,
-          );
-          if (!mounted) return;
-
-          setState(() {
-            _result = _mergeResult(_result, updated);
-            _pollError = null;
-          });
-
-          if (_result.detailedStatus == 'complete' ||
-              _result.detailedStatus == 'failed' ||
-              _result.rawMarkdown.isNotEmpty) {
-            return;
-          }
-        } on UnauthorizedException {
-          if (!mounted) return;
+        if (error is UnauthorizedException) {
           _navigateToLogin();
           return;
-        } catch (e) {
-          if (!mounted) return;
-          setState(() {
-            _pollError = e.toString();
-          });
         }
-      }
-    } finally {
-      if (mounted) {
         setState(() {
-          _isPolling = false;
+          _isStreaming = false;
+          _errorCode = _mapErrorCode(error);
         });
-      } else {
-        _isPolling = false;
-      }
+      },
+      onDone: () {
+        if (!mounted) return;
+        setState(() {
+          _isStreaming = false;
+          if (_result == null && _errorCode == null) {
+            _errorCode = 'analysis_failed';
+          }
+        });
+      },
+      cancelOnError: true,
+    );
+  }
+
+  void _handleEvent(AnalysisEvent event) {
+    if (!mounted) return;
+
+    switch (event) {
+      case AnalysisMetaEvent():
+        setState(() {
+          _requestId = event.requestId;
+          _cached = event.cached;
+          _quota = event.quota;
+        });
+        UsageService().apply(event.quota);
+      case AnalysisStageEvent():
+        setState(() => _stage = event.stage);
+      case AnalysisOcrEvent():
+        setState(() {
+          _stage = 'analyzing';
+        });
+      case AnalysisHeaderEvent():
+        setState(() {
+          _foodName = event.foodName;
+          _compliance = event.compliance;
+          _processing = event.processing;
+          _overallAssessment = event.overallAssessment;
+        });
+      case AnalysisIngredientEvent():
+        setState(() {
+          final next = [..._ingredients];
+          final exists = next.any(
+            (item) => item.ingredientName == event.ingredient.ingredientName,
+          );
+          if (!exists && event.ingredient.ingredientName.isNotEmpty) {
+            next.add(event.ingredient);
+          }
+          _ingredients = next;
+        });
+      case AnalysisResultEvent():
+        setState(() {
+          _applyResult(event.result);
+          _isStreaming = false;
+
+          if (event.quota != null) {
+            // 服务端落库后的权威额度
+            _quota = event.quota;
+          } else {
+            final quota = _quota;
+            if (quota != null && !_cached) {
+              _quota = UsageStatus(
+                limit: quota.limit,
+                used: quota.used + 1,
+                remaining: quota.remaining > 0 ? quota.remaining - 1 : 0,
+                resetAt: quota.resetAt,
+              );
+            }
+          }
+        });
+        UsageService().apply(event.quota);
+        if (event.quota == null && !_cached) {
+          UsageService().consumeOne();
+        }
+      case AnalysisErrorEvent():
+        setState(() {
+          _isStreaming = false;
+          _errorCode = event.code;
+        });
+      case AnalysisDoneEvent():
+        setState(() => _isStreaming = false);
     }
   }
 
-  Future<void> _refreshResult() async {
-    final analysisId = _result.analysisId;
-    if (analysisId == null || analysisId.isEmpty) return;
-
-    try {
-      final updated = await _apiService.getAnalysisResult(analysisId);
-      if (!mounted) return;
-      setState(() {
-        _result = _mergeResult(_result, updated);
-        _pollError = null;
-      });
-    } on UnauthorizedException {
-      if (!mounted) return;
-      _navigateToLogin();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _pollError = e.toString();
-      });
+  String _mapErrorCode(Object error) {
+    if (error is ApiException) {
+      return error.code.isNotEmpty ? error.code : 'analysis_failed';
     }
+    return 'analysis_failed';
   }
 
   void _navigateToLogin() {
@@ -203,43 +208,25 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  String _reportMarkdown() {
-    final l10n = AppLocalizations.of(context);
-    final buffer = StringBuffer();
-
-    if (_result.claims.assessment.trim().isNotEmpty) {
-      buffer
-        ..writeln('## ${l10n.analysis_reportClaimTitle}')
-        ..writeln(_result.claims.assessment.trim())
-        ..writeln();
+  String _errorMessage(AppLocalizations l10n, String code) {
+    switch (code) {
+      case 'daily_quota_exceeded':
+        return l10n.analysis_quotaExceeded;
+      case 'rate_limited':
+        return l10n.analysis_rateLimited;
+      case 'payload_too_large':
+      case 'unsupported_image_type':
+        return l10n.analysis_errorImageTooLarge;
+      case 'missing_ingredient_input':
+      case 'empty_image':
+        return l10n.analysis_errorNoIngredients;
+      case 'analysis_timeout':
+        return l10n.analysis_errorTimeout;
+      case 'analysis_output_invalid':
+        return l10n.analysis_errorOutput;
+      default:
+        return l10n.analysis_errorGeneric;
     }
-
-    if (_pollError != null && _pollError!.trim().isNotEmpty) {
-      buffer
-        ..writeln('## ${l10n.analysis_reportPollTitle}')
-        ..writeln('- ${l10n.analysis_reportPollError}: ${_pollError!.trim()}')
-        ..writeln();
-    }
-
-    if (_result.detailedStatus == 'failed' &&
-        _result.detailedError.trim().isNotEmpty) {
-      buffer
-        ..writeln('## ${l10n.analysis_reportDetailTitle}')
-        ..writeln('- ${l10n.analysis_reportDetailError}: ${_result.detailedError.trim()}')
-        ..writeln();
-    }
-
-    return buffer.toString();
-  }
-
-  String _safeValue(String value) {
-    final text = value.trim();
-    return text.isEmpty ? AppLocalizations.of(context).analysis_pendingModel : text;
-  }
-
-  String? _nonEmptyOrNull(String value) {
-    final text = value.trim();
-    return text.isEmpty ? null : text;
   }
 
   ({Color color, Color softColor, String label}) _scoreTone(double score) {
@@ -272,122 +259,77 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  ({Color color, Color softColor, String label, bool isNormal}) _ingredientTone(
+  ({Color color, Color softColor, String label}) _ingredientTone(
     IngredientAnalysis ingredient,
   ) {
     final l10n = AppLocalizations.of(context);
-    if (ingredient.riskLevel == 'caution') {
-      return (
-        color: const Color(0xFFC2410C),
-        softColor: const Color(0xFFFFEDD5),
-        label: l10n.analysis_ingredientCaution,
-        isNormal: false,
-      );
+    switch (normalizeRiskLevel(ingredient.riskLevel)) {
+      case 'high':
+        return (
+          color: const Color(0xFFC73535),
+          softColor: const Color(0xFFFEEBEC),
+          label: l10n.analysis_ingredientHigh,
+        );
+      case 'caution':
+        return (
+          color: const Color(0xFFC2410C),
+          softColor: const Color(0xFFFFEDD5),
+          label: l10n.analysis_ingredientCaution,
+        );
+      case 'safe':
+        return (
+          color: const Color(0xFF2F7D32),
+          softColor: const Color(0xFFEAF8F1),
+          label: l10n.analysis_ingredientSafe,
+        );
+      default:
+        return (
+          color: const Color(0xFF2F7D32),
+          softColor: const Color(0xFFEAF8F1),
+          label: l10n.analysis_ingredientNormal,
+        );
     }
-
-    if (ingredient.isAdditive || ingredient.riskLevel == 'additive') {
-      return (
-        color: const Color(0xFFB45309),
-        softColor: const Color(0xFFFEF3C7),
-        label: l10n.analysis_ingredientAdditive,
-        isNormal: false,
-      );
-    }
-
-    return (
-      color: const Color(0xFF2F7D32),
-      softColor: const Color(0xFFEAF8F1),
-      label: l10n.analysis_ingredientNormal,
-      isNormal: true,
-    );
   }
 
-  List<String> _actionableAdvices() {
-    final advice = <String>[];
-
-    // 个性化建议优先展示
-    final recommendation = _nonEmptyOrNull(_result.recommendations);
-    if (recommendation != null) {
-      advice.add(recommendation);
+  List<IngredientAnalysis> get _visibleIngredients {
+    if (_showAllIngredients || _ingredients.length <= 3) {
+      return _ingredients;
     }
-
-    advice.addAll(_result.warnings
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty));
-
-    for (final ingredient in _result.ingredients) {
-      if (advice.length >= 6) break;
-      final tone = _ingredientTone(ingredient);
-      if (tone.isNormal) continue;
-
-      final impact = _nonEmptyOrNull(ingredient.negativeImpact);
-      final action = _nonEmptyOrNull(ingredient.actionableAdvice);
-      final reason = _nonEmptyOrNull(ingredient.riskReason);
-      final details = [impact, action, reason].whereType<String>().join(' ');
-
-      if (details.isEmpty) continue;
-      advice.add('${ingredient.ingredientName}: $details');
-    }
-
-    final seen = <String>{};
-    return advice
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .where(seen.add)
-        .take(6)
-        .toList();
+    return _ingredients.take(3).toList();
   }
 
-  String? _reminderAdvice() {
-    final advice = _actionableAdvices();
-    if (advice.isEmpty) {
-      return null;
-    }
-    return advice.join('\n\n');
+  String? _nonEmptyOrNull(String value) {
+    final text = value.trim();
+    return text.isEmpty ? null : text;
   }
 
-  ({int highRisk, int caution, int safe}) _additiveCounts() {
-    final markdown = _result.rawMarkdown;
-    if (markdown.isEmpty) {
-      return (highRisk: 0, caution: 0, safe: 0);
-    }
-    final highRisk = '🔴高风险'.allMatches(markdown).length;
-    final caution = '🟡需注意'.allMatches(markdown).length;
-    final safe = '🟢安全'.allMatches(markdown).length;
-    return (highRisk: highRisk, caution: caution, safe: safe);
-  }
-
-  Widget _buildAdditiveSummary() {
-    final counts = _additiveCounts();
-    final total = counts.highRisk + counts.caution + counts.safe;
-    if (total == 0 || _result.rawMarkdown.isEmpty) return const SizedBox.shrink();
-
-    final children = <Widget>[];
-    if (counts.highRisk > 0) {
-      children.add(_buildCountBadge(
-        '🔴 ${counts.highRisk}项高风险',
-        const Color(0xFFDC2626),
-        const Color(0xFFFEF2F2),
-      ));
-    }
-    if (counts.caution > 0) {
-      children.add(_buildCountBadge(
-        '🟡 ${counts.caution}项需注意',
-        const Color(0xFFD97706),
-        const Color(0xFFFFFBD5),
-      ));
-    }
-    if (counts.safe > 0) {
-      children.add(_buildCountBadge(
-        '🟢 ${counts.safe}项安全',
-        const Color(0xFF16A34A),
-        const Color(0xFFEAF8F1),
-      ));
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Wrap(spacing: 8, runSpacing: 6, children: children),
+  Widget _buildStatusChip({
+    required IconData icon,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withAlpha(20),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withAlpha(56)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -410,50 +352,65 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  List<IngredientAnalysis> get _visibleIngredients {
-    if (_showAllIngredients || _result.ingredients.length <= 3) {
-      return _result.ingredients;
+  Widget _buildAdditiveSummary() {
+    if (_ingredients.isEmpty) {
+      return const SizedBox.shrink();
     }
-    return _result.ingredients.take(3).toList();
-  }
 
-  Widget _buildStatusChip({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withAlpha(56)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 6),
-          Text(
-            '$label$value',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        ],
-      ),
+    var high = 0;
+    var caution = 0;
+    var safe = 0;
+    for (final item in _ingredients) {
+      switch (normalizeRiskLevel(item.riskLevel)) {
+        case 'high':
+          high += 1;
+        case 'caution':
+          caution += 1;
+        case 'safe':
+          safe += 1;
+      }
+    }
+
+    final children = <Widget>[
+      if (high > 0)
+        _buildCountBadge(
+          '🔴 $high',
+          const Color(0xFFDC2626),
+          const Color(0xFFFEF2F2),
+        ),
+      if (caution > 0)
+        _buildCountBadge(
+          '🟡 $caution',
+          const Color(0xFFD97706),
+          const Color(0xFFFFFBD5),
+        ),
+      if (safe > 0)
+        _buildCountBadge(
+          '🟢 $safe',
+          const Color(0xFF16A34A),
+          const Color(0xFFEAF8F1),
+        ),
+    ];
+
+    if (children.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(spacing: 8, runSpacing: 6, children: children),
     );
   }
 
   Widget _buildSummaryHero() {
-    final foodName = _result.foodName.trim().isNotEmpty
-        ? _result.foodName
-        : AppLocalizations.of(context).analysis_unknownFood;
-    final tone = _scoreTone(_result.healthScore);
-    final reminderAdvice = _reminderAdvice();
+    final l10n = AppLocalizations.of(context);
+    final foodName = _foodName.trim().isNotEmpty
+        ? _foodName
+        : (_isStreaming ? l10n.analysis_streamWaitingHeader : l10n.analysis_unknownFood);
+    final hasScore = _result != null;
+    final tone = _scoreTone(hasScore ? _result!.healthScore : 0);
+    final compliance = _compliance;
+    final processing = _processing;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -465,13 +422,6 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           end: Alignment.bottomRight,
         ),
         border: Border.all(color: const Color(0xFFD9E8DB)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,29 +441,49 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         color: Color(0xFF163020),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    if (_cached) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.analysis_cachedHint,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                    if (_quota != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.analysis_quotaRemaining(_quota!.remaining),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
                       children: [
-                        _buildStatusChip(
-                          icon: Icons.favorite_rounded,
-                          label: '',
-                          value: tone.label,
-                          color: tone.color,
-                        ),
-                        _buildStatusChip(
-                          icon: Icons.verified_user_outlined,
-                          label: '',
-                          value: _safeValue(_result.compliance.status),
-                          color: const Color(0xFF256A54),
-                        ),
-                        _buildStatusChip(
-                          icon: Icons.precision_manufacturing_outlined,
-                          label: AppLocalizations.of(context).analysis_processingLabel,
-                          value: _safeValue(_result.processing.level),
-                          color: const Color(0xFF5B6FA8),
-                        ),
+                        if (hasScore)
+                          _buildStatusChip(
+                            icon: Icons.favorite_rounded,
+                            value: tone.label,
+                            color: tone.color,
+                          ),
+                        if (compliance != null)
+                          _buildStatusChip(
+                            icon: Icons.verified_user_outlined,
+                            value: complianceLabel(l10n, compliance.status),
+                            color: const Color(0xFF256A54),
+                          ),
+                        if (processing != null)
+                          _buildStatusChip(
+                            icon: Icons.precision_manufacturing_outlined,
+                            value: processingLabel(l10n, processing.level),
+                            color: const Color(0xFF5B6FA8),
+                          ),
                       ],
                     ),
                   ],
@@ -521,29 +491,40 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               ),
               const SizedBox(width: 10),
               Container(
-                width: 56,
-                height: 56,
+                width: 62,
+                height: 62,
                 decoration: BoxDecoration(
-                  color: tone.softColor,
+                  color: hasScore ? tone.softColor : Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: tone.color.withAlpha(60)),
+                  border: Border.all(
+                    color: (hasScore ? tone.color : const Color(0xFF9CA3AF))
+                        .withAlpha(60),
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _result.healthScore.toStringAsFixed(1),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: tone.color,
+                    if (hasScore)
+                      Text(
+                        _result!.healthScore.toStringAsFixed(1),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: tone.color,
+                        ),
+                      )
+                    else
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                    ),
                     Text(
                       '/ 10',
                       style: TextStyle(
                         fontSize: 10,
-                        color: tone.color.withAlpha(150),
+                        color: (hasScore ? tone.color : const Color(0xFF9CA3AF))
+                            .withAlpha(150),
                       ),
                     ),
                   ],
@@ -551,72 +532,161 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            _safeValue(_result.overallAssessment),
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.55,
-              color: Color(0xFF57705D),
-            ),
-          ),
-          _buildAdditiveSummary(),
-          if (reminderAdvice != null) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7).withAlpha(120),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 16,
-                    color: Color(0xFFB45309),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      reminderAdvice,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.55,
-                        color: Color(0xFF92400E),
-                      ),
-                    ),
-                  ),
-                ],
+          if (_overallAssessment.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              _overallAssessment,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.55,
+                color: Color(0xFF57705D),
               ),
             ),
           ],
+          _buildAdditiveSummary(),
         ],
       ),
     );
   }
 
+  Widget _buildStreamingNotice() {
+    final l10n = AppLocalizations.of(context);
+    final text = _stage == 'parsing'
+        ? l10n.analysis_streamWaitingHeader
+        : l10n.analysis_streamGenerating;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFDEE9E0)),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF4B5563),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorCard() {
+    final l10n = AppLocalizations.of(context);
+    final code = _errorCode!;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFFECACA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.error_outline_rounded,
+                  color: Color(0xFFC73535)),
+              const SizedBox(width: 8),
+              Text(
+                l10n.analysis_detailError,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF111827),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _errorMessage(l10n, code),
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.6,
+              color: Color(0xFF4B5563),
+            ),
+          ),
+          if (_requestId != null && _requestId!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'requestId: $_requestId',
+              style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+            ),
+          ],
+          const SizedBox(height: 14),
+          FilledButton.tonalIcon(
+            onPressed: _startStream,
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: Text(l10n.analysis_retry),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIngredientField({
+    required String label,
+    required String content,
+    bool emphasis = false,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 64,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: emphasis
+                  ? const Color(0xFFB45309)
+                  : const Color(0xFF6B7280),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            content,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.6,
+              color: emphasis
+                  ? const Color(0xFF92400E)
+                  : const Color(0xFF374151),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildIngredientItem(IngredientAnalysis ingredient, int index) {
+    final l10n = AppLocalizations.of(context);
     final tone = _ingredientTone(ingredient);
-    final hasCompliance = ingredient.complianceStatus.trim().isNotEmpty;
-    final hasProcessing = ingredient.processingLevel.trim().isNotEmpty;
-    final hasNutrition = ingredient.nutritionalValue.trim().isNotEmpty;
     final riskReason = _nonEmptyOrNull(ingredient.riskReason);
     final negativeImpact = _nonEmptyOrNull(ingredient.negativeImpact);
-    final actionableAdvice = _nonEmptyOrNull(ingredient.actionableAdvice);
-
-    final l10n = AppLocalizations.of(context);
-    final complianceAndProcessing = [
-      if (hasCompliance) '${l10n.analysis_labelCompliance}: ${ingredient.complianceStatus.trim()}',
-      if (hasProcessing) '${l10n.analysis_labelProcessing}: ${ingredient.processingLevel.trim()}',
-    ].join(' · ');
-
-    final riskSummary = [
-      riskReason,
-      negativeImpact,
-    ].whereType<String>().join(' ');
+    final advice = _nonEmptyOrNull(ingredient.actionableAdvice);
+    final riskSummary =
+        [riskReason, negativeImpact].whereType<String>().join(' ');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -625,7 +695,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         color: tone.softColor.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: tone.isNormal
+          color: normalizeRiskLevel(ingredient.riskLevel) == 'normal' ||
+                  normalizeRiskLevel(ingredient.riskLevel) == 'safe'
               ? const Color(0xFFDEE9E0)
               : tone.color.withValues(alpha: 0.35),
         ),
@@ -667,65 +738,101 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         color: Color(0xFF111827),
                       ),
                     ),
-                    if (!tone.isNormal) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tone.softColor,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          tone.label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: tone.color,
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tone.softColor,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            tone.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: tone.color,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        if (ingredient.isAdditive)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFEF3C7),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              l10n.analysis_ingredientAdditive,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFB45309),
+                              ),
+                            ),
+                          ),
+                        if (ingredient.verified)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEFF6FF),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${l10n.analysis_basisVerified}: ${ingredient.basis ?? ''}',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF1D4ED8),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          _buildIngredientField(
-            label: AppLocalizations.of(context).analysis_fieldFunction,
-            content: _safeValue(ingredient.function),
-            emphasis: tone.label == AppLocalizations.of(context).analysis_ingredientCaution,
-          ),
-          if (hasNutrition) ...[
-            const SizedBox(height: 10),
+          if (ingredient.function.trim().isNotEmpty)
             _buildIngredientField(
-              label: AppLocalizations.of(context).analysis_fieldNutrition,
-              content: ingredient.nutritionalValue.trim(),
+              label: l10n.analysis_fieldFunction,
+              content: ingredient.function.trim(),
             ),
-          ],
-          if (complianceAndProcessing.isNotEmpty) ...[
+          if (ingredient.nutritionalValue.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: AppLocalizations.of(context).analysis_fieldComplianceProcessing,
-              content: complianceAndProcessing,
+              label: l10n.analysis_fieldNutrition,
+              content: ingredient.nutritionalValue.trim(),
             ),
           ],
           if (riskSummary.isNotEmpty) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: AppLocalizations.of(context).analysis_fieldRisk,
+              label: l10n.analysis_fieldRisk,
               content: riskSummary,
-              emphasis: tone.label != AppLocalizations.of(context).analysis_ingredientNormal,
+              emphasis: normalizeRiskLevel(ingredient.riskLevel) != 'normal' &&
+                  normalizeRiskLevel(ingredient.riskLevel) != 'safe',
             ),
           ],
-          if (actionableAdvice != null) ...[
+          if (advice != null) ...[
             const SizedBox(height: 10),
             _buildIngredientField(
-              label: AppLocalizations.of(context).analysis_fieldAdvice,
-              content: actionableAdvice,
+              label: l10n.analysis_fieldAdvice,
+              content: advice,
               emphasis: true,
             ),
           ],
@@ -734,388 +841,19 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  Widget _buildExpandButton({bool prominent = false}) {
-    final l10n = AppLocalizations.of(context);
-    final label = _showAllIngredients ? l10n.analysis_collapseAll : l10n.analysis_expandAll;
-
-    if (prominent) {
-      return FilledButton.tonalIcon(
-        onPressed: () {
-          setState(() {
-            _showAllIngredients = !_showAllIngredients;
-          });
-        },
-        icon: Icon(
-          _showAllIngredients
-              ? Icons.unfold_less_rounded
-              : Icons.unfold_more_rounded,
-        ),
-        label: Text(label),
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          foregroundColor: const Color(0xFF1B5E20),
-          backgroundColor: const Color(0xFFEAF6EC),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
-    }
-
-    return TextButton.icon(
-      onPressed: () {
-        setState(() {
-          _showAllIngredients = !_showAllIngredients;
-        });
-      },
-      icon: Icon(
-        _showAllIngredients
-            ? Icons.unfold_less_rounded
-            : Icons.unfold_more_rounded,
-      ),
-      label: Text(label),
-    );
-  }
-
-  Widget _buildIngredientField({
-    required String label,
-    required String content,
-    bool emphasis = false,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 74,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: emphasis
-                  ? const Color(0xFFB45309)
-                  : const Color(0xFF6B7280),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            content,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.65,
-              color: emphasis
-                  ? const Color(0xFF92400E)
-                  : const Color(0xFF374151),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildIngredientsCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context).analysis_ingredientSection,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
-                  ),
-                ),
-              ),
-              if (_result.ingredients.length > 3) _buildExpandButton(),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (_result.rawMarkdown.isNotEmpty)
-            _buildMarkdownView(_result.rawMarkdown)
-          else if (_hasIngredients)
-            ...List.generate(
-              _visibleIngredients.length,
-              (index) =>
-                  _buildIngredientItem(_visibleIngredients[index], index),
-            )
-          else
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF7FAF7),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE1ECE3)),
-              ),
-              child: Text(
-                _isPolling ? AppLocalizations.of(context).analysis_generatingDetails : AppLocalizations.of(context).analysis_noDetails,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.6,
-                  color: Color(0xFF4B5563),
-                ),
-              ),
-            ),
-          if (_result.ingredients.length > 3) ...[
-            const SizedBox(height: 4),
-            if (!_showAllIngredients)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  AppLocalizations.of(context).analysis_itemsRemaining(_result.ingredients.length - 3),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF6B7280),
-                  ),
-                ),
-              ),
-            _buildExpandButton(prominent: true),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPollingNotice() {
-    final hasFailure = _result.detailedStatus == 'failed';
-    final color = hasFailure
-        ? const Color(0xFFC73535)
-        : _pollError == null
-        ? const Color(0xFF2563EB)
-        : const Color(0xFFC73535);
-    final l10n = AppLocalizations.of(context);
-    final title = hasFailure
-        ? l10n.analysis_detailFailed
-        : _pollError == null
-        ? l10n.analysis_detailGenerating
-        : l10n.analysis_detailError;
-    final content = hasFailure
-        ? (_result.detailedError.trim().isNotEmpty
-              ? _result.detailedError.trim()
-              : l10n.analysis_detailFailedMessage)
-        : _pollError == null
-        ? l10n.analysis_detailGeneratingMessage
-        : l10n.analysis_detailErrorMessage;
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: color.withAlpha(16),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  hasFailure
-                      ? Icons.error_outline_rounded
-                      : _pollError == null
-                      ? Icons.hourglass_top_rounded
-                      : Icons.error_outline_rounded,
-                  color: color,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            content,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.65,
-              color: Color(0xFF4B5563),
-            ),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.tonalIcon(
-            onPressed: _isPolling
-                ? null
-                : hasFailure
-                ? _refreshResult
-                : _startPolling,
-            icon: Icon(
-              _isPolling
-                  ? Icons.sync
-                  : hasFailure
-                  ? Icons.restart_alt_rounded
-                  : Icons.refresh_rounded,
-            ),
-            label: Text(
-              _isPolling
-                  ? AppLocalizations.of(context).analysis_generating
-                  : hasFailure
-                  ? AppLocalizations.of(context).analysis_refetch
-                  : AppLocalizations.of(context).analysis_refreshDetails,
-            ),
-            style: FilledButton.styleFrom(
-              foregroundColor: const Color(0xFF1D4ED8),
-              backgroundColor: const Color(0xFFEFF6FF),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<InlineSpan> _buildInlineSpans(String text, TextStyle baseStyle) {
-    final spans = <InlineSpan>[];
-    final matcher = RegExp(r'\*\*(.*?)\*\*').allMatches(text);
-    int start = 0;
-
-    for (final match in matcher) {
-      if (match.start > start) {
-        spans.add(
-          TextSpan(text: text.substring(start, match.start), style: baseStyle),
-        );
-      }
-      spans.add(
-        TextSpan(
-          text: match.group(1) ?? '',
-          style: baseStyle.copyWith(fontWeight: FontWeight.w800),
-        ),
-      );
-      start = match.end;
-    }
-
-    if (start < text.length) {
-      spans.add(TextSpan(text: text.substring(start), style: baseStyle));
-    }
-
-    if (spans.isEmpty) {
-      spans.add(TextSpan(text: text, style: baseStyle));
-    }
-
-    return spans;
-  }
-
-  IconData _sectionIcon(String title) {
-    final l10n = AppLocalizations.of(context);
-    if (title.contains(l10n.analysis_ingredientSection) ||
-        title.contains(l10n.analysis_reportDetailTitle)) return Icons.science_outlined;
-    if (title.contains(l10n.analysis_fieldAdvice)) return Icons.lightbulb_outline_rounded;
-    if (title.contains(l10n.analysis_reportClaimTitle)) return Icons.campaign_outlined;
-    if (title.contains(l10n.analysis_reportPollTitle)) return Icons.sync_problem_rounded;
-    return Icons.dashboard_customize_outlined;
-  }
-
-  ({Color dotColor, Color textColor, Color? bgColor, bool isBold}) _lineHighlight(
-    String content,
-  ) {
-    const defaultHighlight = (
-      dotColor: Color(0xFF9CA3AF),
-      textColor: Color(0xFF374151),
-      bgColor: null,
-      isBold: false,
-    );
-
-    if (content.contains('🔴高风险')) {
-      return (
-        dotColor: const Color(0xFFDC2626),
-        textColor: const Color(0xFF991B1B),
-        bgColor: const Color(0xFFFEF2F2),
-        isBold: true,
-      );
-    }
-    if (content.contains('🟡需注意')) {
-      return (
-        dotColor: const Color(0xFFD97706),
-        textColor: const Color(0xFF92400E),
-        bgColor: const Color(0xFFFFFBD5),
-        isBold: true,
-      );
-    }
-    if (content.contains('🟢安全')) {
-      return (
-        dotColor: const Color(0xFF16A34A),
-        textColor: const Color(0xFF166534),
-        bgColor: null,
-        isBold: false,
-      );
-    }
-    if (content.startsWith('类别: 食品添加剂')) {
-      return (
-        dotColor: const Color(0xFFD97706),
-        textColor: const Color(0xFF92400E),
-        bgColor: const Color(0xFFFEF3C7),
-        isBold: true,
-      );
-    }
-    if (content.startsWith('添加剂详情:')) {
-      return (
-        dotColor: const Color(0xFF2563EB),
-        textColor: const Color(0xFF1E3A5F),
-        bgColor: const Color(0xFFEFF6FF),
-        isBold: false,
-      );
-    }
-    if (content.startsWith('提醒:') &&
-        !content.contains('无特别提醒') &&
-        !content.contains('无特别') &&
-        !content.contains('通用建议')) {
-      return (
-        dotColor: const Color(0xFF7C3AED),
-        textColor: const Color(0xFF4C1D95),
-        bgColor: const Color(0xFFF5F3FF),
-        isBold: true,
-      );
-    }
-
-    return defaultHighlight;
-  }
-
-  Widget _buildMarkdownView(String markdown) {
-    final lines = markdown.split('\n');
+  Widget _buildLegacyMarkdownView(String markdown) {
     final widgets = <Widget>[];
 
-    for (final rawLine in lines) {
-      final line = rawLine.trimRight();
-      if (line.isEmpty) continue;
+    for (final raw in markdown.split('\n')) {
+      final line = raw.trimRight();
+      if (line.trim().isEmpty) {
+        continue;
+      }
 
       if (line.startsWith('### ')) {
         widgets.add(
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
             child: Text(
               line.substring(4),
               style: const TextStyle(
@@ -1130,30 +868,46 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       }
 
       if (line.startsWith('## ')) {
-        final title = line.substring(3);
         widgets.add(
-          Container(
-            margin: EdgeInsets.only(top: widgets.isEmpty ? 0 : 12, bottom: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(12),
+          Padding(
+            padding: const EdgeInsets.only(top: 12, bottom: 6),
+            child: Text(
+              line.substring(3),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF14532D),
+              ),
             ),
+          ),
+        );
+        continue;
+      }
+
+      if (line.startsWith('- ')) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  _sectionIcon(title),
-                  size: 16,
-                  color: const Color(0xFF166534),
+                Container(
+                  width: 5,
+                  height: 5,
+                  margin: const EdgeInsets.only(top: 6),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF9CA3AF),
+                    shape: BoxShape.circle,
+                  ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    title,
+                    line.substring(2),
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF14532D),
+                      fontSize: 12.5,
+                      height: 1.6,
+                      color: Color(0xFF374151),
                     ),
                   ),
                 ),
@@ -1164,76 +918,15 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         continue;
       }
 
-      if (line.startsWith('- ')) {
-        final content = line.substring(2);
-        final highlight = _lineHighlight(content);
-        const baseStyle = TextStyle(fontSize: 12.5, height: 1.5);
-
-        final dotColor = highlight.dotColor;
-        final bgColor = highlight.bgColor;
-        final textColor = highlight.textColor;
-        final isBold = highlight.isBold;
-
-        final row = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 5,
-              height: 5,
-              margin: const EdgeInsets.only(top: 6),
-              decoration: BoxDecoration(
-                color: dotColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: baseStyle.copyWith(
-                    color: textColor,
-                    fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
-                  ),
-                  children: _buildInlineSpans(content, baseStyle),
-                ),
-              ),
-            ),
-          ],
-        );
-
-        if (bgColor != null) {
-          widgets.add(
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: row,
-              ),
-            ),
-          );
-        } else {
-          widgets.add(
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
-              child: row,
-            ),
-          );
-        }
-        continue;
-      }
-
-      const baseStyle = TextStyle(fontSize: 12.5, height: 1.5);
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(top: 1, bottom: 1),
-          child: RichText(
-            text: TextSpan(
-              style: baseStyle.copyWith(color: const Color(0xFF374151)),
-              children: _buildInlineSpans(line, baseStyle),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            line,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.6,
+              color: Color(0xFF374151),
             ),
           ),
         ),
@@ -1246,50 +939,236 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     );
   }
 
-  Widget _buildReportCard(String markdown) {
+  Widget _buildIngredientsCard() {
+    final l10n = AppLocalizations.of(context);
+
     return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDEE9E0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.analysis_ingredientSection,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
+                ),
+              ),
+              if (_ingredients.length > 3)
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _showAllIngredients = !_showAllIngredients;
+                    });
+                  },
+                  icon: Icon(
+                    _showAllIngredients
+                        ? Icons.unfold_less_rounded
+                        : Icons.unfold_more_rounded,
+                  ),
+                  label: Text(
+                    _showAllIngredients
+                        ? l10n.analysis_collapseAll
+                        : l10n.analysis_expandAll,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_ingredients.isEmpty &&
+              (_result?.rawMarkdown.isNotEmpty ?? false))
+            _buildLegacyMarkdownView(_result!.rawMarkdown)
+          else if (_ingredients.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7FAF7),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFE1ECE3)),
+              ),
+              child: Text(
+                _isStreaming
+                    ? l10n.analysis_streamGenerating
+                    : l10n.analysis_noDetails,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.6,
+                  color: Color(0xFF4B5563),
+                ),
+              ),
+            )
+          else
+            ...List.generate(
+              _visibleIngredients.length,
+              (index) => _buildIngredientItem(
+                _visibleIngredients[index],
+                index,
+              ),
+            ),
+          if (_ingredients.length > 3 && !_showAllIngredients)
+            Text(
+              l10n.analysis_itemsRemaining(_ingredients.length - 3),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF6B7280),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScoreBreakdownCard() {
+    if (_scoreBreakdown.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFDEE9E0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).analysis_extraInfo,
+            l10n.analysis_scoreBasis,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w800,
               color: Color(0xFF111827),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            AppLocalizations.of(context).analysis_extraDesc,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.6,
-              color: Color(0xFF6B7280),
+          const SizedBox(height: 10),
+          for (final item in _scoreBreakdown)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      scoreBasisLabel(l10n, item.code) +
+                          (item.detail.isNotEmpty ? ' (${item.detail})' : ''),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    item.delta.toStringAsFixed(1),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFC73535),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          _buildMarkdownView(markdown),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdviceCard() {
+    final l10n = AppLocalizations.of(context);
+    final hasRecommendations = _recommendations.trim().isNotEmpty;
+    if (!hasRecommendations && _warnings.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDEE9E0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (hasRecommendations) ...[
+            Text(
+              l10n.analysis_recommendations,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _recommendations.trim(),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.7,
+                color: Color(0xFF374151),
+              ),
+            ),
+          ],
+          if (_warnings.isNotEmpty) ...[
+            if (hasRecommendations) const SizedBox(height: 14),
+            Text(
+              l10n.analysis_warnings,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final warning in _warnings)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber_rounded,
+                        size: 16, color: Color(0xFFB45309)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        warning,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.6,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildDisclaimer() {
+    final l10n = AppLocalizations.of(context);
+
     return Container(
+      margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.grey[50],
@@ -1304,7 +1183,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               const Icon(Icons.info_outline, size: 14, color: Color(0xFF9CA3AF)),
               const SizedBox(width: 6),
               Text(
-                AppLocalizations.of(context).analysis_disclaimer,
+                l10n.analysis_disclaimer,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1315,7 +1194,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            AppLocalizations.of(context).analysis_disclaimerContent,
+            l10n.analysis_disclaimerContent,
             style: TextStyle(
               fontSize: 11,
               height: 1.7,
@@ -1329,13 +1208,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
   @override
   Widget build(BuildContext context) {
-    final markdown = _reportMarkdown();
-    final hasExtraReport = markdown.trim().isNotEmpty;
+    final l10n = AppLocalizations.of(context);
+    final showError = _errorCode != null && _result == null;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F4),
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).analysis_resultTitle),
+        title: Text(l10n.analysis_resultTitle),
         backgroundColor: const Color(0xFFF8FBF8),
         foregroundColor: const Color(0xFF163020),
         elevation: 0,
@@ -1344,43 +1223,39 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       ),
       body: Column(
         children: [
-          if (_isPolling)
+          if (_isStreaming)
             const LinearProgressIndicator(
               minHeight: 2,
               color: Color(0xFF2F7D32),
             ),
           Expanded(
-            child: RefreshIndicator(
-              color: const Color(0xFF2F7D32),
-              onRefresh: _refreshResult,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1180),
-                      child: Column(
-                        children: [
-                          _buildSummaryHero(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: Column(
+                      children: [
+                        if (showError) ...[
+                          _buildErrorCard(),
                           const SizedBox(height: 12),
-                          if (_needsPolling) ...[
-                            _buildPollingNotice(),
-                            const SizedBox(height: 12),
-                          ],
-                          _buildIngredientsCard(),
-                          if (hasExtraReport) ...[
-                            const SizedBox(height: 12),
-                            _buildReportCard(markdown),
-                          ],
-                          const SizedBox(height: 12),
-                          _buildDisclaimer(),
                         ],
-                      ),
+                        if (!showError) ...[
+                          _buildSummaryHero(),
+                          if (_isStreaming) _buildStreamingNotice(),
+                          const SizedBox(height: 12),
+                          _buildIngredientsCard(),
+                          _buildScoreBreakdownCard(),
+                          _buildAdviceCard(),
+                        ],
+                        _buildDisclaimer(),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

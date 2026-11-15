@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'config/api_config.dart';
 import 'pages/splash_page.dart';
+import 'services/auth_service.dart';
 import 'services/locale_provider.dart';
 import 'l10n/app_localizations.dart';
 
@@ -16,13 +15,7 @@ void main() async {
     // Allow local builds without the env file.
   }
 
-  if (ApiConfig.isSupabaseConfigured) {
-    await Supabase.initialize(
-      url: ApiConfig.supabaseUrl,
-      anonKey: ApiConfig.supabaseAnonKey,
-    );
-  }
-
+  await AuthService().restore();
   await LocaleProvider.initialize();
 
   runApp(const MyApp());

@@ -7,19 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/usage_status.dart';
+import '../services/analysis_stream_client.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
-import '../services/subscription_manager.dart';
+import '../services/usage_service.dart';
 import '../services/user_health_profile_service.dart';
 import '../widgets/permission_guide_dialog.dart';
 import 'analysis_result_page.dart';
 import 'camera_capture_page.dart';
 import 'login_page.dart';
 import 'ocr_review_page.dart';
-import 'subscription_page.dart';
 
 class CameraPage extends StatefulWidget {
   const CameraPage({super.key});
@@ -28,50 +28,67 @@ class CameraPage extends StatefulWidget {
   State<CameraPage> createState() => _CameraPageState();
 }
 
-class _CameraPageState extends State<CameraPage> {
+class _CameraPageState extends State<CameraPage>
+    with WidgetsBindingObserver {
   final ImagePicker _imagePicker = ImagePicker();
   final BackendApiService _backendApiService = BackendApiService();
-  final SubscriptionManager _subscriptionManager = SubscriptionManager();
+  final AnalysisStreamClient _streamClient = AnalysisStreamClient();
   final UserHealthProfileService _userHealthProfileService =
       UserHealthProfileService();
 
   bool _isLoading = false;
   String? _lastFailedImageName;
-  StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<bool>? _authSubscription;
+  final UsageService _usageService = UsageService();
+  UsageStatus? _usage;
 
   @override
   void initState() {
     super.initState();
-    _subscriptionManager.addListener(_handleSubscriptionChanged);
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
-      if (mounted) setState(() {});
+    _authSubscription = AuthService().authStateChanges.listen((signedIn) {
+      if (!mounted) return;
+      setState(() {});
+      if (signedIn) {
+        _loadUsage();
+      } else {
+        _usageService.reset();
+      }
     });
+    _usageService.status.addListener(_onUsageChanged);
+    _usage = _usageService.status.value;
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _warmUpSubscriptionStatus();
       _warmUpCamera();
+      _loadUsage();
     });
+  }
+
+  void _onUsageChanged() {
+    if (!mounted) return;
+    setState(() => _usage = _usageService.status.value);
+  }
+
+  /// 拉取最新额度。CameraPage 挂在 IndexedStack 里不会重建，
+  /// 所以每次做完分析、切回首页时都要主动刷新。
+  Future<void> _loadUsage() async {
+    if (!_isSignedIn) return;
+    await _usageService.refresh();
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
-    _subscriptionManager.removeListener(_handleSubscriptionChanged);
+    _usageService.status.removeListener(_onUsageChanged);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  void _handleSubscriptionChanged() {
-    if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  Future<void> _warmUpSubscriptionStatus() async {
-    try {
-      await _subscriptionManager.reloadSubscriptionStatus();
-    } catch (_) {
-      // 忽略预热失败，实际使用时再提示。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 从后台切回来时额度可能已经跨天重置
+    if (state == AppLifecycleState.resumed) {
+      _loadUsage();
     }
   }
 
@@ -93,7 +110,43 @@ class _CameraPageState extends State<CameraPage> {
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
     );
-    if (loggedIn == true && mounted) setState(() {});
+    if (loggedIn == true && mounted) {
+      setState(() {});
+      _loadUsage();
+    }
+  }
+
+  Widget _buildUsageBanner() {
+    final l10n = AppLocalizations.of(context);
+    final usage = _usage;
+    if (usage == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBBF7D0)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.bolt_outlined, size: 18, color: Color(0xFF2F7D32)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.analysis_quotaRemaining(usage.remaining),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF166534),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildLoginBanner() {
@@ -130,70 +183,26 @@ class _CameraPageState extends State<CameraPage> {
     );
   }
 
-  Future<bool> _ensureAuthAndProAccess() async {
+  /// 确保用户已登录，分析功能对所有登录用户开放
+  Future<bool> _ensureSignedIn() async {
     final authService = AuthService();
-    if (!authService.isSignedIn) {
-      if (!mounted) return false;
-      final loggedIn = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
-      );
-      if (loggedIn != true || !mounted) return false;
-    }
-
-    // 已缓存的 Pro 状态直接使用，避免阻塞等待网络请求
-    if (_subscriptionManager.isInitialized && _subscriptionManager.isProUser) {
+    if (authService.isSignedIn) {
       return true;
     }
 
-    // 首次加载或非 Pro 用户才查服务器
-    setState(() => _isLoading = true);
-    try {
-      await _subscriptionManager.reloadSubscriptionStatus();
-      if (_subscriptionManager.isProUser) return true;
-    } catch (_) {
-      // 检查失败不阻塞，继续走试用逻辑
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-
     if (!mounted) return false;
-    await _showProRequiredDialog();
-    return false;
-  }
-
-  Future<void> _showProRequiredDialog({String? message}) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).camera_proExclusive),
-        content: Text(
-          message ?? AppLocalizations.of(context).camera_proDescription,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context).camera_later),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const SubscriptionPage(),
-                ),
-              );
-            },
-            child: Text(AppLocalizations.of(context).camera_upgradePro),
-          ),
-        ],
-      ),
+    final loggedIn = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
     );
+    if (loggedIn == true && mounted) {
+      _loadUsage();
+    }
+    return loggedIn == true && mounted;
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    if (!await _ensureAuthAndProAccess()) {
+    if (!await _ensureSignedIn()) {
       return;
     }
 
@@ -347,22 +356,23 @@ class _CameraPageState extends State<CameraPage> {
 
       // 第二步：OCR 识别
       final ocrResult = await _backendApiService.ocrImage(cropped);
-      final healthProfile = await _userHealthProfileService.loadProfile();
+      final healthProfile = await _userHealthProfileService.loadProfileIfConsented();
 
       if (!mounted) return;
       setState(() => _isLoading = false);
 
       // 第二步：跳转编辑页，用户确认后再分析
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => OcrReviewPage(
             ocrResult: ocrResult,
-            userHealthProfile:
-                healthProfile.isEmpty ? null : healthProfile.toMap(),
+            userHealthProfile: healthProfile?.toMap(),
           ),
         ),
       );
+      // 从分析流程返回后同步额度
+      await _loadUsage();
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -377,11 +387,6 @@ class _CameraPageState extends State<CameraPage> {
         return;
       }
 
-      if (e is ForbiddenException) {
-        await _showProRequiredDialog(message: e.message);
-        return;
-      }
-
       _showErrorDialog('${AppLocalizations.of(context).camera_ocrError}: $e');
     }
   }
@@ -389,7 +394,6 @@ class _CameraPageState extends State<CameraPage> {
   Future<void> _showManualInputDialog({required String initialMessage}) async {
     final ingredientsController = TextEditingController();
     final productNameController = TextEditingController();
-    bool isSubmitting = false;
     String? dialogError;
 
     await showDialog<void>(
@@ -407,44 +411,24 @@ class _CameraPageState extends State<CameraPage> {
                 return;
               }
 
-              setDialogState(() {
-                isSubmitting = true;
-                dialogError = null;
-              });
+              final healthProfile = await _userHealthProfileService
+                  .loadProfileIfConsented();
+              if (!dialogContext.mounted || !mounted) return;
 
-              try {
-                final healthProfile = await _userHealthProfileService
-                    .loadProfile();
-                final result = await _backendApiService.analyzeIngredientsText(
-                  ingredientsText,
-                  productName: productNameController.text.trim(),
-                  userHealthProfile: healthProfile.isEmpty
-                      ? null
-                      : healthProfile.toMap(),
-                );
-
-                if (!dialogContext.mounted || !mounted) return;
-                Navigator.of(dialogContext).pop();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        AnalysisResultPage(analysisResult: result),
+              final productName = productNameController.text.trim();
+              Navigator.of(dialogContext).pop();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AnalysisResultPage(
+                    streamFactory: () => _streamClient.analyze(
+                      ingredientsText: ingredientsText,
+                      productName: productName,
+                      healthProfile: healthProfile?.toMap(),
+                    ),
                   ),
-                );
-              } catch (error) {
-                if (error is ForbiddenException) {
-                  if (!dialogContext.mounted) return;
-                  Navigator.of(dialogContext).pop();
-                  await _showProRequiredDialog(message: error.message);
-                  return;
-                }
-
-                setDialogState(() {
-                  dialogError = error.toString();
-                  isSubmitting = false;
-                });
-              }
+                ),
+              ).then((_) => _loadUsage());
             }
 
             return AlertDialog(
@@ -504,20 +488,14 @@ class _CameraPageState extends State<CameraPage> {
               ),
               actions: [
                 TextButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () => Navigator.of(dialogContext).pop(),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
                   child: Text(AppLocalizations.of(context).common_cancel),
                 ),
                 FilledButton(
-                  onPressed: isSubmitting ? null : submitManualAnalysis,
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(AppLocalizations.of(context).camera_continueAnalysis),
+                  onPressed: submitManualAnalysis,
+                  child: Text(
+                    AppLocalizations.of(context).camera_continueAnalysis,
+                  ),
                 ),
               ],
             );
@@ -857,8 +835,6 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   Widget _buildActionsSection() {
-    final isProUser = _subscriptionManager.isProUser;
-
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -876,70 +852,13 @@ class _CameraPageState extends State<CameraPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 已登录时显示 Pro 状态
-          if (_isSignedIn) ...[
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: isProUser
-                    ? const Color(0xFFEAF8F1)
-                    : const Color(0xFFFFF4E5),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isProUser
-                      ? const Color(0xFFD6E5D8)
-                      : const Color(0xFFF3D7A6),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isProUser
-                        ? Icons.verified_rounded
-                        : Icons.lock_outline_rounded,
-                    color: isProUser
-                        ? const Color(0xFF2F7D32)
-                        : const Color(0xFFB7791F),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      isProUser
-                          ? AppLocalizations.of(context).camera_proActive
-                          : AppLocalizations.of(context).camera_proLocked,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isProUser
-                            ? const Color(0xFF1F5A28)
-                            : const Color(0xFF8A5A16),
-                      ),
-                    ),
-                  ),
-                  if (!isProUser)
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SubscriptionPage(),
-                          ),
-                        );
-                      },
-                      child: Text(AppLocalizations.of(context).camera_upgrade),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
           _buildActionButton(
             icon: Icons.camera_alt_rounded,
             title: AppLocalizations.of(context).home_scanButton,
             subtitle: AppLocalizations.of(context).camera_takePhotoDesc,
             onTap: () => _pickImage(ImageSource.camera),
             filled: false,
-            badge: _isSignedIn && isProUser ? AppLocalizations.of(context).camera_recommended : null,
+            badge: _isSignedIn ? AppLocalizations.of(context).camera_recommended : null,
           ),
           const SizedBox(height: 12),
           _buildActionButton(
@@ -952,12 +871,13 @@ class _CameraPageState extends State<CameraPage> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () async {
-              if (!await _ensureAuthAndProAccess()) {
+              final message =
+                  AppLocalizations.of(context).camera_manualInputDesc;
+              if (!await _ensureSignedIn()) {
                 return;
               }
-              await _showManualInputDialog(
-                initialMessage: AppLocalizations.of(context).camera_manualInputDesc,
-              );
+              if (!mounted) return;
+              await _showManualInputDialog(initialMessage: message);
             },
             icon: const Icon(Icons.edit_note_rounded),
             label: Text(AppLocalizations.of(context).home_inputButton),
@@ -1051,6 +971,9 @@ class _CameraPageState extends State<CameraPage> {
                         children: [
                           if (!_isSignedIn) ...[
                             _buildLoginBanner(),
+                            const SizedBox(height: 14),
+                          ] else if (_usage != null) ...[
+                            _buildUsageBanner(),
                             const SizedBox(height: 14),
                           ],
                           if (isWide)

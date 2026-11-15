@@ -1,7 +1,7 @@
 import { readBody } from 'h3'
 import { z } from 'zod'
 import { updateSubscriptionStatusForUser } from '~/server/utils/subscription'
-import { requireApiUser } from '~/server/utils/supabase'
+import { requireApiUser } from '~/server/utils/auth'
 
 const bodySchema = z.object({
   isPro: z.boolean(),

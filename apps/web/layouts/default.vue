@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const user = useSupabaseUser()
+const { user } = useAuth()
 const { signOut } = useAuthActions()
 const isSigningOut = ref(false)
 const { locale, setLocale } = useI18n()
@@ -78,7 +78,7 @@ async function handleSignOut() {
           <p>{{ $t('footer.tagline') }}</p>
           <div class="flex items-center gap-2 text-xs">
             <span class="promo-chip">Nuxt</span>
-            <span class="promo-chip">Supabase</span>
+            <span class="promo-chip">Postgres</span>
             <span class="promo-chip">OCR + AI</span>
           </div>
         </div>
