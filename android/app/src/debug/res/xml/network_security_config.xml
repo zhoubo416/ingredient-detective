@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 仅调试构建生效：Android 9+ 默认禁止明文 HTTP，而真机调试要访问
+     电脑上的 http://192.168.x.x:3100。正式包仍走 HTTPS，不受影响。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

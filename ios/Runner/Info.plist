@@ -32,6 +32,10 @@
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
+		<!-- 真机调试要访问电脑上的 http://192.168.x.x:3100，ATS 默认会拦明文请求。
+		     这个开关只放行局域网与 .local 地址，公网仍强制 HTTPS。 -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
 			<key>api.deepseek.com</key>
@@ -47,6 +51,10 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>配料侦探需要访问相机来拍摄食品配料照片进行营养分析</string>
+	<!-- iOS 14+ 访问局域网地址（真机连电脑上的调试后端）需要此声明，
+	     缺失时系统直接拒绝连接且不弹权限提示。正式环境走后端域名，不依赖局域网。 -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>连接局域网内的后端服务以完成配料分析</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2024 配料侦探. All rights reserved.</string>
 	<key>NSMicrophoneUsageDescription</key>
