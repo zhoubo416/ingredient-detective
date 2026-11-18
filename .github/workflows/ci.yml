@@ -13,14 +13,48 @@ jobs:
         working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
+      # vitest 5 要求 Node ^22.12，所以测试跑在 22 上；
+      # 线上仍可能是 Node 20，构建与启动兼容性由 build-node20 单独校验。
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  build-node20:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.19'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: 产物在 Node 20 下能启动
+        run: |
+          PORT=3000 HOST=127.0.0.1 node scripts/run-with-env.mjs ./.output/server/index.mjs &
+          server_pid=$!
+          trap 'kill $server_pid 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:3000/api/usage || true)
+            if [ "$code" = "401" ]; then
+              echo "产物启动正常（/api/usage 返回 401，表示需要登录，符合预期）"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "::error::构建产物在 Node 20 下未能正常启动"
+          exit 1
 
   flutter:
     runs-on: ubuntu-latest

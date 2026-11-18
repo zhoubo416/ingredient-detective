@@ -3,6 +3,23 @@
 服务器：`121.41.190.143`（`i9d8.top`），PM2 托管，进程名 `ingredient-detective-web`。
 数据库：同机 PostgreSQL，走 `127.0.0.1` 回环，schema `ingredient_detective`。
 
+## Node 版本
+
+| 用途 | 要求 |
+| --- | --- |
+| `npm ci` / `npm run build` / 跑产物 | **Node ≥ 20.19**（Nuxt 4 与 Nitro 的硬性要求） |
+| `npm test`（vitest 5） | **Node ≥ 22.12** |
+| `npm run dev`（本地） | ≥ 20.19（环境变量由 `scripts/run-with-env.mjs` 加载，不依赖 `--env-file`） |
+
+服务器是 Node 20 时够用——部署只需要 `build` 和跑产物，不需要跑测试；测试在 CI 的
+Node 22 上跑，另有 `build-node20` 任务专门验证产物能在 20.19 下启动。
+
+先确认版本：
+
+```bash
+node -v    # 需要 v20.19.0 或更高
+```
+
 ## 首次部署
 
 ### 1. 上传代码并构建

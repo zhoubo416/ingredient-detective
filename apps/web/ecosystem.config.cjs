@@ -7,7 +7,8 @@ const path = require('node:path')
  * 为什么不叫 .env：Nuxt 在**构建时**会自动加载 .env，Nitro 会把这些 NUXT_*
  * 值直接内嵌进 .output。构建产物一旦外传，数据库密码和 API Key 就泄露了。
  * 所以运行时配置单独放 .env.runtime（Nuxt 不会自动加载），构建时读不到，
- * 启动时再由这里注入。开发用 `npm run dev` 时会用 --env-file 加载同一个文件。
+ * 启动时再由这里注入。开发用 `npm run dev`（scripts/run-with-env.mjs）
+ * 加载的是同一个文件，两者语义一致。
  */
 const ENV_FILE = '.env.runtime'
 

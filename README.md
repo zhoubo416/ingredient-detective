@@ -50,7 +50,7 @@ cd apps/web && node scripts/db-init.mjs   # 幂等，创建 ingredient_detective
 ## 开发环境
 
 - Flutter 3.41+ / Dart 3.11+
-- Node.js 20+ / npm 10+
+- Node.js **20.19+ 或 22.12+**（Nuxt 4 的要求）/ npm 10+
 - Xcode（macOS 桌面版需要）
 - PostgreSQL 14+
 - 可选：DashScope / DeepSeek / 阿里云 OCR

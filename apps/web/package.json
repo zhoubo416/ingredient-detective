@@ -3,13 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.runtime ./node_modules/nuxt/bin/nuxt.mjs dev",
+    "dev": "node scripts/run-with-env.mjs ./node_modules/nuxt/bin/nuxt.mjs dev",
     "build": "nuxt build",
-    "preview": "node --env-file-if-exists=.env.runtime .output/server/index.mjs",
+    "preview": "node scripts/run-with-env.mjs ./.output/server/index.mjs",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "node scripts/e2e.mjs"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
     "@nuxt/ui": "latest",
