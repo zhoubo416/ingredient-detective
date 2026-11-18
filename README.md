@@ -111,7 +111,9 @@ BACKEND_API_URL=http://127.0.0.1:3000
 
 - `NUXT_DATABASE_URL`、`NUXT_DATABASE_SCHEMA`（默认 `ingredient_detective`）、`NUXT_DATABASE_POOL_SIZE`
 - `NUXT_AUTH_JWT_SECRET`（`openssl rand -hex 32`）
-- `NUXT_LLM_PROVIDER`、`NUXT_LLM_MODEL`
+- `NUXT_LLM_PROVIDER`（`deepseek` 或 `qwen`）、`NUXT_LLM_MODEL`
+  - 模型名与 provider 不匹配时自动回退到默认模型：`deepseek` → `deepseek-v4-flash`，`qwen` → `qwen-plus`
+  - 一个 provider 报错（如余额不足）时不会自动切换，需要改这两项后重启
 - `NUXT_DASHSCOPE_API_KEY`、`NUXT_DEEPSEEK_API_KEY`
 - `NUXT_ALIYUN_ACCESS_KEY_ID`、`NUXT_ALIYUN_ACCESS_KEY_SECRET`
 - 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 15）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）

@@ -13,6 +13,7 @@ import {
   guessFoodName
 } from '~/shared/analysis'
 import { computeHealthScore } from '~/shared/scoring'
+import { pickModel } from '~/server/utils/llm-model'
 import {
   NdjsonParser,
   extractJsonObjects,
@@ -47,7 +48,7 @@ export function resolveLlmConfig(): LlmConfig | null {
     return {
       provider: 'deepseek',
       apiKey: config.deepseekApiKey,
-      model: configuredModel || 'deepseek-v4-flash',
+      model: pickModel(configuredModel, 'deepseek'),
       url: DEEPSEEK_BASE_URL
     }
   }
@@ -56,7 +57,7 @@ export function resolveLlmConfig(): LlmConfig | null {
     return {
       provider: 'qwen',
       apiKey: config.dashscopeApiKey,
-      model: configuredModel || 'qwen-plus',
+      model: pickModel(configuredModel, 'qwen'),
       url: DASHSCOPE_BASE_URL
     }
   }

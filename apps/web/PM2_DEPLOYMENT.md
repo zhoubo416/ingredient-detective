@@ -49,6 +49,7 @@ NUXT_DATABASE_POOL_SIZE=10
 NUXT_AUTH_JWT_SECRET=
 
 # 模型与 OCR
+# provider: deepseek 或 qwen；模型名与 provider 不匹配时自动回退到默认模型
 NUXT_LLM_PROVIDER=
 NUXT_LLM_MODEL=
 NUXT_DASHSCOPE_API_KEY=
