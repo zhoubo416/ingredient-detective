@@ -1,5 +1,8 @@
 allprojects {
     repositories {
+        // 国内镜像优先，连不上时再回落到官方源。
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/public")
         google()
         mavenCentral()
     }
