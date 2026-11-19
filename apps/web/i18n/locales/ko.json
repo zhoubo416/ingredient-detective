@@ -60,7 +60,6 @@
   "download.iOSButton": "App Store로 이동",
   "download.androidDesc": "Android 카메라 또는 브라우저로 아래 QR 코드를 스캔하여 APK 다운로드",
   "download.androidButton": "Android APK 다운로드",
-  "download.placeholder": "플레이스홀더",
   "download.qrAlt": "{platform} 다운로드 QR 코드",
   "history.seoTitle": "기록",
   "history.seoDescription": "식품 성분 분석 기록을 검색하고 확인하세요. 식품명 또는 성분 키워드로 검색하고 건강 점수 변화를 추적합니다.",

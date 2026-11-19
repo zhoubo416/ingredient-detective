@@ -60,7 +60,6 @@
   "download.iOSButton": "Go to App Store",
   "download.androidDesc": "Scan the QR code below with your Android camera or browser to download the APK",
   "download.androidButton": "Download Android APK",
-  "download.placeholder": "Placeholder",
   "download.qrAlt": "QR code for {platform} download",
   "history.seoTitle": "History",
   "history.seoDescription": "Browse and search your food ingredient analysis history by food name or ingredient keyword. Track health score changes.",

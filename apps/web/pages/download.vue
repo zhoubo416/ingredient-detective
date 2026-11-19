@@ -8,19 +8,22 @@ useSeoMeta({
   ogDescription: t('download.seoDescription')
 })
 
+// 下载地址改动后，记得用 scripts/generate-download-qr.mjs 重新生成二维码。
 const downloadTargets = computed(() => [
   {
     platform: 'iOS',
     description: t('download.iOSDesc'),
-    qrSrc: '/placeholder-ios-qr.svg',
-    href: 'https://example.com/ingredient-detective-ios',
+    qrSrc: '/qr-ios.svg',
+    href: 'https://apps.apple.com/cn/app/%E9%85%8D%E6%96%99%E4%BE%A6%E6%8E%A2/id6766438783',
+    displayHref: 'apps.apple.com/cn/app/id6766438783',
     buttonLabel: t('download.iOSButton')
   },
   {
     platform: 'Android',
     description: t('download.androidDesc'),
-    qrSrc: '/placeholder-android-qr.svg',
-    href: 'https://example.com/ingredient-detective-android',
+    qrSrc: '/qr-android.svg',
+    href: 'https://www.pgyer.com/peiliaozhentan',
+    displayHref: 'www.pgyer.com/peiliaozhentan',
     buttonLabel: t('download.androidButton')
   }
 ])
@@ -50,9 +53,6 @@ const downloadTargets = computed(() => [
             <h2 class="text-2xl font-semibold text-slate-900">{{ target.platform }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ target.description }}</p>
           </div>
-          <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
-            {{ $t('download.placeholder') }}
-          </span>
         </div>
 
         <div class="mt-6 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-5">
@@ -61,7 +61,7 @@ const downloadTargets = computed(() => [
 
         <div class="mt-5 space-y-3">
           <p class="rounded-2xl bg-white px-4 py-3 text-xs leading-5 text-slate-600 ring-1 ring-slate-200 break-all">
-            {{ target.href }}
+            {{ target.displayHref }}
           </p>
           <UButton
             :to="target.href"

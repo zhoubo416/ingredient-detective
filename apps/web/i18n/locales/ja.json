@@ -60,7 +60,6 @@
   "download.iOSButton": "App Storeへ",
   "download.androidDesc": "Androidカメラまたはブラウザで下のQRコードをスキャンしてAPKをダウンロード",
   "download.androidButton": "Android APKをダウンロード",
-  "download.placeholder": "プレースホルダー",
   "download.qrAlt": "{platform} ダウンロードQRコード",
   "history.seoTitle": "履歴",
   "history.seoDescription": "食品成分分析の履歴を検索して確認。食品名や成分キーワードで検索し、健康スコアの変化を追跡。",

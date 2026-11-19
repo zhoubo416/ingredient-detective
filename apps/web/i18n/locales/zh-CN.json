@@ -60,7 +60,6 @@
   "download.iOSButton": "前往 App Store",
   "download.androidDesc": "使用安卓相机或浏览器扫描下方二维码下载安装包",
   "download.androidButton": "下载 Android APK",
-  "download.placeholder": "占位图",
   "download.qrAlt": "{platform} 下载二维码",
   "history.seoTitle": "历史记录",
   "history.seoDescription": "检索和回看你的食品配料分析历史，支持食品名、配料关键词搜索，追踪健康评分变化。",
