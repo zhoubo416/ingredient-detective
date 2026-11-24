@@ -1,0 +1,195 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../config/api_config.dart';
+import '../models/card_game_models.dart';
+import 'auth_service.dart';
+import 'backend_api_service.dart'
+    show ApiException, ForbiddenException, UnauthorizedException;
+
+const Duration _cardRequestTimeout = Duration(seconds: 20);
+
+Map<String, dynamic> _asMap(dynamic value) =>
+    value is Map ? Map<String, dynamic>.from(value) : const {};
+
+/// 卡牌对决接口。所有数值和结算都在服务端完成，这里只负责传输和解析。
+class CardGameService {
+  static final CardGameService _instance = CardGameService._internal();
+
+  factory CardGameService() => _instance;
+
+  CardGameService._internal();
+
+  final AuthService _authService = AuthService();
+
+  Uri _buildUri(String path) {
+    final baseUri = Uri.parse(ApiConfig.backendApiUrl);
+    final normalizedPath = path.startsWith('/') ? path : '/$path';
+    return baseUri.replace(
+      path: '${baseUri.path}$normalizedPath'.replaceAll('//', '/'),
+    );
+  }
+
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    if (!ApiConfig.isBackendConfigured) {
+      throw Exception('BACKEND_API_URL 未配置');
+    }
+
+    final session = await _authService.getValidSession();
+    if (session == null) {
+      throw UnauthorizedException('当前未登录，请重新登录后再试');
+    }
+
+    final uri = _buildUri(path);
+    final headers = {
+      'Authorization': 'Bearer ${session.accessToken}',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    final encodedBody = body == null ? null : jsonEncode(body);
+
+    late http.Response response;
+    switch (method) {
+      case 'POST':
+        response = await http
+            .post(uri, headers: headers, body: encodedBody)
+            .timeout(_cardRequestTimeout);
+      case 'DELETE':
+        response = await http
+            .delete(uri, headers: headers)
+            .timeout(_cardRequestTimeout);
+      default:
+        response = await http
+            .get(uri, headers: headers)
+            .timeout(_cardRequestTimeout);
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwForResponse(response);
+    }
+
+    if (response.body.isEmpty) {
+      return const {};
+    }
+
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : const {};
+    } catch (_) {
+      throw ApiException(
+        statusCode: response.statusCode,
+        code: 'invalid_response',
+        message: '服务器返回了无法解析的数据',
+      );
+    }
+  }
+
+  Never _throwForResponse(http.Response response) {
+    Map<String, dynamic> payload = const {};
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        payload = Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      // 非 JSON 错误体
+    }
+
+    final code = payload['statusMessage']?.toString() ?? '';
+    final dataRaw = payload['data'];
+    final data = dataRaw is Map ? Map<String, dynamic>.from(dataRaw) : null;
+
+    if (response.statusCode == 401) {
+      throw UnauthorizedException(code.isEmpty ? '登录已失效，请重新登录' : code);
+    }
+    if (response.statusCode == 403) {
+      throw ForbiddenException(code.isEmpty ? '当前账号暂无权限执行该操作' : code);
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      code: code.isEmpty ? 'request_failed' : code,
+      message: code.isEmpty ? '请求失败，请稍后再试' : code,
+      data: data,
+    );
+  }
+
+  Future<CardOverview> fetchOverview() async {
+    return CardOverview.fromMap(await _request('GET', '/api/cards'));
+  }
+
+  Future<GameCard> mintCard(String analysisId) async {
+    final payload = await _request(
+      'POST',
+      '/api/cards',
+      body: {'analysisId': analysisId},
+    );
+    return GameCard.fromMap(_asMap(payload['card']));
+  }
+
+  Future<List<MarketListingData>> fetchMarket() async {
+    final payload = await _request('GET', '/api/market');
+    return (payload['listings'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map(
+          (item) => MarketListingData.fromMap(Map<String, dynamic>.from(item)),
+        )
+        .toList();
+  }
+
+  Future<MarketListingData> listCard(String cardId) async {
+    final payload = await _request(
+      'POST',
+      '/api/market',
+      body: {'cardId': cardId},
+    );
+    return MarketListingData.fromMap(_asMap(payload['listing']));
+  }
+
+  Future<void> cancelListing(String listingId) async {
+    await _request('DELETE', '/api/market/$listingId');
+  }
+
+  Future<DuelRecordData> challenge({
+    required String listingId,
+    required String cardId,
+    required String dimension,
+  }) async {
+    final payload = await _request(
+      'POST',
+      '/api/market/$listingId/challenge',
+      body: {'cardId': cardId, 'dimension': dimension},
+    );
+    return DuelRecordData.fromMap(_asMap(payload['duel']));
+  }
+
+  Future<List<DuelRecordData>> fetchDuels({int limit = 30}) async {
+    final payload = await _request('GET', '/api/duels?limit=$limit');
+    return (payload['items'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((item) => DuelRecordData.fromMap(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<void> markDuelsSeen() async {
+    await _request('POST', '/api/duels/seen');
+  }
+
+  Future<PointsStatus> fetchPoints() async {
+    return PointsStatus.fromMap(await _request('GET', '/api/points'));
+  }
+
+  Future<CardProfile> upgrade(String kind) async {
+    final payload = await _request(
+      'POST',
+      '/api/points/upgrade',
+      body: {'kind': kind},
+    );
+    return CardProfile.fromMap(_asMap(payload['profile']));
+  }
+}

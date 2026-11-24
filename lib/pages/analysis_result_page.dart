@@ -7,6 +7,7 @@ import '../models/analysis_event.dart';
 import '../models/ingredient_analysis.dart';
 import '../models/usage_status.dart';
 import '../services/backend_api_service.dart';
+import '../services/card_game_service.dart';
 import '../services/usage_service.dart';
 import '../utils/analysis_labels.dart';
 import 'login_page.dart';
@@ -19,12 +20,18 @@ class AnalysisResultPage extends StatefulWidget {
   final FoodAnalysisResult? analysisResult;
   final Stream<AnalysisEvent> Function()? streamFactory;
   final bool isFromHistory;
+  final String? analysisId;
+
+  /// 手动输入的分析不能铸卡；图片分析才允许。
+  final bool allowMint;
 
   const AnalysisResultPage({
     super.key,
     this.analysisResult,
     this.streamFactory,
     this.isFromHistory = false,
+    this.analysisId,
+    this.allowMint = true,
   }) : assert(analysisResult != null || streamFactory != null);
 
   @override
@@ -46,6 +53,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
   bool _isStreaming = false;
   bool _showAllIngredients = false;
+  bool _minting = false;
+  bool _minted = false;
+  String? _analysisId;
   String? _errorCode;
   String? _requestId;
   UsageStatus? _quota;
@@ -55,6 +65,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   @override
   void initState() {
     super.initState();
+    _analysisId = widget.analysisId;
     final initial = widget.analysisResult;
     if (initial != null) {
       _applyResult(initial);
@@ -162,6 +173,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         });
       case AnalysisResultEvent():
         setState(() {
+          if (event.id != null && event.id!.isNotEmpty) {
+            _analysisId = event.id;
+          }
           _applyResult(event.result);
           _isStreaming = false;
 
@@ -205,6 +219,181 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => const LoginPage()),
       (route) => false,
+    );
+  }
+
+  Future<void> _mintCard() async {
+    final analysisId = _analysisId;
+    if (analysisId == null || _minting || _minted) return;
+
+    setState(() => _minting = true);
+    try {
+      await CardGameService().mintCard(analysisId);
+      if (!mounted) return;
+      setState(() {
+        _minting = false;
+        _minted = true;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('已铸成卡牌，在「对决 · 我的卡牌」里查看')));
+    } catch (error) {
+      if (!mounted) return;
+      if (error is UnauthorizedException) {
+        _navigateToLogin();
+        return;
+      }
+      final alreadyMinted =
+          error is ApiException && error.code == 'card_already_minted';
+      setState(() {
+        _minting = false;
+        _minted = alreadyMinted;
+      });
+      final message = alreadyMinted
+          ? '这张分析已经铸成过卡牌了'
+          : error is ApiException &&
+                error.code == 'card_requires_image_analysis'
+          ? '手动输入的分析不能铸卡，拍照或上传图片分析后即可铸卡'
+          : error is ApiException && error.code == 'card_ingredients_missing'
+          ? '这次分析没有可用的配料数据'
+          : '铸卡失败，请稍后再试';
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Widget _buildMintCardCta() {
+    if (_analysisId == null || _result == null || _isStreaming) {
+      return const SizedBox.shrink();
+    }
+
+    if (!widget.allowMint) {
+      return Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFF3EF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFDDE6DE)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.info_outline, size: 15, color: Color(0xFF6B7F6E)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '手动输入的分析不能铸卡。拍照或上传图片分析后，结果会自动成为可出战的卡牌。',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  height: 1.45,
+                  color: Color(0xFF6B7F6E),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF173A26), Color(0xFF2A5A39)],
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A17301A),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 58,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0x66FFD98A)),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF3A2A0E), Color(0xFF5C4313)],
+              ),
+            ),
+            child: const Icon(
+              Icons.style_rounded,
+              color: Color(0xFFFFC65C),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _minted ? '已加入卡库' : '把这次分析铸成卡牌',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  _minted
+                      ? '去「对决」把卡挂到市场，等别的侦探来挑战'
+                      : '卡面冻结真实评分，卡背只露线索；图片扫描的卡可进市场',
+                  style: TextStyle(
+                    fontSize: 10,
+                    height: 1.4,
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (_minted)
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Color(0xFF7BD88F),
+              size: 26,
+            )
+          else
+            SizedBox(
+              height: 34,
+              child: FilledButton(
+                onPressed: _minting ? null : _mintCard,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFD98A),
+                  foregroundColor: const Color(0xFF3A2A0E),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                child: _minting
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF3A2A0E),
+                        ),
+                      )
+                    : const Text('铸卡'),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -406,7 +595,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     final l10n = AppLocalizations.of(context);
     final foodName = _foodName.trim().isNotEmpty
         ? _foodName
-        : (_isStreaming ? l10n.analysis_streamWaitingHeader : l10n.analysis_unknownFood);
+        : (_isStreaming
+              ? l10n.analysis_streamWaitingHeader
+              : l10n.analysis_unknownFood);
     final hasScore = _result != null;
     final tone = _scoreTone(hasScore ? _result!.healthScore : 0);
     final compliance = _compliance;
@@ -574,10 +765,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF4B5563),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
             ),
           ),
         ],
@@ -601,8 +789,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.error_outline_rounded,
-                  color: Color(0xFFC73535)),
+              const Icon(Icons.error_outline_rounded, color: Color(0xFFC73535)),
               const SizedBox(width: 8),
               Text(
                 l10n.analysis_detailError,
@@ -685,8 +872,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     final riskReason = _nonEmptyOrNull(ingredient.riskReason);
     final negativeImpact = _nonEmptyOrNull(ingredient.negativeImpact);
     final advice = _nonEmptyOrNull(ingredient.actionableAdvice);
-    final riskSummary =
-        [riskReason, negativeImpact].whereType<String>().join(' ');
+    final riskSummary = [
+      riskReason,
+      negativeImpact,
+    ].whereType<String>().join(' ');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -695,7 +884,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         color: tone.softColor.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: normalizeRiskLevel(ingredient.riskLevel) == 'normal' ||
+          color:
+              normalizeRiskLevel(ingredient.riskLevel) == 'normal' ||
                   normalizeRiskLevel(ingredient.riskLevel) == 'safe'
               ? const Color(0xFFDEE9E0)
               : tone.color.withValues(alpha: 0.35),
@@ -824,7 +1014,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             _buildIngredientField(
               label: l10n.analysis_fieldRisk,
               content: riskSummary,
-              emphasis: normalizeRiskLevel(ingredient.riskLevel) != 'normal' &&
+              emphasis:
+                  normalizeRiskLevel(ingredient.riskLevel) != 'normal' &&
                   normalizeRiskLevel(ingredient.riskLevel) != 'safe',
             ),
           ],
@@ -1011,10 +1202,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           else
             ...List.generate(
               _visibleIngredients.length,
-              (index) => _buildIngredientItem(
-                _visibleIngredients[index],
-                index,
-              ),
+              (index) =>
+                  _buildIngredientItem(_visibleIngredients[index], index),
             ),
           if (_ingredients.length > 3 && !_showAllIngredients)
             Text(
@@ -1142,8 +1331,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.warning_amber_rounded,
-                        size: 16, color: Color(0xFFB45309)),
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: Color(0xFFB45309),
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -1180,7 +1372,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.info_outline, size: 14, color: Color(0xFF9CA3AF)),
+              const Icon(
+                Icons.info_outline,
+                size: 14,
+                color: Color(0xFF9CA3AF),
+              ),
               const SizedBox(width: 6),
               Text(
                 l10n.analysis_disclaimer,
@@ -1244,6 +1440,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         ],
                         if (!showError) ...[
                           _buildSummaryHero(),
+                          _buildMintCardCta(),
                           if (_isStreaming) _buildStreamingNotice(),
                           const SizedBox(height: 12),
                           _buildIngredientsCard(),

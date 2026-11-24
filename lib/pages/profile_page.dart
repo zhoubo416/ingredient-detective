@@ -9,6 +9,7 @@ import '../models/user_health_profile.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
 import '../services/user_health_profile_service.dart';
+import '../theme/app_style.dart';
 import '../l10n/app_localizations.dart';
 import '../services/locale_provider.dart';
 import 'login_page.dart';
@@ -123,7 +124,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC73535),
+            ),
             child: Text(AppLocalizations.of(ctx).profile_signOutConfirm),
           ),
         ],
@@ -148,7 +151,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC73535),
+            ),
             child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
@@ -170,7 +175,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC73535)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC73535),
+            ),
             child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
@@ -184,14 +191,20 @@ class _ProfilePageState extends State<ProfilePage> {
       await _authService.signOut();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).profile_accountDeleted)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).profile_accountDeleted),
+          ),
         );
         setState(() {});
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppLocalizations.of(context).profile_deleteFailed}$e')),
+          SnackBar(
+            content: Text(
+              '${AppLocalizations.of(context).profile_deleteFailed}$e',
+            ),
+          ),
         );
       }
     }
@@ -203,13 +216,25 @@ class _ProfilePageState extends State<ProfilePage> {
       parts.add(_gender.trim());
     }
     if (_heightCm != null) {
-      parts.add(AppLocalizations.of(context).profile_heightFormat(_heightCm!.toStringAsFixed(0)));
+      parts.add(
+        AppLocalizations.of(
+          context,
+        ).profile_heightFormat(_heightCm!.toStringAsFixed(0)),
+      );
     }
     if (_weightKg != null) {
-      parts.add(AppLocalizations.of(context).profile_weightFormat(_weightKg!.toStringAsFixed(1)));
+      parts.add(
+        AppLocalizations.of(
+          context,
+        ).profile_weightFormat(_weightKg!.toStringAsFixed(1)),
+      );
     }
     if (_healthConditions.isNotEmpty) {
-      parts.add(AppLocalizations.of(context).profile_conditionsFormat(_healthConditions.join('、')));
+      parts.add(
+        AppLocalizations.of(
+          context,
+        ).profile_conditionsFormat(_healthConditions.join('、')),
+      );
     }
 
     if (parts.isEmpty) {
@@ -402,7 +427,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     .toSet()
                     .toList();
 
-                final hasHealthData = selectedGender.trim().isNotEmpty ||
+                final hasHealthData =
+                    selectedGender.trim().isNotEmpty ||
                     parsedHeight != null ||
                     parsedWeight != null ||
                     conditions.isNotEmpty;
@@ -441,23 +467,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildHeroCard() {
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF3FBF4), Color(0xFFE7F4E9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: const Color(0xFFD9E8DB)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(18),
+      decoration: AppDecorations.softPanel(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -473,8 +484,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 child: const Icon(
                   Icons.person_rounded,
-                  size: 34,
-                  color: Color(0xFF2F7D32),
+                  size: 32,
+                  color: Color(0xFF163020),
                 ),
               ),
               const SizedBox(width: 14),
@@ -483,19 +494,21 @@ class _ProfilePageState extends State<ProfilePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _userName.isNotEmpty ? _userName : l10n.profile_defaultUserName,
+                      _userName.isNotEmpty
+                          ? _userName
+                          : l10n.profile_defaultUserName,
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF163020),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _authService.currentEmail ?? l10n.profile_loggedInUser,
                       style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF5C7663),
+                        fontSize: 11.5,
+                        color: AppColors.inkSoft,
                       ),
                     ),
                   ],
@@ -503,30 +516,35 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Text(
             _hasHealthProfile
                 ? l10n.profile_healthProfileEnabled
                 : l10n.profile_healthProfileDisabled,
             style: const TextStyle(
-              fontSize: 13,
-              height: 1.6,
-              color: Color(0xFF5A7360),
+              fontSize: 11.5,
+              height: 1.5,
+              color: AppColors.inkSoft,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           FilledButton.tonalIcon(
             onPressed: _showProfileEditDialog,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFFFFFF),
-              foregroundColor: const Color(0xFF1B5E20),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.line),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             icon: const Icon(Icons.edit_outlined),
-            label: Text(_hasHealthProfile ? l10n.profile_editHealthInfo : l10n.profile_addHealthInfo),
+            label: Text(
+              _hasHealthProfile
+                  ? l10n.profile_editHealthInfo
+                  : l10n.profile_addHealthInfo,
+            ),
           ),
         ],
       ),
@@ -597,9 +615,21 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildStatsCard() {
     final l10n = AppLocalizations.of(context);
     final stats = [
-      (l10n.profile_analysisCount, _analysisCount.toString(), const Color(0xFF2F7D32)),
-      (l10n.profile_healthyFood, _healthyFoodCount.toString(), const Color(0xFF1B8A5A)),
-      (l10n.profile_attentionFood, _attentionFoodCount.toString(), const Color(0xFFC73535)),
+      (
+        l10n.profile_analysisCount,
+        _analysisCount.toString(),
+        const Color(0xFF2F7D32),
+      ),
+      (
+        l10n.profile_healthyFood,
+        _healthyFoodCount.toString(),
+        const Color(0xFF1B8A5A),
+      ),
+      (
+        l10n.profile_attentionFood,
+        _attentionFoodCount.toString(),
+        const Color(0xFFC73535),
+      ),
     ];
 
     return _buildSectionCard(
@@ -669,40 +699,22 @@ class _ProfilePageState extends State<ProfilePage> {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: AppDecorations.card(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF111827),
-            ),
-          ),
-          const SizedBox(height: 6),
+          Text(title, style: AppText.sectionTitle),
+          const SizedBox(height: 4),
           Text(
             subtitle,
             style: const TextStyle(
-              fontSize: 13,
-              height: 1.6,
-              color: Color(0xFF6B7280),
+              fontSize: 11,
+              height: 1.5,
+              color: AppColors.inkFaint,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           child,
         ],
       ),
@@ -833,7 +845,8 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildLanguageOption(BuildContext ctx, String label, Locale locale) {
-    final isSelected = Localizations.localeOf(context).languageCode == locale.languageCode;
+    final isSelected =
+        Localizations.localeOf(context).languageCode == locale.languageCode;
     return ListTile(
       title: Text(label),
       trailing: isSelected
@@ -907,18 +920,30 @@ class _ProfilePageState extends State<ProfilePage> {
                 color: const Color(0xFFEAF8F1),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(Icons.person_outline, size: 36, color: Color(0xFF2F7D32)),
+              child: const Icon(
+                Icons.person_outline,
+                size: 36,
+                color: Color(0xFF2F7D32),
+              ),
             ),
             const SizedBox(height: 18),
             Text(
               l10n.profile_loginPromptTitle,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1F2937),
+              ),
             ),
             const SizedBox(height: 10),
             Text(
               l10n.profile_loginPromptDesc,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.7,
+                color: Color(0xFF6B7280),
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
@@ -927,8 +952,13 @@ class _ProfilePageState extends State<ProfilePage> {
               label: Text(l10n.profile_loginButton),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F7D32),
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ],
@@ -963,7 +993,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Column(
                     children: [
                       _buildHeroCard(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.gap),
                       if (isWide)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -975,10 +1005,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         )
                       else ...[
                         _buildHealthCard(),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.gap),
                         _buildStatsCard(),
                       ],
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.gap),
                       _buildActionGroup(
                         title: l10n.profile_accountSection,
                         subtitle: l10n.profile_accountSectionDesc,
@@ -991,7 +1021,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.mail_outline_rounded,
-                            title: _authService.currentEmail ?? l10n.profile_supabaseAccount,
+                            title:
+                                _authService.currentEmail ??
+                                l10n.profile_supabaseAccount,
                             subtitle: l10n.profile_emailBound,
                             onTap: () {},
                             trailing: Container(
@@ -1035,9 +1067,14 @@ class _ProfilePageState extends State<ProfilePage> {
                             title: l10n.profile_icpRecord,
                             subtitle: '鲁ICP备2026019011号-2A',
                             onTap: () async {
-                              final uri = Uri.parse('https://beian.miit.gov.cn/');
+                              final uri = Uri.parse(
+                                'https://beian.miit.gov.cn/',
+                              );
                               if (await canLaunchUrl(uri)) {
-                                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                await launchUrl(
+                                  uri,
+                                  mode: LaunchMode.externalApplication,
+                                );
                               }
                             },
                           ),

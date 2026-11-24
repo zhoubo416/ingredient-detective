@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'pages/splash_page.dart';
 import 'services/auth_service.dart';
 import 'services/locale_provider.dart';
+import 'theme/app_style.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
@@ -34,11 +35,21 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: '配料侦探',
           theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
             useMaterial3: true,
+            scaffoldBackgroundColor: AppColors.pageBg,
             appBarTheme: const AppBarTheme(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
+              backgroundColor: Color(0xFFF8FBF8),
+              foregroundColor: AppColors.ink,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
+              centerTitle: false,
+            ),
+            navigationBarTheme: const NavigationBarThemeData(
+              backgroundColor: Colors.white,
+              indicatorColor: AppColors.primarySoft,
+              surfaceTintColor: Colors.transparent,
             ),
           ),
           locale: localeProvider.currentLocale,

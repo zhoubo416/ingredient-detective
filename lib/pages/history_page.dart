@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../models/analysis_history_item.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
+import '../theme/app_style.dart';
 import 'analysis_result_page.dart';
 import 'login_page.dart';
 
@@ -62,9 +63,11 @@ class HistoryPageState extends State<HistoryPage> {
       setState(() {
         _isLoading = false;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context).common_error}: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${AppLocalizations.of(context).common_error}: $e'),
+        ),
+      );
     }
   }
 
@@ -90,17 +93,23 @@ class HistoryPageState extends State<HistoryPage> {
     try {
       await _backendApiService.deleteHistoryItem(item.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).history_deleteSuccess)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).history_deleteSuccess),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _history.insert(originalIndex, item);
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context).error_deleteFailed}: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${AppLocalizations.of(context).error_deleteFailed}: $e',
+          ),
+        ),
+      );
     }
   }
 
@@ -181,23 +190,19 @@ class HistoryPageState extends State<HistoryPage> {
     required String value,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: AppDecorations.softChip(radius: 10),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: const Color(0xFF2F7D32)),
-          const SizedBox(width: 6),
+          Icon(icon, size: 13, color: AppColors.primary),
+          const SizedBox(width: 5),
           Text(
             '$label$value',
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F2937),
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -212,44 +217,25 @@ class HistoryPageState extends State<HistoryPage> {
         .length;
 
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF3FBF4), Color(0xFFE7F4E9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: const Color(0xFFD9E8DB)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(18),
+      decoration: AppDecorations.softPanel(radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             AppLocalizations.of(context).history_title,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF163020),
-            ),
+            style: AppText.pageTitle,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             AppLocalizations.of(context).history_description,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.6,
-              color: Color(0xFF597260),
+            style: const TextStyle(
+              fontSize: 11.5,
+              height: 1.5,
+              color: AppColors.inkFaint,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -257,17 +243,23 @@ class HistoryPageState extends State<HistoryPage> {
               _buildMetricChip(
                 icon: Icons.inventory_2_outlined,
                 label: '',
-                value: AppLocalizations.of(context).history_metricTotal(_history.length),
+                value: AppLocalizations.of(
+                  context,
+                ).history_metricTotal(_history.length),
               ),
               _buildMetricChip(
                 icon: Icons.favorite_outline,
                 label: '',
-                value: AppLocalizations.of(context).history_metricHealthy(healthyCount),
+                value: AppLocalizations.of(
+                  context,
+                ).history_metricHealthy(healthyCount),
               ),
               _buildMetricChip(
                 icon: Icons.warning_amber_rounded,
                 label: '',
-                value: AppLocalizations.of(context).history_metricAttention(attentionCount),
+                value: AppLocalizations.of(
+                  context,
+                ).history_metricAttention(attentionCount),
               ),
             ],
           ),
@@ -345,7 +337,9 @@ class HistoryPageState extends State<HistoryPage> {
               context: context,
               builder: (context) => AlertDialog(
                 title: Text(AppLocalizations.of(context).history_deleteTitle),
-                content: Text(AppLocalizations.of(context).history_deleteContent),
+                content: Text(
+                  AppLocalizations.of(context).history_deleteContent,
+                ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
@@ -371,28 +365,19 @@ class HistoryPageState extends State<HistoryPage> {
             MaterialPageRoute(
               builder: (context) => AnalysisResultPage(
                 analysisResult: item.result,
+                analysisId: item.id,
                 isFromHistory: true,
+                allowMint: item.sourceType == 'image',
               ),
             ),
           );
         },
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
+          margin: const EdgeInsets.symmetric(vertical: 6),
           child: Ink(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFDEE9E0)),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x0A17301A),
-                  blurRadius: 22,
-                  offset: Offset(0, 10),
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.all(14),
+            decoration: AppDecorations.card(radius: 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -458,7 +443,9 @@ class HistoryPageState extends State<HistoryPage> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  item.foodName.trim().isEmpty ? AppLocalizations.of(context).history_unnamedProduct : item.foodName.trim(),
+                  item.foodName.trim().isEmpty
+                      ? AppLocalizations.of(context).history_unnamedProduct
+                      : item.foodName.trim(),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -497,7 +484,9 @@ class HistoryPageState extends State<HistoryPage> {
                     ),
                     _buildInfoPill(
                       icon: Icons.list_alt_rounded,
-                      text: AppLocalizations.of(context).history_ingredientCount(_ingredientCount(item)),
+                      text: AppLocalizations.of(
+                        context,
+                      ).history_ingredientCount(_ingredientCount(item)),
                     ),
                   ],
                 ),
@@ -554,18 +543,30 @@ class HistoryPageState extends State<HistoryPage> {
                 color: const Color(0xFFEAF8F1),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(Icons.history_rounded, size: 36, color: Color(0xFF2F7D32)),
+              child: const Icon(
+                Icons.history_rounded,
+                size: 36,
+                color: Color(0xFF2F7D32),
+              ),
             ),
             const SizedBox(height: 18),
             Text(
               AppLocalizations.of(context).history_loginPrompt,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1F2937),
+              ),
             ),
             const SizedBox(height: 10),
             Text(
               AppLocalizations.of(context).history_loginDesc,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF6B7280)),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.7,
+                color: Color(0xFF6B7280),
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
@@ -574,8 +575,13 @@ class HistoryPageState extends State<HistoryPage> {
               label: Text(AppLocalizations.of(context).history_loginButton),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F7D32),
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ],

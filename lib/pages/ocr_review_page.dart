@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/analysis_stream_client.dart';
@@ -10,11 +11,15 @@ class OcrReviewPage extends StatefulWidget {
   final String? productName;
   final Map<String, dynamic>? userHealthProfile;
 
+  /// 原始图片：分析时一并上传，服务端据此把结果标记为图片来源（可铸卡）。
+  final XFile? sourceImage;
+
   const OcrReviewPage({
     super.key,
     required this.ocrResult,
     this.productName,
     this.userHealthProfile,
+    this.sourceImage,
   });
 
   @override
@@ -31,8 +36,9 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
   void initState() {
     super.initState();
     _textController = TextEditingController(text: widget.ocrResult.displayText);
-    _productNameController =
-        TextEditingController(text: widget.productName ?? '');
+    _productNameController = TextEditingController(
+      text: widget.productName ?? '',
+    );
   }
 
   @override
@@ -58,6 +64,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
       MaterialPageRoute(
         builder: (context) => AnalysisResultPage(
           streamFactory: () => _streamClient.analyze(
+            image: widget.sourceImage,
             ingredientsText: text,
             productName: productName,
             healthProfile: healthProfile,
@@ -93,12 +100,17 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline,
-                        size: 18, color: Color(0xFF2563EB)),
+                    const Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: Color(0xFF2563EB),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.ocr_review_description(widget.ocrResult.ingredientCount),
+                        l10n.ocr_review_description(
+                          widget.ocrResult.ingredientCount,
+                        ),
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.5,
@@ -157,8 +169,11 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline,
-                          size: 16, color: Color(0xFFDC2626)),
+                      const Icon(
+                        Icons.error_outline,
+                        size: 16,
+                        color: Color(0xFFDC2626),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -187,8 +202,10 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: Text(l10n.ocr_review_back,
-                          style: const TextStyle(color: Color(0xFF374151))),
+                      child: Text(
+                        l10n.ocr_review_back,
+                        style: const TextStyle(color: Color(0xFF374151)),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

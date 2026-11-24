@@ -1,5 +1,6 @@
 import { createError } from 'h3'
 import { useRuntimeConfig } from '#imports'
+import { analysisQuotaBonus } from '~/shared/card-game'
 import { queryOne } from '~/server/utils/db'
 
 export interface QuotaStatus {
@@ -18,7 +19,7 @@ interface QuotaConfig {
 function readConfig(): QuotaConfig {
   const config = useRuntimeConfig()
   return {
-    dailyLimit: Number(config.dailyAnalysisQuota) || 15,
+    dailyLimit: Number(config.dailyAnalysisQuota) || 5,
     globalCap: Number(config.globalDailyAnalysisCap) || 3000,
     offsetMinutes: Number(config.quotaTimezoneOffsetMinutes) || 480
   }
@@ -54,9 +55,23 @@ async function countAnalyses(userId: string | null, start: Date, end: Date) {
   return Number(row?.count ?? 0)
 }
 
+/** 卡牌玩法升级带来的额外次数；没有档案或表不存在时按 0 处理。 */
+async function getAnalysisBonus(userId: string): Promise<number> {
+  try {
+    const row = await queryOne<{ analysis_level: number }>(
+      `select analysis_level from card_profiles where user_id = $1`,
+      [userId]
+    )
+    return analysisQuotaBonus(Number(row?.analysis_level ?? 0))
+  } catch {
+    return 0
+  }
+}
+
 export async function getQuotaStatus(userId: string): Promise<QuotaStatus> {
-  const limit = readConfig().dailyLimit
-  const { start, end } = getQuotaWindow(readConfig().offsetMinutes)
+  const { dailyLimit, offsetMinutes } = readConfig()
+  const limit = dailyLimit + (await getAnalysisBonus(userId))
+  const { start, end } = getQuotaWindow(offsetMinutes)
   const used = await countAnalyses(userId, start, end)
 
   return {
@@ -69,6 +84,7 @@ export async function getQuotaStatus(userId: string): Promise<QuotaStatus> {
 
 export async function assertWithinQuota(userId: string): Promise<QuotaStatus> {
   const { dailyLimit, globalCap, offsetMinutes } = readConfig()
+  const limit = dailyLimit + (await getAnalysisBonus(userId))
   const { start, end } = getQuotaWindow(offsetMinutes)
 
   const [used, globalUsed] = await Promise.all([
@@ -85,13 +101,13 @@ export async function assertWithinQuota(userId: string): Promise<QuotaStatus> {
   }
 
   const status: QuotaStatus = {
-    limit: dailyLimit,
+    limit,
     used,
-    remaining: Math.max(0, dailyLimit - used),
+    remaining: Math.max(0, limit - used),
     resetAt: end.toISOString()
   }
 
-  if (used >= dailyLimit) {
+  if (used >= limit) {
     throw createError({
       statusCode: 429,
       statusMessage: 'daily_quota_exceeded',

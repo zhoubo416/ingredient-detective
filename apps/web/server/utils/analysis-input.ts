@@ -119,7 +119,8 @@ export async function parseAnalysisInput(
     }
   }
 
-  if (imageBuffer) {
+  // 客户端已经带上了 OCR 后的确认文本（用户可能改过），就不再重复 OCR。
+  if (imageBuffer && ingredientLines.length === 0) {
     const buffer = imageBuffer
     const ocr = await measureTiming(
       timings,

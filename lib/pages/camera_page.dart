@@ -4,7 +4,6 @@ import 'package:camera/camera.dart' show availableCameras;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
@@ -15,6 +14,7 @@ import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
 import '../services/usage_service.dart';
 import '../services/user_health_profile_service.dart';
+import '../theme/app_style.dart';
 import '../widgets/permission_guide_dialog.dart';
 import 'analysis_result_page.dart';
 import 'camera_capture_page.dart';
@@ -28,8 +28,7 @@ class CameraPage extends StatefulWidget {
   State<CameraPage> createState() => _CameraPageState();
 }
 
-class _CameraPageState extends State<CameraPage>
-    with WidgetsBindingObserver {
+class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   final ImagePicker _imagePicker = ImagePicker();
   final BackendApiService _backendApiService = BackendApiService();
   final AnalysisStreamClient _streamClient = AnalysisStreamClient();
@@ -116,39 +115,6 @@ class _CameraPageState extends State<CameraPage>
     }
   }
 
-  Widget _buildUsageBanner() {
-    final l10n = AppLocalizations.of(context);
-    final usage = _usage;
-    if (usage == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.bolt_outlined, size: 18, color: Color(0xFF2F7D32)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.analysis_quotaRemaining(usage.remaining),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF166534),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLoginBanner() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -164,7 +130,11 @@ class _CameraPageState extends State<CameraPage>
           Expanded(
             child: Text(
               AppLocalizations.of(context).camera_loginPrompt,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF166534),
+              ),
             ),
           ),
           TextButton(
@@ -173,8 +143,13 @@ class _CameraPageState extends State<CameraPage>
               backgroundColor: const Color(0xFF2F7D32),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             child: Text(AppLocalizations.of(context).camera_loginRegister),
           ),
@@ -316,47 +291,16 @@ class _CameraPageState extends State<CameraPage>
     }
   }
 
-  Future<XFile?> _cropImage(XFile image) async {
-    // Web 平台不支持裁剪，直接返回原图
-    if (kIsWeb) return image;
-
-    final croppedFile = await ImageCropper().cropImage(
-      sourcePath: image.path,
-      uiSettings: [
-        if (defaultTargetPlatform == TargetPlatform.android)
-          AndroidUiSettings(
-            toolbarTitle: AppLocalizations.of(context).camera_cropTitle,
-            toolbarColor: const Color(0xFF2F7D32),
-            toolbarWidgetColor: Colors.white,
-            lockAspectRatio: false,
-          ),
-        if (defaultTargetPlatform == TargetPlatform.iOS)
-          IOSUiSettings(
-            title: AppLocalizations.of(context).camera_cropTitle,
-            cancelButtonTitle: AppLocalizations.of(context).common_cancel,
-            doneButtonTitle: AppLocalizations.of(context).camera_confirm,
-          ),
-      ],
-    );
-
-    if (croppedFile == null) return null;
-    return XFile(croppedFile.path);
-  }
-
   Future<void> _processImage(XFile image) async {
     try {
       setState(() => _isLoading = true);
 
-      // 第一步：裁剪区域选择（Web 跳过）
-      final cropped = await _cropImage(image);
-      if (cropped == null) {
-        if (mounted) setState(() => _isLoading = false);
-        return;
-      }
-
-      // 第二步：OCR 识别
-      final ocrResult = await _backendApiService.ocrImage(cropped);
-      final healthProfile = await _userHealthProfileService.loadProfileIfConsented();
+      // 直接使用原图：选取时已限制到 1920×1080 / quality 80。
+      // image_cropper 8.x 在 Android 上取消裁剪时会重复回传 MethodChannel
+      // 导致原生崩溃（Reply already submitted），这里不再进入裁剪页。
+      final ocrResult = await _backendApiService.ocrImage(image);
+      final healthProfile = await _userHealthProfileService
+          .loadProfileIfConsented();
 
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -367,6 +311,7 @@ class _CameraPageState extends State<CameraPage>
         MaterialPageRoute(
           builder: (context) => OcrReviewPage(
             ocrResult: ocrResult,
+            sourceImage: image,
             userHealthProfile: healthProfile?.toMap(),
           ),
         ),
@@ -406,7 +351,9 @@ class _CameraPageState extends State<CameraPage>
 
               if (ingredientsText.isEmpty) {
                 setDialogState(() {
-                  dialogError = AppLocalizations.of(context).camera_manualInputError;
+                  dialogError = AppLocalizations.of(
+                    context,
+                  ).camera_manualInputError;
                 });
                 return;
               }
@@ -421,6 +368,7 @@ class _CameraPageState extends State<CameraPage>
                 context,
                 MaterialPageRoute(
                   builder: (context) => AnalysisResultPage(
+                    allowMint: false,
                     streamFactory: () => _streamClient.analyze(
                       ingredientsText: ingredientsText,
                       productName: productName,
@@ -458,7 +406,9 @@ class _CameraPageState extends State<CameraPage>
                       TextField(
                         controller: productNameController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).camera_productName,
+                          labelText: AppLocalizations.of(
+                            context,
+                          ).camera_productName,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -467,8 +417,12 @@ class _CameraPageState extends State<CameraPage>
                         controller: ingredientsController,
                         maxLines: 6,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).camera_ingredientsLabel,
-                          hintText: AppLocalizations.of(context).camera_ingredientsHint,
+                          labelText: AppLocalizations.of(
+                            context,
+                          ).camera_ingredientsLabel,
+                          hintText: AppLocalizations.of(
+                            context,
+                          ).camera_ingredientsHint,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -521,185 +475,6 @@ class _CameraPageState extends State<CameraPage>
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    bool filled = true,
-    String? badge,
-  }) {
-    final child = Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: filled
-                ? Colors.white.withValues(alpha: 0.18)
-                : const Color(0xFFDFF1E0),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            icon,
-            color: filled ? Colors.white : const Color(0xFF2F7D32),
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: filled ? Colors.white : const Color(0xFF1F2937),
-                      ),
-                    ),
-                  ),
-                  if (badge != null) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: filled
-                            ? Colors.white.withValues(alpha: 0.18)
-                            : const Color(0xFFEAF6EC),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        badge,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: filled
-                              ? Colors.white
-                              : const Color(0xFF2F7D32),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: filled ? Colors.white70 : const Color(0xFF6B7280),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Icon(
-          Icons.chevron_right_rounded,
-          color: filled ? Colors.white : const Color(0xFF6B7280),
-        ),
-      ],
-    );
-
-    if (filled) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Ink(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4A9A54), Color(0xFF66AF6D)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x143A8441),
-                blurRadius: 14,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      );
-    }
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Ink(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFDEE9E0)),
-        ),
-        child: child,
-      ),
-    );
-  }
-
-  Widget _buildFeatureCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F2937),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.5,
-                    color: Color(0xFF6B7280),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildAnalysisDimension({
     required IconData icon,
     required String title,
@@ -707,45 +482,44 @@ class _CameraPageState extends State<CameraPage>
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
+        color: AppColors.primaryPale.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(icon, size: 17, color: color),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 7),
           Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1F2937),
+              color: AppColors.ink,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Flexible(
             child: Text(
               description,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12,
-                height: 1.55,
-                color: Color(0xFF6B7280),
+                fontSize: 9.5,
+                height: 1.4,
+                color: AppColors.inkFaint,
               ),
             ),
           ),
@@ -797,98 +571,188 @@ class _CameraPageState extends State<CameraPage>
     );
   }
 
-  Widget _buildFeaturesSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          AppLocalizations.of(context).camera_whatYouGet,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF1F2937),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _buildFeatureCard(
-          icon: Icons.health_and_safety_outlined,
-          title: AppLocalizations.of(context).camera_healthScoreTitle,
-          subtitle: AppLocalizations.of(context).camera_healthScoreDesc,
-          color: const Color(0xFF2F7D32),
-        ),
-        const SizedBox(height: 10),
-        _buildFeatureCard(
-          icon: Icons.psychology_alt_outlined,
-          title: AppLocalizations.of(context).camera_ingredientAnalysisTitle,
-          subtitle: AppLocalizations.of(context).camera_ingredientAnalysisDesc,
-          color: const Color(0xFF0F766E),
-        ),
-        const SizedBox(height: 10),
-        _buildFeatureCard(
-          icon: Icons.person_search_outlined,
-          title: AppLocalizations.of(context).camera_healthReminderTitle,
-          subtitle: AppLocalizations.of(context).camera_healthReminderDesc,
-          color: const Color(0xFF2563EB),
-        ),
-      ],
-    );
-  }
+  Widget _buildActionsSection({required double heroHeight}) {
+    final l10n = AppLocalizations.of(context);
+    final usage = _usage;
+    final quotaText = usage == null
+        ? '今日额度加载中'
+        : '今日分析 ${usage.used}/${usage.limit}';
 
-  Widget _buildActionsSection() {
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A17301A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: AppDecorations.softPanel(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildActionButton(
-            icon: Icons.camera_alt_rounded,
-            title: AppLocalizations.of(context).home_scanButton,
-            subtitle: AppLocalizations.of(context).camera_takePhotoDesc,
-            onTap: () => _pickImage(ImageSource.camera),
-            filled: false,
-            badge: _isSignedIn ? AppLocalizations.of(context).camera_recommended : null,
+          Row(
+            children: [
+              const Icon(
+                Icons.radar_rounded,
+                size: 15,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                '快速分析',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                quotaText,
+                style: const TextStyle(fontSize: 10, color: AppColors.inkFaint),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          _buildActionButton(
-            icon: Icons.photo_library_outlined,
-            title: AppLocalizations.of(context).camera_fromGallery,
-            subtitle: AppLocalizations.of(context).camera_galleryDesc,
-            onTap: () => _pickImage(ImageSource.gallery),
-            filled: false,
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () async {
-              final message =
-                  AppLocalizations.of(context).camera_manualInputDesc;
-              if (!await _ensureSignedIn()) {
-                return;
-              }
-              if (!mounted) return;
-              await _showManualInputDialog(initialMessage: message);
-            },
-            icon: const Icon(Icons.edit_note_rounded),
-            label: Text(AppLocalizations.of(context).home_inputButton),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF2F7D32),
-              side: const BorderSide(color: Color(0xFFD6E5D8)),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+          SizedBox(
+            height: heroHeight,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _pickImage(ImageSource.camera),
+                borderRadius: BorderRadius.circular(20),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFF6FCF7), Color(0xFFE2F1E4)],
+                    ),
+                    border: Border.all(color: const Color(0xFFCFE4D2)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 74,
+                        height: 74,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x142F7D32),
+                              blurRadius: 16,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_rounded,
+                          size: 38,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.home_scanButton,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.camera_takePhotoDesc,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          height: 1.4,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.camera_recommended,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _pickImage(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined, size: 17),
+                    label: Text(l10n.camera_fromGallery),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.ink,
+                      backgroundColor: Colors.white.withValues(alpha: 0.8),
+                      side: const BorderSide(color: AppColors.line),
+                      textStyle: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final message = l10n.camera_manualInputDesc;
+                      if (!await _ensureSignedIn()) return;
+                      if (!mounted) return;
+                      await _showManualInputDialog(initialMessage: message);
+                    },
+                    icon: const Icon(Icons.edit_note_rounded, size: 17),
+                    label: Text(l10n.home_inputButton),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.inkSoft,
+                      backgroundColor: Colors.white.withValues(alpha: 0.6),
+                      side: const BorderSide(color: AppColors.line),
+                      textStyle: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            '只有拍照或相册分析能生成可出战的卡牌',
+            style: TextStyle(fontSize: 9.5, color: AppColors.inkFaint),
           ),
         ],
       ),
@@ -897,30 +761,32 @@ class _CameraPageState extends State<CameraPage>
 
   Widget _buildDimensionSection({required int crossAxisCount}) {
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFF7F0),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFD6E6D7)),
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: AppDecorations.card(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppLocalizations.of(context).camera_analysisDimensions,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1F2937),
-            ),
+          Row(
+            children: [
+              const Icon(
+                Icons.fact_check_outlined,
+                size: 15,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                AppLocalizations.of(context).camera_analysisDimensions,
+                style: AppText.sectionTitle,
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: crossAxisCount,
             shrinkWrap: true,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: crossAxisCount == 1 ? 2.4 : 1.55,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: crossAxisCount == 1 ? 2.6 : 0.86,
             physics: const NeverScrollableScrollPhysics(),
             children: [
               _buildAnalysisDimension(
@@ -958,11 +824,15 @@ class _CameraPageState extends State<CameraPage>
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth >= 1080;
-                final isMedium = constraints.maxWidth >= 760;
+                // 让拍照主视觉填满首屏：高度随可用空间伸缩。
+                final heroHeight = (constraints.maxHeight * 0.34).clamp(
+                  190.0,
+                  isWide ? 300.0 : 280.0,
+                );
 
                 return SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  padding: AppSpacing.pagePadding,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1180),
@@ -971,42 +841,31 @@ class _CameraPageState extends State<CameraPage>
                         children: [
                           if (!_isSignedIn) ...[
                             _buildLoginBanner(),
-                            const SizedBox(height: 14),
-                          ] else if (_usage != null) ...[
-                            _buildUsageBanner(),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: AppSpacing.gap),
                           ],
                           if (isWide)
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  flex: 7,
-                                  child: Column(
-                                    children: [_buildFeaturesSection()],
+                                  flex: 6,
+                                  child: _buildActionsSection(
+                                    heroHeight: heroHeight,
                                   ),
                                 ),
-                                const SizedBox(width: 20),
+                                const SizedBox(width: 16),
                                 Expanded(
-                                  flex: 5,
-                                  child: Column(
-                                    children: [
-                                      _buildActionsSection(),
-                                      const SizedBox(height: 18),
-                                      _buildDimensionSection(crossAxisCount: 1),
-                                    ],
+                                  flex: 4,
+                                  child: _buildDimensionSection(
+                                    crossAxisCount: 1,
                                   ),
                                 ),
                               ],
                             )
                           else ...[
-                            _buildActionsSection(),
-                            const SizedBox(height: 20),
-                            _buildFeaturesSection(),
-                            const SizedBox(height: 20),
-                            _buildDimensionSection(
-                              crossAxisCount: isMedium ? 2 : 1,
-                            ),
+                            _buildActionsSection(heroHeight: heroHeight),
+                            const SizedBox(height: 12),
+                            _buildDimensionSection(crossAxisCount: 3),
                           ],
                         ],
                       ),

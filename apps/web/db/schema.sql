@@ -70,3 +70,88 @@ create table if not exists ingredient_detective.analysis_cache (
 -- 可选：清理 180 天未命中的缓存
 -- delete from ingredient_detective.analysis_cache
 -- where coalesce(last_hit_at, created_at) < now() - interval '180 days';
+
+-- ===== 卡牌对决（docs/card-duel-design.md）=====
+
+create table if not exists ingredient_detective.card_profiles (
+  user_id uuid primary key references ingredient_detective.users(id) on delete cascade,
+  points integer not null default 100,
+  lifetime_points integer not null default 100,
+  analysis_level integer not null default 0,
+  duel_level integer not null default 0,
+  market_level integer not null default 0,
+  wins integer not null default 0,
+  losses integer not null default 0,
+  draws integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists ingredient_detective.cards (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  analysis_id uuid references ingredient_detective.analysis_results(id) on delete set null,
+  fingerprint text not null,
+  food_name text not null,
+  category text not null,
+  card_no text not null,
+  health_value numeric(4, 2) not null,
+  harm_value numeric(4, 2) not null,
+  ingredient_count integer not null,
+  additive_count integer not null,
+  high_risk_count integer not null,
+  caution_count integer not null,
+  processing_level text not null,
+  rarity text not null check (rarity in ('common', 'rare', 'epic', 'legendary')),
+  verification text not null check (verification in ('verified', 'unverified')),
+  score_version text not null,
+  face jsonb not null,
+  back jsonb not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, fingerprint)
+);
+
+create index if not exists cards_user_created_idx
+  on ingredient_detective.cards (user_id, created_at desc);
+
+create table if not exists ingredient_detective.market_listings (
+  id uuid primary key default gen_random_uuid(),
+  card_id uuid not null references ingredient_detective.cards(id) on delete cascade,
+  owner_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  status text not null default 'open' check (status in ('open', 'closed', 'cancelled')),
+  challenge_count integer not null default 0,
+  max_challenges integer not null default 3,
+  created_at timestamptz not null default now(),
+  closed_at timestamptz
+);
+
+-- 一张卡同时只能有一条有效挂单
+create unique index if not exists market_open_card_idx
+  on ingredient_detective.market_listings (card_id)
+  where status = 'open';
+
+create index if not exists market_open_created_idx
+  on ingredient_detective.market_listings (status, created_at desc);
+
+create table if not exists ingredient_detective.duels (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid references ingredient_detective.market_listings(id) on delete set null,
+  challenger_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  owner_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  challenger_card_id uuid not null references ingredient_detective.cards(id) on delete cascade,
+  defender_card_id uuid not null references ingredient_detective.cards(id) on delete cascade,
+  dimension text not null check (dimension in ('health', 'harm')),
+  challenger_value numeric(4, 2) not null,
+  defender_value numeric(4, 2) not null,
+  outcome text not null check (outcome in ('challenger', 'owner', 'draw')),
+  challenger_points integer not null,
+  owner_points integer not null,
+  seen_by_challenger boolean not null default false,
+  seen_by_owner boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists duels_challenger_created_idx
+  on ingredient_detective.duels (challenger_id, created_at desc);
+
+create index if not exists duels_owner_created_idx
+  on ingredient_detective.duels (owner_id, created_at desc);

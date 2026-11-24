@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../theme/app_style.dart';
 import 'camera_page.dart';
+import 'card_game_page.dart';
 import 'history_page.dart';
 import 'profile_page.dart';
 
@@ -24,6 +26,7 @@ class _HomePageState extends State<HomePage> {
   late final List<Widget> _pages = [
     const CameraPage(),
     HistoryPage(key: _historyKey),
+    const CardGamePage(),
     const ProfilePage(),
   ];
 
@@ -57,7 +60,8 @@ class _HomePageState extends State<HomePage> {
     switch (index) {
       case 0: return l10n.home_startAnalysis;
       case 1: return l10n.home_history;
-      case 2: return l10n.home_profile;
+      case 2: return '侦探对决';
+      case 3: return l10n.home_profile;
       default: return '';
     }
   }
@@ -69,16 +73,12 @@ class _HomePageState extends State<HomePage> {
       children: [
         Text(
           _getTitle(_currentIndex),
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF163020),
-          ),
+          style: AppText.pageTitle,
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 1),
         Text(
           l10n.home_title,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF5D7762)),
+          style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
         ),
       ],
     );
@@ -95,13 +95,13 @@ class _HomePageState extends State<HomePage> {
       },
       extended: true,
       backgroundColor: Colors.white,
-      indicatorColor: const Color(0xFFDFF1E0),
-      selectedIconTheme: const IconThemeData(color: Color(0xFF2F7D32)),
+      indicatorColor: AppColors.primarySoft,
+      selectedIconTheme: const IconThemeData(color: AppColors.primary),
       selectedLabelTextStyle: const TextStyle(
         fontWeight: FontWeight.w700,
-        color: Color(0xFF2F7D32),
+        color: AppColors.primary,
       ),
-      unselectedLabelTextStyle: const TextStyle(color: Color(0xFF4B5563)),
+      unselectedLabelTextStyle: const TextStyle(color: AppColors.inkSoft),
       leading: Padding(
         padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
         child: Container(
@@ -145,6 +145,11 @@ class _HomePageState extends State<HomePage> {
           selectedIcon: const Icon(Icons.history),
           label: Text(AppLocalizations.of(context).home_history),
         ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.style_outlined),
+          selectedIcon: Icon(Icons.style),
+          label: Text('对决'),
+        ),
         NavigationRailDestination(
           icon: const Icon(Icons.person_outline),
           selectedIcon: const Icon(Icons.person),
@@ -177,13 +182,9 @@ class _HomePageState extends State<HomePage> {
           backgroundColor: const Color(0xFFF4F8F4),
           appBar: AppBar(
             centerTitle: false,
-            titleSpacing: 20,
+            toolbarHeight: 58,
+            titleSpacing: 16,
             title: _buildAppBarTitle(),
-            backgroundColor: const Color(0xFFF8FBF8),
-            foregroundColor: const Color(0xFF163020),
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
             actions: isWide
                 ? null
                 : [
@@ -235,9 +236,9 @@ class _HomePageState extends State<HomePage> {
                     });
                     if (index == 1) _historyKey.currentState?.refresh();
                   },
-                  height: 74,
+                  height: 66,
                   backgroundColor: Colors.white,
-                  indicatorColor: const Color(0xFFDFF1E0),
+                  indicatorColor: AppColors.primarySoft,
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                   destinations: [
                     NavigationDestination(
@@ -249,6 +250,11 @@ class _HomePageState extends State<HomePage> {
                       icon: Icon(Icons.history_outlined),
                       selectedIcon: Icon(Icons.history),
                       label: AppLocalizations.of(context).home_historyTab,
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.style_outlined),
+                      selectedIcon: Icon(Icons.style),
+                      label: '对决',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline),

@@ -9,7 +9,7 @@
 
 - 所有**已登录**用户均可使用拍照分析、相册上传分析、手动输入配料分析，不再区分 Pro
 - 当前处于免费模式：`apps/web/server/utils/subscription.ts` 中的 `FREE_MODE = true` 会跳过 Pro 门禁，并让 `/api/subscription/status` 对旧版本客户端返回 `isPro: true`
-- 免费模式仍有**服务端日配额**：默认每个用户每天 15 次真实分析（命中缓存不计数），由 `DAILY_ANALYSIS_QUOTA` 控制
+- 免费模式仍有**服务端日配额**：默认每个用户每天 5 次真实分析（命中缓存不计数），由 `DAILY_ANALYSIS_QUOTA` 控制
 - 订阅相关代码（RevenueCat、`/api/subscription/*`）保留但客户端入口和依赖已移除；未来恢复付费只需把 `FREE_MODE` 改为 `false` 并重新引入客户端入口
 - 最终放行以服务端校验为准
 
@@ -116,7 +116,7 @@ BACKEND_API_URL=http://127.0.0.1:3000
   - 一个 provider 报错（如余额不足）时不会自动切换，需要改这两项后重启
 - `NUXT_DASHSCOPE_API_KEY`、`NUXT_DEEPSEEK_API_KEY`
 - `NUXT_ALIYUN_ACCESS_KEY_ID`、`NUXT_ALIYUN_ACCESS_KEY_SECRET`
-- 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 15）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）
+- 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 5）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）
 
 所有服务端变量都必须带 `NUXT_` 前缀：Nitro 用它们覆盖 `runtimeConfig` 的默认值。
 
