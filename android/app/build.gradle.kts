@@ -17,7 +17,9 @@ if (hasReleaseKeystore) {
 }
 
 android {
-    namespace = "com.i9d8.top"
+    // namespace 必须与 MainActivity 所在包一致（manifest 里的 .MainActivity 相对它解析）。
+    // applicationId 才是安装后的包名，两者可以不同。
+    namespace = "com.ingredientdetective.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
