@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/card_game_models.dart';
+import '../services/auth_service.dart';
 import '../services/backend_api_service.dart'
     show ApiException, UnauthorizedException;
 import '../services/card_game_service.dart';
@@ -17,13 +20,14 @@ class CardGamePage extends StatefulWidget {
   const CardGamePage({super.key});
 
   @override
-  State<CardGamePage> createState() => _CardGamePageState();
+  State<CardGamePage> createState() => CardGamePageState();
 }
 
-class _CardGamePageState extends State<CardGamePage>
+class CardGamePageState extends State<CardGamePage>
     with SingleTickerProviderStateMixin {
   final CardGameService _service = CardGameService();
   late final TabController _tabs;
+  StreamSubscription<bool>? _authSubscription;
 
   bool _loading = true;
   bool _needLogin = false;
@@ -47,14 +51,41 @@ class _CardGamePageState extends State<CardGamePage>
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
     _tabs.addListener(_handleTabChange);
+    // 本页随首页一起构建，可能在未登录时就已加载失败；登录状态变化后要重新请求，
+    // 否则会一直停在「需要登录」的空态。
+    _authSubscription = AuthService().authStateChanges.listen(_handleAuthChange);
     _load();
   }
 
   @override
   void dispose() {
+    _authSubscription?.cancel();
     _tabs.removeListener(_handleTabChange);
     _tabs.dispose();
     super.dispose();
+  }
+
+  void _handleAuthChange(bool signedIn) {
+    if (!mounted) return;
+    if (signedIn) {
+      _load();
+      return;
+    }
+    setState(() {
+      _loading = false;
+      _needLogin = true;
+      _error = null;
+      _profile = null;
+      _cards = const [];
+      _market = const [];
+      _duels = const [];
+    });
+  }
+
+  /// 切到对决标签时调用：静默刷新，避免整页闪烁。
+  Future<void> refresh() async {
+    if (_needLogin && !AuthService().isSignedIn) return;
+    await _load(silent: true);
   }
 
   void _handleTabChange() {

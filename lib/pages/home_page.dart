@@ -21,12 +21,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
   final _historyKey = GlobalKey<HistoryPageState>();
+  final _cardGameKey = GlobalKey<CardGamePageState>();
   StreamSubscription<bool>? _authSubscription;
 
   late final List<Widget> _pages = [
     const CameraPage(),
     HistoryPage(key: _historyKey),
-    const CardGamePage(),
+    CardGamePage(key: _cardGameKey),
     const ProfilePage(),
   ];
 
@@ -92,6 +93,7 @@ class _HomePageState extends State<HomePage> {
           _currentIndex = index;
         });
         if (index == 1) _historyKey.currentState?.refresh();
+        if (index == 2) _cardGameKey.currentState?.refresh();
       },
       extended: true,
       backgroundColor: Colors.white,
@@ -235,6 +237,7 @@ class _HomePageState extends State<HomePage> {
                       _currentIndex = index;
                     });
                     if (index == 1) _historyKey.currentState?.refresh();
+                    if (index == 2) _cardGameKey.currentState?.refresh();
                   },
                   height: 66,
                   backgroundColor: Colors.white,

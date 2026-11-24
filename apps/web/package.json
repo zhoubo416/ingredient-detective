@@ -9,7 +9,8 @@
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "seed:market": "node scripts/seed-market.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

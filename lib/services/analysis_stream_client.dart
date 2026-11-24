@@ -34,39 +34,60 @@ class AnalysisStreamClient {
     final client = http.Client();
 
     try {
-      final request = http.MultipartRequest(
-        'POST',
-        _buildUri('/api/analysis/stream'),
-      );
+      final imageBytes = image == null ? null : await image.readAsBytes();
+      final imageName = image?.name ?? 'image.jpg';
 
-      request.headers.addAll(await _authorizedHeaders());
-      request.headers.addAll(_langHeader());
-      request.headers['Accept'] = 'text/event-stream';
-
-      if (productName != null && productName.trim().isNotEmpty) {
-        request.fields['productName'] = productName.trim();
-      }
-      if (ingredientsText != null && ingredientsText.trim().isNotEmpty) {
-        request.fields['ingredientsText'] = ingredientsText.trim();
-      }
-      if (healthProfile != null && healthProfile.isNotEmpty) {
-        request.fields['userHealthProfile'] = jsonEncode(healthProfile);
-      }
-      if (image != null) {
-        final bytes = await image.readAsBytes();
-        request.files.add(
-          http.MultipartFile.fromBytes(
-            'image',
-            bytes,
-            filename: image.name,
-            // 不传 contentType 时默认是 application/octet-stream，
-            // 服务端会以 unsupported_image_type 拒绝。
-            contentType: sniffImageMediaType(bytes, filename: image.name),
-          ),
+      Future<http.StreamedResponse> open(String accessToken) {
+        final request = http.MultipartRequest(
+          'POST',
+          _buildUri('/api/analysis/stream'),
         );
+
+        request.headers['Authorization'] = 'Bearer $accessToken';
+        request.headers.addAll(_langHeader());
+        request.headers['Accept'] = 'text/event-stream';
+
+        if (productName != null && productName.trim().isNotEmpty) {
+          request.fields['productName'] = productName.trim();
+        }
+        if (ingredientsText != null && ingredientsText.trim().isNotEmpty) {
+          request.fields['ingredientsText'] = ingredientsText.trim();
+        }
+        if (healthProfile != null && healthProfile.isNotEmpty) {
+          request.fields['userHealthProfile'] = jsonEncode(healthProfile);
+        }
+        if (imageBytes != null) {
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              'image',
+              imageBytes,
+              filename: imageName,
+              // 不传 contentType 时默认是 application/octet-stream，
+              // 服务端会以 unsupported_image_type 拒绝。
+              contentType: sniffImageMediaType(imageBytes, filename: imageName),
+            ),
+          );
+        }
+
+        return client.send(request).timeout(_connectTimeout);
       }
 
-      final streamed = await client.send(request).timeout(_connectTimeout);
+      final session = await _authService.getValidSession();
+      final token = session?.accessToken;
+      if (token == null || token.isEmpty) {
+        throw UnauthorizedException('当前未登录，请重新登录后再试');
+      }
+
+      var streamed = await open(token);
+
+      // 服务端判定 token 失效时续期后重试一次，避免让用户重新登录。
+      if (streamed.statusCode == 401) {
+        await streamed.stream.drain<void>();
+        final renewed = await _authService.getValidSession(forceRefresh: true);
+        if (renewed != null) {
+          streamed = await open(renewed.accessToken);
+        }
+      }
 
       if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
         final body = await streamed.stream.bytesToString();
@@ -113,17 +134,6 @@ class AnalysisStreamClient {
     } catch (_) {
       return {'Accept-Language': 'zh'};
     }
-  }
-
-  Future<Map<String, String>> _authorizedHeaders() async {
-    final session = await _authService.getValidSession();
-    final token = session?.accessToken;
-
-    if (token == null || token.isEmpty) {
-      throw UnauthorizedException('当前未登录，请重新登录后再试');
-    }
-
-    return {'Authorization': 'Bearer $token'};
   }
 
   Never _throwFromResponse(int statusCode, String body) {

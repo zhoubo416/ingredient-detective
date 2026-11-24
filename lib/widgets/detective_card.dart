@@ -159,7 +159,9 @@ class DetectiveCard extends StatelessWidget {
         final width = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : 200.0;
-        final scale = (width / 200).clamp(0.72, 1.5).toDouble();
+        // 市场列表里的缩略图只有 82 宽，低于 0.72 的缩小比例也要按比例缩放，
+        // 否则内部内容会撑破卡片（debug 下出现 OVERFLOWED 黄黑条）。
+        final scale = (width / 200).clamp(0.3, 1.5).toDouble();
         final accent = rarityColor(rarity);
         final gradient = rarityGradient(rarity);
 

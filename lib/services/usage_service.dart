@@ -23,7 +23,8 @@ class UsageService {
   Future<void> refresh() async {
     try {
       status.value = await _api.getUsage();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('UsageService.refresh failed: $error');
       // 额度展示失败不影响分析
     }
   }

@@ -41,32 +41,41 @@ class CardGameService {
     }
 
     final session = await _authService.getValidSession();
-    if (session == null) {
+    if (session == null || session.accessToken.isEmpty) {
       throw UnauthorizedException('当前未登录，请重新登录后再试');
     }
 
     final uri = _buildUri(path);
-    final headers = {
-      'Authorization': 'Bearer ${session.accessToken}',
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
     final encodedBody = body == null ? null : jsonEncode(body);
 
-    late http.Response response;
-    switch (method) {
-      case 'POST':
-        response = await http
-            .post(uri, headers: headers, body: encodedBody)
-            .timeout(_cardRequestTimeout);
-      case 'DELETE':
-        response = await http
-            .delete(uri, headers: headers)
-            .timeout(_cardRequestTimeout);
-      default:
-        response = await http
-            .get(uri, headers: headers)
-            .timeout(_cardRequestTimeout);
+    Future<http.Response> send(String accessToken) {
+      final headers = {
+        'Authorization': 'Bearer $accessToken',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+      switch (method) {
+        case 'POST':
+          return http
+              .post(uri, headers: headers, body: encodedBody)
+              .timeout(_cardRequestTimeout);
+        case 'DELETE':
+          return http
+              .delete(uri, headers: headers)
+              .timeout(_cardRequestTimeout);
+        default:
+          return http.get(uri, headers: headers).timeout(_cardRequestTimeout);
+      }
+    }
+
+    var response = await send(session.accessToken);
+
+    // 服务端判定 token 失效时续期后重试一次，避免让用户重新登录。
+    if (response.statusCode == 401) {
+      final renewed = await _authService.getValidSession(forceRefresh: true);
+      if (renewed != null) {
+        response = await send(renewed.accessToken);
+      }
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {

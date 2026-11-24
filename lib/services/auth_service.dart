@@ -62,6 +62,7 @@ class AuthService {
   final _stateController = StreamController<bool>.broadcast();
   AuthSession? _session;
   bool _restored = false;
+  Future<AuthSession?>? _refreshInFlight;
 
   static bool get isConfigured => ApiConfig.isBackendConfigured;
 
@@ -115,7 +116,27 @@ class AuthService {
       return session;
     }
 
-    return _refresh(session.refreshToken);
+    return _refreshShared(session.refreshToken);
+  }
+
+  /// 并发请求同时需要刷新时共用一次 refresh。
+  ///
+  /// 服务端对 refresh token 做轮换，多个请求各刷一次会让后到的请求拿着已作废的
+  /// token 失败，进而误触发 signOut。
+  Future<AuthSession?> _refreshShared(String refreshToken) {
+    final inFlight = _refreshInFlight;
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    late final Future<AuthSession?> future;
+    future = _refresh(refreshToken).whenComplete(() {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
+      }
+    });
+    _refreshInFlight = future;
+    return future;
   }
 
   Future<AuthSession?> _refresh(String refreshToken) async {

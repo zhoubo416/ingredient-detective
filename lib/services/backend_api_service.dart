@@ -77,6 +77,33 @@ class BackendApiService {
     return {'Authorization': 'Bearer $token'};
   }
 
+  /// 带鉴权的请求：服务端判定 token 失效时，用 refresh token 续期后重试一次。
+  ///
+  /// 本地只看得到过期时间，服务端换密钥、账号被注销等情况下 token 会提前失效，
+  /// 不重试就会让用户无谓地重新登录。
+  Future<http.Response> _sendAuthorized(
+    Future<http.Response> Function(Map<String, String> authHeaders) send,
+  ) async {
+    final session = await _authService.getValidSession();
+    if (session == null || session.accessToken.isEmpty) {
+      throw UnauthorizedException('当前未登录，请重新登录后再试');
+    }
+
+    final response = await send({
+      'Authorization': 'Bearer ${session.accessToken}',
+    });
+    if (response.statusCode != 401) {
+      return response;
+    }
+
+    final renewed = await _authService.getValidSession(forceRefresh: true);
+    if (renewed == null) {
+      return response;
+    }
+
+    return send({'Authorization': 'Bearer ${renewed.accessToken}'});
+  }
+
   /// 先解析响应体再判断状态码：网关返回 HTML 时也能给出可读错误。
   Map<String, dynamic> _decodeBody(http.Response response) {
     if (response.body.isEmpty) {
@@ -158,15 +185,17 @@ class BackendApiService {
     final uri = _buildUri('/api/history', {'limit': '$limit'});
     debugPrint('[fetchHistory] GET $uri');
 
-    final response = await http
-        .get(
-          uri,
-          headers: {
-            ...await _authorizedHeaders(),
-            ..._langHeader(),
-          },
-        )
-        .timeout(_lightTimeout);
+    final response = await _sendAuthorized(
+      (authHeaders) => http
+          .get(
+            uri,
+            headers: {
+              ...authHeaders,
+              ..._langHeader(),
+            },
+          )
+          .timeout(_lightTimeout),
+    );
 
     debugPrint(
       '[fetchHistory] status=${response.statusCode} bodyLength=${response.body.length}',
@@ -192,15 +221,17 @@ class BackendApiService {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http
-        .delete(
-          _buildUri('/api/history/$id'),
-          headers: {
-            ...await _authorizedHeaders(),
-            ..._langHeader(),
-          },
-        )
-        .timeout(_lightTimeout);
+    final response = await _sendAuthorized(
+      (authHeaders) => http
+          .delete(
+            _buildUri('/api/history/$id'),
+            headers: {
+              ...authHeaders,
+              ..._langHeader(),
+            },
+          )
+          .timeout(_lightTimeout),
+    );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwForResponse(response, '删除失败');
@@ -212,15 +243,17 @@ class BackendApiService {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http
-        .delete(
-          _buildUri('/api/user'),
-          headers: {
-            ...await _authorizedHeaders(),
-            ..._langHeader(),
-          },
-        )
-        .timeout(_lightTimeout);
+    final response = await _sendAuthorized(
+      (authHeaders) => http
+          .delete(
+            _buildUri('/api/user'),
+            headers: {
+              ...authHeaders,
+              ..._langHeader(),
+            },
+          )
+          .timeout(_lightTimeout),
+    );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwForResponse(response, '注销账号失败');
@@ -232,15 +265,17 @@ class BackendApiService {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final response = await http
-        .get(
-          _buildUri('/api/usage'),
-          headers: {
-            ...await _authorizedHeaders(),
-            ..._langHeader(),
-          },
-        )
-        .timeout(_lightTimeout);
+    final response = await _sendAuthorized(
+      (authHeaders) => http
+          .get(
+            _buildUri('/api/usage'),
+            headers: {
+              ...authHeaders,
+              ..._langHeader(),
+            },
+          )
+          .timeout(_lightTimeout),
+    );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwForResponse(response, '获取额度失败');

@@ -67,3 +67,6 @@ node_modules/
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# App Store 截图原始素材（体积大，按需本地保留）
+/screenshots/
