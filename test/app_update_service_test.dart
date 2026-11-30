@@ -57,6 +57,20 @@ void main() {
 
       expect(info.buildNumber, isNull);
       expect(info.releaseNotes, '');
+      expect(info.apkUrl, isNull);
+      expect(info.canInstallInApp, isFalse);
+    });
+
+    test('解析 APK 直链与文件大小', () {
+      final info = AppUpdateInfo.fromMap({
+        'version': '3.1.0',
+        'downloadUrl': 'https://www.pgyer.com/peiliaozhentan',
+        'apkUrl': 'https://www.pgyer.com/app/installUpdate/abc',
+        'fileSize': 59262386,
+      });
+
+      expect(info.canInstallInApp, isTrue);
+      expect(info.fileSize, 59262386);
     });
   });
 }

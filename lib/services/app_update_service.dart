@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
@@ -17,20 +19,31 @@ class AppUpdateInfo {
   final String downloadUrl;
   final String releaseNotes;
 
+  /// 应用内直接下载 APK 的地址；为空时退回浏览器打开 [downloadUrl]。
+  final String? apkUrl;
+  final int? fileSize;
+
   const AppUpdateInfo({
     required this.version,
     required this.buildNumber,
     required this.downloadUrl,
     required this.releaseNotes,
+    this.apkUrl,
+    this.fileSize,
   });
+
+  bool get canInstallInApp => (apkUrl ?? '').isNotEmpty;
 
   factory AppUpdateInfo.fromMap(Map<String, dynamic> map) {
     final build = map['buildNumber'];
+    final size = map['fileSize'];
     return AppUpdateInfo(
       version: map['version']?.toString() ?? '',
       buildNumber: build is num ? build.toInt() : int.tryParse('$build'),
       downloadUrl: map['downloadUrl']?.toString() ?? '',
       releaseNotes: map['releaseNotes']?.toString() ?? '',
+      apkUrl: map['apkUrl']?.toString(),
+      fileSize: size is num ? size.toInt() : int.tryParse('$size'),
     );
   }
 }
@@ -99,14 +112,13 @@ class AppUpdateService {
     await _loadLocalVersion();
 
     try {
-      final uri = Uri.parse(
-        '${ApiConfig.backendApiUrl}/api/app/latest',
-      ).replace(
-        queryParameters: {
-          'platform': 'android',
-          'currentVersion': _currentVersion ?? '',
-        },
-      );
+      final uri = Uri.parse('${ApiConfig.backendApiUrl}/api/app/latest')
+          .replace(
+            queryParameters: {
+              'platform': 'android',
+              'currentVersion': _currentVersion ?? '',
+            },
+          );
       final response = await http
           .get(uri, headers: {'Accept': 'application/json'})
           .timeout(_requestTimeout);
@@ -159,4 +171,76 @@ class AppUpdateService {
   }
 
   AppUpdateInfo? get latest => _latest;
+
+  /// 下载 APK 到临时目录，返回文件句柄。
+  ///
+  /// 蒲公英的下载地址会 302 到签名 OSS 地址，`http` 默认跟随重定向。
+  /// 若返回的是网页（没有直链权限），抛 [ApkNotAvailableException]，
+  /// 由调用方退回浏览器打开。
+  Future<File> downloadApk(
+    AppUpdateInfo release, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final url = release.apkUrl;
+    if (url == null || url.isEmpty) {
+      throw const ApkNotAvailableException('没有可用的安装包地址');
+    }
+
+    final dir = await getTemporaryDirectory();
+    final target = File('${dir.path}/update-${release.version}.apk');
+    if (await target.exists()) {
+      await target.delete();
+    }
+
+    final client = http.Client();
+    try {
+      final request = http.Request('GET', Uri.parse(url));
+      final response = await client.send(request).timeout(_requestTimeout);
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('下载失败（HTTP ${response.statusCode}）');
+      }
+
+      final contentType = response.headers['content-type'] ?? '';
+      if (contentType.contains('text/html')) {
+        throw const ApkNotAvailableException('下载地址返回的是网页');
+      }
+
+      final total = response.contentLength ?? release.fileSize ?? 0;
+      final sink = target.openWrite();
+      var received = 0;
+
+      try {
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          received += chunk.length;
+          if (total > 0) {
+            onProgress?.call((received / total).clamp(0, 1));
+          }
+        }
+      } finally {
+        await sink.flush();
+        await sink.close();
+      }
+
+      if (received == 0) {
+        throw const ApkNotAvailableException('安装包为空');
+      }
+
+      onProgress?.call(1);
+      return target;
+    } finally {
+      client.close();
+    }
+  }
+}
+
+/// 服务端没有提供可下载的 APK 直链。
+class ApkNotAvailableException implements Exception {
+  final String message;
+
+  const ApkNotAvailableException(this.message);
+
+  @override
+  String toString() => message;
 }

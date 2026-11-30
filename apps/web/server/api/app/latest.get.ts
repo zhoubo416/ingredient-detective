@@ -15,6 +15,9 @@ export interface AppLatestRelease {
   platform: 'android'
   version: string
   buildNumber: number | null
+  /** 应用内直接下载 APK 的地址；拿不到直链时为 null，客户端退回到浏览器打开 downloadUrl */
+  apkUrl: string | null
+  fileSize: number | null
   downloadUrl: string
   releaseNotes: string
   publishedAt: string | null
@@ -77,6 +80,8 @@ function configRelease(): AppLatestRelease | null {
     platform: 'android',
     version,
     buildNumber: asNumber(config.androidLatestBuild),
+    apkUrl: null,
+    fileSize: null,
     downloadUrl: asString(config.androidDownloadUrl) || FALLBACK_DOWNLOAD_URL,
     releaseNotes: asString(config.androidReleaseNotes),
     publishedAt: null,
@@ -118,13 +123,20 @@ async function pgyerLatest(): Promise<AppLatestRelease | null> {
     const version = asString(data.buildVersion)
     if (!version) return null
 
+    const shortcut = asString(data.buildShortcutUrl)
+    // downloadURL 会 302 到签名的 OSS 地址，content-type 就是 APK，
+    // 客户端可以直接下载后调起安装器，不用跳浏览器。
+    const apkUrl = asString(data.downloadURL)
+
     return {
       platform: 'android',
       version,
       // buildBuildVersion 是蒲公英站内自增序号，和 APK 的 versionCode 不是一回事，
       // 拿它比较会产生误判，所以不返回构建号，只比较版本号。
       buildNumber: null,
-      downloadUrl: normalizeDownloadUrl(asString(data.buildShortcutUrl)),
+      apkUrl: apkUrl || null,
+      fileSize: asNumber(data.buildFileSize),
+      downloadUrl: normalizeDownloadUrl(shortcut),
       releaseNotes: asString(data.buildUpdateDescription),
       publishedAt: asString(data.buildUpdated) || null,
       source: 'pgyer'

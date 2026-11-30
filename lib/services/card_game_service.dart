@@ -141,6 +141,18 @@ class CardGameService {
     return GameCard.fromMap(_asMap(payload['card']));
   }
 
+  /// 查询这条分析是否已经铸过卡；未铸卡时返回 null。
+  Future<GameCard?> fetchCardForAnalysis(String analysisId) async {
+    final payload = await _request(
+      'GET',
+      '/api/cards/status?analysisId=${Uri.encodeQueryComponent(analysisId)}',
+    );
+    if (payload['minted'] != true) return null;
+    final card = payload['card'];
+    if (card is! Map) return null;
+    return GameCard.fromMap(Map<String, dynamic>.from(card));
+  }
+
   Future<List<MarketListingData>> fetchMarket() async {
     final payload = await _request('GET', '/api/market');
     return (payload['listings'] as List<dynamic>? ?? const [])

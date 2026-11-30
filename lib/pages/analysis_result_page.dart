@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/analysis_event.dart';
+import '../models/card_game_models.dart';
 import '../models/ingredient_analysis.dart';
 import '../models/usage_status.dart';
 import '../services/backend_api_service.dart';
@@ -55,6 +56,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   bool _showAllIngredients = false;
   bool _minting = false;
   bool _minted = false;
+  GameCard? _mintedCard;
   String? _analysisId;
   String? _errorCode;
   String? _requestId;
@@ -74,6 +76,25 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     _quota = UsageService().status.value;
     if (widget.streamFactory != null) {
       _startStream();
+    } else {
+      _loadCardStatus();
+    }
+  }
+
+  /// 历史记录打开时同步铸卡状态，已经铸过的分析不再显示铸卡按钮。
+  Future<void> _loadCardStatus() async {
+    final analysisId = _analysisId;
+    if (analysisId == null || !widget.allowMint) return;
+
+    try {
+      final card = await CardGameService().fetchCardForAnalysis(analysisId);
+      if (!mounted || card == null) return;
+      setState(() {
+        _minted = true;
+        _mintedCard = card;
+      });
+    } catch (_) {
+      // 查不到就保持未铸卡状态，不影响页面其他内容
     }
   }
 
@@ -178,7 +199,6 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           }
           _applyResult(event.result);
           _isStreaming = false;
-
           if (event.quota != null) {
             // 服务端落库后的权威额度
             _quota = event.quota;
@@ -198,6 +218,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         if (event.quota == null && !_cached) {
           UsageService().consumeOne();
         }
+        // 同一份配料表可能之前已经铸过卡，分析完成后同步一次状态。
+        _loadCardStatus();
       case AnalysisErrorEvent():
         setState(() {
           _isStreaming = false;
@@ -228,11 +250,12 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
     setState(() => _minting = true);
     try {
-      await CardGameService().mintCard(analysisId);
+      final card = await CardGameService().mintCard(analysisId);
       if (!mounted) return;
       setState(() {
         _minting = false;
         _minted = true;
+        _mintedCard = card;
       });
       ScaffoldMessenger.of(
         context,
@@ -338,7 +361,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _minted ? '已加入卡库' : '把这次分析铸成卡牌',
+                  _minted
+                      ? (_mintedCard == null
+                            ? '已加入卡库'
+                            : '已加入卡库 · ${_mintedCard!.cardNo}')
+                      : '把这次分析铸成卡牌',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -348,7 +375,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 const SizedBox(height: 3),
                 Text(
                   _minted
-                      ? '去「对决」把卡挂到市场，等别的侦探来挑战'
+                      ? (_mintedCard == null
+                            ? '去「对决」把卡挂到市场，等别的侦探来挑战'
+                            : '${_mintedCard!.category} · ${rarityLabel(_mintedCard!.rarity)}，可去「对决」挂到市场')
                       : '卡面冻结真实评分，卡背只露线索；图片扫描的卡可进市场',
                   style: TextStyle(
                     fontSize: 10,
