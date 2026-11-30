@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_style.dart';
+import '../widgets/app_update_dialog.dart';
 import 'camera_page.dart';
 import 'card_game_page.dart';
 import 'history_page.dart';
@@ -48,6 +50,25 @@ class _HomePageState extends State<HomePage> {
     _authSubscription = AuthService().authStateChanges.listen((_) {
       if (mounted) setState(() {});
     });
+    _checkForUpdate();
+  }
+
+  /// 安卓侧载包自己检查更新；用户选择「稍后」后该版本不再弹窗。
+  Future<void> _checkForUpdate() async {
+    final service = AppUpdateService();
+    if (!service.supported) return;
+
+    final release = await service.check();
+    if (release == null || !mounted) return;
+
+    final skippedLater = await showAppUpdateDialog(
+      context,
+      release,
+      currentVersion: service.currentVersion,
+    );
+    if (skippedLater) {
+      await service.skip(release.version);
+    }
   }
 
   @override
@@ -59,11 +80,16 @@ class _HomePageState extends State<HomePage> {
   String _getTitle(int index) {
     final l10n = AppLocalizations.of(context);
     switch (index) {
-      case 0: return l10n.home_startAnalysis;
-      case 1: return l10n.home_history;
-      case 2: return '侦探对决';
-      case 3: return l10n.home_profile;
-      default: return '';
+      case 0:
+        return l10n.home_startAnalysis;
+      case 1:
+        return l10n.home_history;
+      case 2:
+        return '侦探对决';
+      case 3:
+        return l10n.home_profile;
+      default:
+        return '';
     }
   }
 
@@ -72,10 +98,7 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          _getTitle(_currentIndex),
-          style: AppText.pageTitle,
-        ),
+        Text(_getTitle(_currentIndex), style: AppText.pageTitle),
         const SizedBox(height: 1),
         Text(
           l10n.home_title,

@@ -6,10 +6,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/analysis_history_item.dart';
 import '../models/user_health_profile.dart';
+import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
 import '../services/user_health_profile_service.dart';
 import '../theme/app_style.dart';
+import '../widgets/app_update_dialog.dart';
 import '../l10n/app_localizations.dart';
 import '../services/locale_provider.dart';
 import 'login_page.dart';
@@ -37,6 +39,7 @@ class _ProfilePageState extends State<ProfilePage> {
   int _analysisCount = 0;
   int _healthyFoodCount = 0;
   int _attentionFoodCount = 0;
+  String _appVersion = '';
   StreamSubscription<bool>? _authSubscription;
 
   @override
@@ -44,9 +47,55 @@ class _ProfilePageState extends State<ProfilePage> {
     super.initState();
     _loadSettings();
     _loadStatistics();
+    _loadAppVersion();
     _authSubscription = AuthService().authStateChanges.listen((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  Future<void> _loadAppVersion() async {
+    final version = await AppUpdateService().localVersion();
+    if (!mounted) return;
+    setState(() => _appVersion = version);
+  }
+
+  String get _versionLabel {
+    if (_appVersion.isEmpty) return '当前版本';
+    return AppUpdateService().supported
+        ? '当前版本 $_appVersion · 点击检查更新'
+        : '当前版本 $_appVersion';
+  }
+
+  Future<void> _checkForUpdate() async {
+    final service = AppUpdateService();
+    if (!service.supported) {
+      _showSnack('iOS 版本请前往 App Store 更新');
+      return;
+    }
+
+    _showSnack('正在检查更新…');
+    // 手动检查不受「稍后再说」限制，也不修改自动检查的记录。
+    final release = await service.check(ignoreSkipped: true);
+    if (!mounted) return;
+
+    if (release == null) {
+      _showSnack('已经是最新版本');
+      return;
+    }
+
+    await showAppUpdateDialog(
+      context,
+      release,
+      currentVersion: service.currentVersion,
+      laterLabel: '关闭',
+    );
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -1050,6 +1099,12 @@ class _ProfilePageState extends State<ProfilePage> {
                             title: l10n.profile_help,
                             subtitle: l10n.profile_helpDesc,
                             onTap: _showHelpDialog,
+                          ),
+                          _buildActionTile(
+                            icon: Icons.system_update_alt_rounded,
+                            title: '检查更新',
+                            subtitle: _versionLabel,
+                            onTap: _checkForUpdate,
                           ),
                           _buildActionTile(
                             icon: Icons.privacy_tip_outlined,

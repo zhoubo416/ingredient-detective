@@ -118,6 +118,14 @@ BACKEND_API_URL=http://127.0.0.1:3000
 - `NUXT_ALIYUN_ACCESS_KEY_ID`、`NUXT_ALIYUN_ACCESS_KEY_SECRET`
 - 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 5）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）
 
+### 安卓版本更新（蒲公英）
+
+客户端通过 `GET /api/app/latest?platform=android` 检查更新，API Key 只放在服务端：
+
+- `NUXT_PGYER_API_KEY`、`NUXT_PGYER_APP_KEY`：配置后实时读取蒲公英上最新版本的版本号与更新说明
+- 不配置时回退到静态配置：`NUXT_ANDROID_LATEST_VERSION`（默认 3.0.0）、`NUXT_ANDROID_LATEST_BUILD`、`NUXT_ANDROID_DOWNLOAD_URL`、`NUXT_ANDROID_RELEASE_NOTES`
+- 结果缓存 5 分钟；iOS 侧返回 `null`，更新交给 App Store
+
 所有服务端变量都必须带 `NUXT_` 前缀：Nitro 用它们覆盖 `runtimeConfig` 的默认值。
 
 > 为什么是 `.env.runtime` 而不是 `.env`：Nuxt 构建时会自动加载 `.env`，并把其中的值内嵌进
