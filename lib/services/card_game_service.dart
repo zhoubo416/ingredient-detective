@@ -23,11 +23,14 @@ class CardGameService {
 
   final AuthService _authService = AuthService();
 
-  Uri _buildUri(String path) {
+  /// 查询参数必须交给 Uri 处理：直接拼进 path 会把 `?` 编码成 `%3F`，
+  /// 服务端收到的是错误路径。
+  Uri _buildUri(String path, [Map<String, String>? query]) {
     final baseUri = Uri.parse(ApiConfig.backendApiUrl);
     final normalizedPath = path.startsWith('/') ? path : '/$path';
     return baseUri.replace(
       path: '${baseUri.path}$normalizedPath'.replaceAll('//', '/'),
+      queryParameters: query,
     );
   }
 
@@ -35,6 +38,7 @@ class CardGameService {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Map<String, String>? query,
   }) async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
@@ -45,7 +49,7 @@ class CardGameService {
       throw UnauthorizedException('当前未登录，请重新登录后再试');
     }
 
-    final uri = _buildUri(path);
+    final uri = _buildUri(path, query);
     final encodedBody = body == null ? null : jsonEncode(body);
 
     Future<http.Response> send(String accessToken) {
@@ -145,7 +149,8 @@ class CardGameService {
   Future<GameCard?> fetchCardForAnalysis(String analysisId) async {
     final payload = await _request(
       'GET',
-      '/api/cards/status?analysisId=${Uri.encodeQueryComponent(analysisId)}',
+      '/api/cards/status',
+      query: {'analysisId': analysisId},
     );
     if (payload['minted'] != true) return null;
     final card = payload['card'];
@@ -190,7 +195,11 @@ class CardGameService {
   }
 
   Future<List<DuelRecordData>> fetchDuels({int limit = 30}) async {
-    final payload = await _request('GET', '/api/duels?limit=$limit');
+    final payload = await _request(
+      'GET',
+      '/api/duels',
+      query: {'limit': '$limit'},
+    );
     return (payload['items'] as List<dynamic>? ?? const [])
         .whereType<Map>()
         .map((item) => DuelRecordData.fromMap(Map<String, dynamic>.from(item)))
