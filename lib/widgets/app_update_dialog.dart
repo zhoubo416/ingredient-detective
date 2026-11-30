@@ -142,56 +142,45 @@ class _UpdateDialog extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-              child: Row(
-                children: [
-                  if (canSkip)
-                    Expanded(
-                      child: SizedBox(
-                        height: 44,
-                        child: OutlinedButton(
-                          onPressed: () =>
-                              Navigator.of(context).pop(_UpdateAction.later),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.inkSoft,
-                            side: const BorderSide(color: AppColors.line),
-                            textStyle: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text(laterLabel),
-                        ),
-                      ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+              child: SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: FilledButton(
+                  onPressed: () =>
+                      Navigator.of(context).pop(_UpdateAction.update),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
-                  if (canSkip) const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 44,
-                      child: FilledButton(
-                        onPressed: () =>
-                            Navigator.of(context).pop(_UpdateAction.update),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          textStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text('立即更新'),
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ],
+                  child: const Text('立即更新'),
+                ),
               ),
             ),
+            if (canSkip)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).pop(_UpdateAction.later),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.inkSoft,
+                    textStyle: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  child: Text(laterLabel),
+                ),
+              )
+            else
+              const SizedBox(height: 8),
           ],
         ),
       ),

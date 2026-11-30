@@ -101,7 +101,12 @@ class AppUpdateService {
     try {
       final uri = Uri.parse(
         '${ApiConfig.backendApiUrl}/api/app/latest',
-      ).replace(queryParameters: {'platform': 'android'});
+      ).replace(
+        queryParameters: {
+          'platform': 'android',
+          'currentVersion': _currentVersion ?? '',
+        },
+      );
       final response = await http
           .get(uri, headers: {'Accept': 'application/json'})
           .timeout(_requestTimeout);
