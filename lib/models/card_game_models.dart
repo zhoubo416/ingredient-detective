@@ -294,6 +294,9 @@ class UpgradeOffer {
   final int maxLevel;
   final int? nextCost;
 
+  /// true = 当天有效，购买次数不累积等级
+  final bool daily;
+
   const UpgradeOffer({
     required this.kind,
     required this.label,
@@ -301,6 +304,7 @@ class UpgradeOffer {
     required this.level,
     required this.maxLevel,
     required this.nextCost,
+    this.daily = false,
   });
 
   bool get isMaxed => nextCost == null;
@@ -313,6 +317,7 @@ class UpgradeOffer {
       level: _asInt(map['level']),
       maxLevel: _asInt(map['maxLevel']),
       nextCost: map['nextCost'] == null ? null : _asInt(map['nextCost']),
+      daily: _asBool(map['daily']),
     );
   }
 }

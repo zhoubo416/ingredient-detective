@@ -14,6 +14,8 @@ export const CARD_SCHEMA_VERSION = 1
 
 export const STARTING_POINTS = 100
 export const BASE_ANALYSIS_LIMIT = 3
+/** 当天额外增加 1 次分析的固定价格 */
+export const ANALYSIS_BOOST_COST = 60
 export const BASE_DAILY_DUELS = 5
 export const BASE_MARKET_SLOTS = 3
 /** 一张卡被挑战一次后即下架；作为出战卡也只能使用一次。 */
@@ -146,6 +148,8 @@ export interface UpgradeOffer {
   level: number
   maxLevel: number
   nextCost: number | null
+  /** true 表示当天有效：购买次数不累积等级，次日归零 */
+  daily: boolean
 }
 
 export interface CardProfileSummary {
@@ -171,11 +175,11 @@ interface UpgradeDef {
 const UPGRADE_DEFS: Record<UpgradeKind, UpgradeDef> = {
   analysis: {
     kind: 'analysis',
-    label: '分析强化',
-    description: '每日分析次数 +5',
-    perLevel: 5,
-    maxLevel: 5,
-    baseCost: 60
+    label: '今日分析 +1',
+    description: '当天分析次数 +1，次日恢复',
+    perLevel: 1,
+    maxLevel: 0,
+    baseCost: ANALYSIS_BOOST_COST
   },
   duel: {
     kind: 'duel',
@@ -203,28 +207,44 @@ export function isUpgradeKind(value: unknown): value is UpgradeKind {
 
 export function upgradeCost(kind: UpgradeKind, level: number) {
   const def = UPGRADE_DEFS[kind]
+  // 分析加购是固定价，其余升级按等级翻倍。
+  if (kind === 'analysis') return ANALYSIS_BOOST_COST
   return def.baseCost * Math.pow(2, level)
-}
-
-/** 升级等级带来的额外每日分析次数，配额模块直接复用。 */
-export function analysisQuotaBonus(level: number) {
-  return UPGRADE_DEFS.analysis.perLevel * Math.max(0, Math.floor(level))
 }
 
 export function upgradeLabel(kind: UpgradeKind) {
   return UPGRADE_DEFS[kind].label
 }
 
-export function limitsForLevels(levels: CardLevels): CardLimits {
+export function limitsForLevels(
+  levels: CardLevels,
+  analysisBonusToday = 0
+): CardLimits {
   return {
-    analysisPerDay: BASE_ANALYSIS_LIMIT + UPGRADE_DEFS.analysis.perLevel * levels.analysis,
+    // 分析次数不再永久累加：基础 3 次 + 当天额外购买次数。
+    analysisPerDay: BASE_ANALYSIS_LIMIT + Math.max(0, Math.floor(analysisBonusToday)),
     duelsPerDay: BASE_DAILY_DUELS + UPGRADE_DEFS.duel.perLevel * levels.duel,
     marketSlots: BASE_MARKET_SLOTS + UPGRADE_DEFS.market.perLevel * levels.market
   }
 }
 
-export function buildUpgradeOffers(levels: CardLevels): UpgradeOffer[] {
+export function buildUpgradeOffers(
+  levels: CardLevels,
+  analysisBonusToday = 0
+): UpgradeOffer[] {
   return UPGRADE_KINDS.map(kind => {
+    if (kind === 'analysis') {
+      return {
+        kind,
+        label: UPGRADE_DEFS.analysis.label,
+        description: UPGRADE_DEFS.analysis.description,
+        level: Math.max(0, Math.floor(analysisBonusToday)),
+        maxLevel: 0,
+        nextCost: ANALYSIS_BOOST_COST,
+        daily: true
+      }
+    }
+
     const def = UPGRADE_DEFS[kind]
     const level = levels[kind]
     return {
@@ -233,7 +253,8 @@ export function buildUpgradeOffers(levels: CardLevels): UpgradeOffer[] {
       description: def.description,
       level,
       maxLevel: def.maxLevel,
-      nextCost: level >= def.maxLevel ? null : upgradeCost(kind, level)
+      nextCost: level >= def.maxLevel ? null : upgradeCost(kind, level),
+      daily: false
     }
   })
 }

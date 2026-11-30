@@ -61,8 +61,8 @@ export default defineNuxtConfig({
     // 客户端版本检查：配了蒲公英就能实时读取最新版本；没配则用下面的静态版本兜底。
     pgyerApiKey: '',
     pgyerAppKey: '',
-    androidLatestVersion: '3.0.2',
-    androidLatestBuild: '7',
+    androidLatestVersion: '3.0.3',
+    androidLatestBuild: '8',
     androidDownloadUrl: 'https://www.pgyer.com/peiliaozhentan',
     androidReleaseNotes: '侦探对决玩法上线：分析结果可铸成卡牌，挂到市场接受挑战。',
     // public 会被打进前端，只能放公开值；需要构建时注入才能出现在客户端。

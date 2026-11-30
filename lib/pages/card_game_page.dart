@@ -53,7 +53,9 @@ class CardGamePageState extends State<CardGamePage>
     _tabs.addListener(_handleTabChange);
     // 本页随首页一起构建，可能在未登录时就已加载失败；登录状态变化后要重新请求，
     // 否则会一直停在「需要登录」的空态。
-    _authSubscription = AuthService().authStateChanges.listen(_handleAuthChange);
+    _authSubscription = AuthService().authStateChanges.listen(
+      _handleAuthChange,
+    );
     _load();
   }
 
@@ -1546,7 +1548,7 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
               ),
               const SizedBox(height: 4),
               const Text(
-                '积分来自对决。升级长期有效，立刻提高每日限额。',
+                '积分来自对决。出战与挂卡升级长期有效；分析次数按天加购，次日恢复。',
                 style: TextStyle(fontSize: 10, color: _muted),
               ),
               const SizedBox(height: 14),
@@ -1586,7 +1588,9 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    'Lv.${offer.level}',
+                                    offer.daily
+                                        ? '今日 +${offer.level}'
+                                        : 'Lv.${offer.level}',
                                     style: const TextStyle(
                                       fontSize: 9,
                                       fontWeight: FontWeight.w700,

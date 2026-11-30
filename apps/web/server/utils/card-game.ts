@@ -13,6 +13,7 @@ import type {
   UpgradeKind
 } from '~/shared/card-game'
 import {
+  ANALYSIS_BOOST_COST,
   MAX_CHALLENGES_PER_LISTING,
   buildCardBack,
   buildCardFace,
@@ -101,7 +102,10 @@ export async function ensureProfile(userId: string): Promise<ProfileRow> {
   return row
 }
 
-function summaryFromRow(row: ProfileRow): CardProfileSummary {
+function summaryFromRow(
+  row: ProfileRow,
+  analysisBonusToday = 0
+): CardProfileSummary {
   const levels = {
     analysis: Number(row.analysis_level),
     duel: Number(row.duel_level),
@@ -114,13 +118,28 @@ function summaryFromRow(row: ProfileRow): CardProfileSummary {
     losses: Number(row.losses),
     draws: Number(row.draws),
     levels,
-    limits: limitsForLevels(levels),
-    upgrades: buildUpgradeOffers(levels)
+    limits: limitsForLevels(levels, analysisBonusToday),
+    upgrades: buildUpgradeOffers(levels, analysisBonusToday)
   }
 }
 
+/** 当天加购的分析次数。 */
+export async function getAnalysisBonusToday(userId: string): Promise<number> {
+  const { start, end } = currentDayWindow()
+  const row = await queryOne<{ count: number }>(
+    `select count(*)::int as count from analysis_boosts
+     where user_id = $1 and created_at >= $2 and created_at < $3`,
+    [userId, start.toISOString(), end.toISOString()]
+  )
+  return Number(row?.count ?? 0)
+}
+
 export async function getProfileSummary(userId: string): Promise<CardProfileSummary> {
-  return summaryFromRow(await ensureProfile(userId))
+  const [row, bonus] = await Promise.all([
+    ensureProfile(userId),
+    getAnalysisBonusToday(userId)
+  ])
+  return summaryFromRow(row, bonus)
 }
 
 export async function getDailyDuelUsage(userId: string) {
@@ -715,10 +734,42 @@ export async function upgradeProfile(
       throw createError({ statusCode: 500, statusMessage: 'card_profile_unavailable' })
     }
 
-    const levelKey = `${kind}_level` as
-      | 'analysis_level'
-      | 'duel_level'
-      | 'market_level'
+    // 分析次数是当天加购：固定价格，不累积等级。
+    if (kind === 'analysis') {
+      if (Number(profile.points) < ANALYSIS_BOOST_COST) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'insufficient_points',
+          data: { cost: ANALYSIS_BOOST_COST, points: Number(profile.points) }
+        })
+      }
+
+      await client.query(
+        `update card_profiles set points = points - $2, updated_at = now()
+         where user_id = $1`,
+        [userId, ANALYSIS_BOOST_COST]
+      )
+      await client.query(
+        `insert into analysis_boosts (user_id, cost) values ($1, $2)`,
+        [userId, ANALYSIS_BOOST_COST]
+      )
+
+      const afterBoost = await client.query<ProfileRow>(
+        `select user_id, points, lifetime_points, analysis_level, duel_level,
+                market_level, wins, losses, draws
+         from card_profiles where user_id = $1`,
+        [userId]
+      )
+      const bonusRow = await client.query<{ count: number }>(
+        `select count(*)::int as count from analysis_boosts
+         where user_id = $1 and created_at >= $2 and created_at < $3`,
+        [userId, currentDayWindow().start.toISOString(), currentDayWindow().end.toISOString()]
+      )
+
+      return summaryFromRow(afterBoost.rows[0]!, Number(bonusRow.rows[0]?.count ?? 0))
+    }
+
+    const levelKey = `${kind}_level` as 'duel_level' | 'market_level'
     const level = Number(profile[levelKey])
     const offers = buildUpgradeOffers({
       analysis: Number(profile.analysis_level),

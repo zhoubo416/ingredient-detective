@@ -2,7 +2,7 @@ name: ingredient_detective
 description: "配料侦探 - AI智能分析食品成分安全与营养价值。"
 publish_to: 'none'
 
-version: 3.0.2+7
+version: 3.0.3+8
 
 environment:
   sdk: ^3.10.1

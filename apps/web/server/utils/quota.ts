@@ -1,6 +1,5 @@
 import { createError } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { analysisQuotaBonus } from '~/shared/card-game'
 import { queryOne } from '~/server/utils/db'
 
 export interface QuotaStatus {
@@ -55,14 +54,19 @@ async function countAnalyses(userId: string | null, start: Date, end: Date) {
   return Number(row?.count ?? 0)
 }
 
-/** 卡牌玩法升级带来的额外次数；没有档案或表不存在时按 0 处理。 */
-async function getAnalysisBonus(userId: string): Promise<number> {
+/** 当天加购的分析次数；表不存在或查询失败时按 0 处理。 */
+async function getAnalysisBonus(
+  userId: string,
+  start: Date,
+  end: Date
+): Promise<number> {
   try {
-    const row = await queryOne<{ analysis_level: number }>(
-      `select analysis_level from card_profiles where user_id = $1`,
-      [userId]
+    const row = await queryOne<{ count: number }>(
+      `select count(*)::int as count from analysis_boosts
+       where user_id = $1 and created_at >= $2 and created_at < $3`,
+      [userId, start.toISOString(), end.toISOString()]
     )
-    return analysisQuotaBonus(Number(row?.analysis_level ?? 0))
+    return Number(row?.count ?? 0)
   } catch {
     return 0
   }
@@ -70,8 +74,8 @@ async function getAnalysisBonus(userId: string): Promise<number> {
 
 export async function getQuotaStatus(userId: string): Promise<QuotaStatus> {
   const { dailyLimit, offsetMinutes } = readConfig()
-  const limit = dailyLimit + (await getAnalysisBonus(userId))
   const { start, end } = getQuotaWindow(offsetMinutes)
+  const limit = dailyLimit + (await getAnalysisBonus(userId, start, end))
   const used = await countAnalyses(userId, start, end)
 
   return {
@@ -84,8 +88,8 @@ export async function getQuotaStatus(userId: string): Promise<QuotaStatus> {
 
 export async function assertWithinQuota(userId: string): Promise<QuotaStatus> {
   const { dailyLimit, globalCap, offsetMinutes } = readConfig()
-  const limit = dailyLimit + (await getAnalysisBonus(userId))
   const { start, end } = getQuotaWindow(offsetMinutes)
+  const limit = dailyLimit + (await getAnalysisBonus(userId, start, end))
 
   const [used, globalUsed] = await Promise.all([
     countAnalyses(userId, start, end),

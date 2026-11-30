@@ -8,6 +8,7 @@ import {
   computeHarmValue,
   computeRarity,
   duelPoints,
+  buildUpgradeOffers,
   limitsForLevels,
   resolveOutcome,
   shouldCloseListing,
@@ -190,17 +191,34 @@ describe('limits and upgrades', () => {
       duelsPerDay: 5,
       marketSlots: 3
     })
+    // 分析等级不再影响上限，只有当天加购的临时次数生效
     expect(limitsForLevels({ analysis: 2, duel: 3, market: 1 })).toEqual({
-      analysisPerDay: 13,
+      analysisPerDay: 3,
       duelsPerDay: 11,
       marketSlots: 5
     })
+    expect(limitsForLevels({ analysis: 2, duel: 0, market: 0 }, 2)).toEqual({
+      analysisPerDay: 5,
+      duelsPerDay: 5,
+      marketSlots: 3
+    })
   })
 
-  it('doubles upgrade cost per level', () => {
+  it('分析加购固定价，其余升级按等级翻倍', () => {
     expect(upgradeCost('analysis', 0)).toBe(60)
-    expect(upgradeCost('analysis', 3)).toBe(480)
+    expect(upgradeCost('analysis', 3)).toBe(60)
     expect(upgradeCost('duel', 0)).toBe(80)
     expect(upgradeCost('market', 2)).toBe(200)
+  })
+
+  it('分析加购是当天有效的每日项', () => {
+    const offers = buildUpgradeOffers({ analysis: 0, duel: 0, market: 0 }, 2)
+    const analysis = offers.find(item => item.kind === 'analysis')!
+    expect(analysis.daily).toBe(true)
+    expect(analysis.level).toBe(2)
+    expect(analysis.nextCost).toBe(60)
+
+    const duel = offers.find(item => item.kind === 'duel')!
+    expect(duel.daily).toBe(false)
   })
 })
