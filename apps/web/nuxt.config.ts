@@ -54,7 +54,7 @@ export default defineNuxtConfig({
     databaseSchema: 'ingredient_detective',
     databasePoolSize: '10',
     authJwtSecret: '',
-    dailyAnalysisQuota: '5',
+    dailyAnalysisQuota: '3',
     globalDailyAnalysisCap: '3000',
     analysisRateLimitPerMinute: '6',
     quotaTimezoneOffsetMinutes: '480',

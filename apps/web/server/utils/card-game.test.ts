@@ -186,12 +186,12 @@ describe('duel resolution', () => {
 describe('limits and upgrades', () => {
   it('raises limits per level', () => {
     expect(limitsForLevels({ analysis: 0, duel: 0, market: 0 })).toEqual({
-      analysisPerDay: 5,
+      analysisPerDay: 3,
       duelsPerDay: 5,
       marketSlots: 3
     })
     expect(limitsForLevels({ analysis: 2, duel: 3, market: 1 })).toEqual({
-      analysisPerDay: 15,
+      analysisPerDay: 13,
       duelsPerDay: 11,
       marketSlots: 5
     })

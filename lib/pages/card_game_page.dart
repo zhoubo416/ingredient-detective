@@ -38,7 +38,7 @@ class CardGamePageState extends State<CardGamePage>
   List<DuelRecordData> _duels = const [];
   int _duelsUsed = 0;
   int _analysesUsed = 0;
-  int _analysesLimit = 5;
+  int _analysesLimit = 3;
 
   Set<String> get _listedCardIds =>
       _market.where((item) => item.isMine).map((item) => item.cardId).toSet();

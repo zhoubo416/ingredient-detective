@@ -13,7 +13,7 @@ import type {
 export const CARD_SCHEMA_VERSION = 1
 
 export const STARTING_POINTS = 100
-export const BASE_ANALYSIS_LIMIT = 5
+export const BASE_ANALYSIS_LIMIT = 3
 export const BASE_DAILY_DUELS = 5
 export const BASE_MARKET_SLOTS = 3
 /** 一张卡被挑战一次后即下架；作为出战卡也只能使用一次。 */

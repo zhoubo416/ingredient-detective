@@ -19,7 +19,7 @@ interface QuotaConfig {
 function readConfig(): QuotaConfig {
   const config = useRuntimeConfig()
   return {
-    dailyLimit: Number(config.dailyAnalysisQuota) || 5,
+    dailyLimit: Number(config.dailyAnalysisQuota) || 3,
     globalCap: Number(config.globalDailyAnalysisCap) || 3000,
     offsetMinutes: Number(config.quotaTimezoneOffsetMinutes) || 480
   }
