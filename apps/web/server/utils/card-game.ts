@@ -21,7 +21,7 @@ import {
   cardStats,
   duelPoints,
   isUpgradeKind,
-  limitsForLevels,
+  limitsForBoosts,
   resolveOutcome,
   shouldCloseListing,
   upgradeCost
@@ -102,44 +102,54 @@ export async function ensureProfile(userId: string): Promise<ProfileRow> {
   return row
 }
 
+const EMPTY_BOOSTS = { analysis: 0, duel: 0, market: 0 }
+
 function summaryFromRow(
   row: ProfileRow,
-  analysisBonusToday = 0
+  boosts: { analysis: number; duel: number; market: number } = EMPTY_BOOSTS
 ): CardProfileSummary {
-  const levels = {
-    analysis: Number(row.analysis_level),
-    duel: Number(row.duel_level),
-    market: Number(row.market_level)
-  }
   return {
     points: Number(row.points),
     lifetimePoints: Number(row.lifetime_points),
     wins: Number(row.wins),
     losses: Number(row.losses),
     draws: Number(row.draws),
-    levels,
-    limits: limitsForLevels(levels, analysisBonusToday),
-    upgrades: buildUpgradeOffers(levels, analysisBonusToday)
+    // 旧字段保留兼容，实际限额已改为按天加购
+    levels: {
+      analysis: Number(row.analysis_level),
+      duel: Number(row.duel_level),
+      market: Number(row.market_level)
+    },
+    limits: limitsForBoosts(boosts),
+    upgrades: buildUpgradeOffers(boosts)
   }
 }
 
-/** 当天加购的分析次数。 */
-export async function getAnalysisBonusToday(userId: string): Promise<number> {
+/** 当天已加购的各项配额次数。 */
+export async function getDailyBoostsToday(userId: string) {
   const { start, end } = currentDayWindow()
-  const row = await queryOne<{ count: number }>(
-    `select count(*)::int as count from analysis_boosts
-     where user_id = $1 and created_at >= $2 and created_at < $3`,
+  const rows = await query<{ kind: string; count: number }>(
+    `select kind, count(*)::int as count from analysis_boosts
+     where user_id = $1 and created_at >= $2 and created_at < $3
+     group by kind`,
     [userId, start.toISOString(), end.toISOString()]
   )
-  return Number(row?.count ?? 0)
+
+  const boosts = { analysis: 0, duel: 0, market: 0 }
+  for (const row of rows) {
+    if (row.kind === 'analysis' || row.kind === 'duel' || row.kind === 'market') {
+      boosts[row.kind] = Number(row.count ?? 0)
+    }
+  }
+  return boosts
 }
 
 export async function getProfileSummary(userId: string): Promise<CardProfileSummary> {
-  const [row, bonus] = await Promise.all([
+  const [row, boosts] = await Promise.all([
     ensureProfile(userId),
-    getAnalysisBonusToday(userId)
+    getDailyBoostsToday(userId)
   ])
-  return summaryFromRow(row, bonus)
+  return summaryFromRow(row, boosts)
 }
 
 export async function getDailyDuelUsage(userId: string) {
@@ -348,11 +358,7 @@ export async function createListing(userId: string, cardId: string): Promise<Mar
     })
   }
 
-  const limits = limitsForLevels({
-    analysis: profile.analysis_level,
-    duel: profile.duel_level,
-    market: profile.market_level
-  })
+  const limits = limitsForBoosts(await getDailyBoostsToday(userId))
 
   const open = await queryOne<{ count: number }>(
     `select count(*)::int as count from market_listings
@@ -530,13 +536,21 @@ export async function challengeListing(
       throw createError({ statusCode: 500, statusMessage: 'card_profile_unavailable' })
     }
 
-    const limits = limitsForLevels({
-      analysis: Number(challengerProfile.analysis_level),
-      duel: Number(challengerProfile.duel_level),
-      market: Number(challengerProfile.market_level)
-    })
-
     const { start, end } = currentDayWindow()
+    const boostResult = await client.query<{ kind: string; count: number }>(
+      `select kind, count(*)::int as count from analysis_boosts
+       where user_id = $1 and created_at >= $2 and created_at < $3
+       group by kind`,
+      [userId, start.toISOString(), end.toISOString()]
+    )
+    const boosts = { analysis: 0, duel: 0, market: 0 }
+    for (const row of boostResult.rows) {
+      if (row.kind === 'analysis' || row.kind === 'duel' || row.kind === 'market') {
+        boosts[row.kind] = Number(row.count ?? 0)
+      }
+    }
+    const limits = limitsForBoosts(boosts)
+
     const countResult = await client.query<{ count: number }>(
       `select count(*)::int as count from duels
        where challenger_id = $1 and created_at >= $2 and created_at < $3`,
@@ -734,73 +748,54 @@ export async function upgradeProfile(
       throw createError({ statusCode: 500, statusMessage: 'card_profile_unavailable' })
     }
 
-    // 分析次数是当天加购：固定价格，不累积等级。
-    if (kind === 'analysis') {
-      if (Number(profile.points) < ANALYSIS_BOOST_COST) {
-        throw createError({
-          statusCode: 400,
-          statusMessage: 'insufficient_points',
-          data: { cost: ANALYSIS_BOOST_COST, points: Number(profile.points) }
-        })
-      }
+    // 三项都是当天加购：按当天已买次数计价，不累积永久等级。
+    const { start, end } = currentDayWindow()
+    const countRow = await client.query<{ count: number }>(
+      `select count(*)::int as count from analysis_boosts
+       where user_id = $1 and kind = $2 and created_at >= $3 and created_at < $4`,
+      [userId, kind, start.toISOString(), end.toISOString()]
+    )
+    const boughtToday = Number(countRow.rows[0]?.count ?? 0)
+    const cost = upgradeCost(kind, boughtToday)
 
-      await client.query(
-        `update card_profiles set points = points - $2, updated_at = now()
-         where user_id = $1`,
-        [userId, ANALYSIS_BOOST_COST]
-      )
-      await client.query(
-        `insert into analysis_boosts (user_id, cost) values ($1, $2)`,
-        [userId, ANALYSIS_BOOST_COST]
-      )
-
-      const afterBoost = await client.query<ProfileRow>(
-        `select user_id, points, lifetime_points, analysis_level, duel_level,
-                market_level, wins, losses, draws
-         from card_profiles where user_id = $1`,
-        [userId]
-      )
-      const bonusRow = await client.query<{ count: number }>(
-        `select count(*)::int as count from analysis_boosts
-         where user_id = $1 and created_at >= $2 and created_at < $3`,
-        [userId, currentDayWindow().start.toISOString(), currentDayWindow().end.toISOString()]
-      )
-
-      return summaryFromRow(afterBoost.rows[0]!, Number(bonusRow.rows[0]?.count ?? 0))
-    }
-
-    const levelKey = `${kind}_level` as 'duel_level' | 'market_level'
-    const level = Number(profile[levelKey])
-    const offers = buildUpgradeOffers({
-      analysis: Number(profile.analysis_level),
-      duel: Number(profile.duel_level),
-      market: Number(profile.market_level)
-    })
-    const offer = offers.find(item => item.kind === kind)
-
-    if (!offer || offer.nextCost === null) {
-      throw createError({ statusCode: 400, statusMessage: 'upgrade_max_level' })
-    }
-    if (Number(profile.points) < offer.nextCost) {
+    if (Number(profile.points) < cost) {
       throw createError({
         statusCode: 400,
         statusMessage: 'insufficient_points',
-        data: { cost: offer.nextCost, points: Number(profile.points) }
+        data: { cost, points: Number(profile.points) }
       })
     }
 
-    const cost = upgradeCost(kind, level)
-    const updated = await client.query<ProfileRow>(
-      `update card_profiles
-       set points = points - $2,
-           ${levelKey} = ${levelKey} + 1,
-           updated_at = now()
-       where user_id = $1
-       returning user_id, points, lifetime_points, analysis_level, duel_level,
-                 market_level, wins, losses, draws`,
+    await client.query(
+      `update card_profiles set points = points - $2, updated_at = now()
+       where user_id = $1`,
       [userId, cost]
     )
+    await client.query(
+      `insert into analysis_boosts (user_id, kind, cost) values ($1, $2, $3)`,
+      [userId, kind, cost]
+    )
 
-    return summaryFromRow(updated.rows[0]!)
+    const boostsRow = await client.query<{ kind: string; count: number }>(
+      `select kind, count(*)::int as count from analysis_boosts
+       where user_id = $1 and created_at >= $2 and created_at < $3
+       group by kind`,
+      [userId, start.toISOString(), end.toISOString()]
+    )
+    const boosts = { analysis: 0, duel: 0, market: 0 }
+    for (const row of boostsRow.rows) {
+      if (row.kind === 'analysis' || row.kind === 'duel' || row.kind === 'market') {
+        boosts[row.kind] = Number(row.count ?? 0)
+      }
+    }
+
+    const updated = await client.query<ProfileRow>(
+      `select user_id, points, lifetime_points, analysis_level, duel_level,
+              market_level, wins, losses, draws
+       from card_profiles where user_id = $1`,
+      [userId]
+    )
+
+    return summaryFromRow(updated.rows[0]!, boosts)
   })
 }

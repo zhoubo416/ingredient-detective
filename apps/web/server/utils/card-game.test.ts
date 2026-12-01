@@ -9,7 +9,7 @@ import {
   computeRarity,
   duelPoints,
   buildUpgradeOffers,
-  limitsForLevels,
+  limitsForBoosts,
   resolveOutcome,
   shouldCloseListing,
   upgradeCost
@@ -186,21 +186,16 @@ describe('duel resolution', () => {
 
 describe('limits and upgrades', () => {
   it('raises limits per level', () => {
-    expect(limitsForLevels({ analysis: 0, duel: 0, market: 0 })).toEqual({
+    expect(limitsForBoosts({ analysis: 0, duel: 0, market: 0 })).toEqual({
       analysisPerDay: 3,
       duelsPerDay: 5,
       marketSlots: 3
     })
-    // 分析等级不再影响上限，只有当天加购的临时次数生效
-    expect(limitsForLevels({ analysis: 2, duel: 3, market: 1 })).toEqual({
-      analysisPerDay: 3,
-      duelsPerDay: 11,
-      marketSlots: 5
-    })
-    expect(limitsForLevels({ analysis: 2, duel: 0, market: 0 }, 2)).toEqual({
+    // 当天加购逐次叠加，次日归零
+    expect(limitsForBoosts({ analysis: 2, duel: 3, market: 1 })).toEqual({
       analysisPerDay: 5,
-      duelsPerDay: 5,
-      marketSlots: 3
+      duelsPerDay: 8,
+      marketSlots: 4
     })
   })
 
@@ -211,14 +206,24 @@ describe('limits and upgrades', () => {
     expect(upgradeCost('market', 2)).toBe(200)
   })
 
-  it('分析加购是当天有效的每日项', () => {
-    const offers = buildUpgradeOffers({ analysis: 0, duel: 0, market: 0 }, 2)
+  it('三项升级都是当天有效的加购项', () => {
+    const offers = buildUpgradeOffers({ analysis: 2, duel: 1, market: 0 })
+
+    for (const offer of offers) {
+      expect(offer.daily).toBe(true)
+      expect(offer.maxLevel).toBe(0)
+    }
+
     const analysis = offers.find(item => item.kind === 'analysis')!
-    expect(analysis.daily).toBe(true)
     expect(analysis.level).toBe(2)
-    expect(analysis.nextCost).toBe(60)
+    expect(analysis.nextCost).toBe(60) // 固定价
 
     const duel = offers.find(item => item.kind === 'duel')!
-    expect(duel.daily).toBe(false)
+    expect(duel.level).toBe(1)
+    expect(duel.nextCost).toBe(160) // 80 × 2^1
+
+    const market = offers.find(item => item.kind === 'market')!
+    expect(market.level).toBe(0)
+    expect(market.nextCost).toBe(50)
   })
 })

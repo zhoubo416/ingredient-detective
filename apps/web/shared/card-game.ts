@@ -135,6 +135,9 @@ export interface CardLevels {
   market: number
 }
 
+/** 当天加购的配额次数，次日归零。 */
+export type DailyBoosts = CardLevels
+
 export interface CardLimits {
   analysisPerDay: number
   duelsPerDay: number
@@ -172,6 +175,7 @@ interface UpgradeDef {
   baseCost: number
 }
 
+/** 三项都是当天加购，次日恢复基础值。 */
 const UPGRADE_DEFS: Record<UpgradeKind, UpgradeDef> = {
   analysis: {
     kind: 'analysis',
@@ -183,18 +187,18 @@ const UPGRADE_DEFS: Record<UpgradeKind, UpgradeDef> = {
   },
   duel: {
     kind: 'duel',
-    label: '出战强化',
-    description: '每日出战次数 +2',
-    perLevel: 2,
-    maxLevel: 5,
+    label: '今日出战 +1',
+    description: '当天出战次数 +1，次日恢复',
+    perLevel: 1,
+    maxLevel: 0,
     baseCost: 80
   },
   market: {
     kind: 'market',
-    label: '市场扩张',
-    description: '同时挂卡数 +2',
-    perLevel: 2,
-    maxLevel: 5,
+    label: '今日挂卡位 +1',
+    description: '当天挂卡位 +1，次日恢复',
+    perLevel: 1,
+    maxLevel: 0,
     baseCost: 50
   }
 }
@@ -216,45 +220,30 @@ export function upgradeLabel(kind: UpgradeKind) {
   return UPGRADE_DEFS[kind].label
 }
 
-export function limitsForLevels(
-  levels: CardLevels,
-  analysisBonusToday = 0
-): CardLimits {
+function safeCount(value: number) {
+  return Math.max(0, Math.floor(value || 0))
+}
+
+export function limitsForBoosts(boosts: DailyBoosts): CardLimits {
   return {
-    // 分析次数不再永久累加：基础 3 次 + 当天额外购买次数。
-    analysisPerDay: BASE_ANALYSIS_LIMIT + Math.max(0, Math.floor(analysisBonusToday)),
-    duelsPerDay: BASE_DAILY_DUELS + UPGRADE_DEFS.duel.perLevel * levels.duel,
-    marketSlots: BASE_MARKET_SLOTS + UPGRADE_DEFS.market.perLevel * levels.market
+    analysisPerDay: BASE_ANALYSIS_LIMIT + safeCount(boosts.analysis),
+    duelsPerDay: BASE_DAILY_DUELS + safeCount(boosts.duel),
+    marketSlots: BASE_MARKET_SLOTS + safeCount(boosts.market)
   }
 }
 
-export function buildUpgradeOffers(
-  levels: CardLevels,
-  analysisBonusToday = 0
-): UpgradeOffer[] {
+export function buildUpgradeOffers(boosts: DailyBoosts): UpgradeOffer[] {
   return UPGRADE_KINDS.map(kind => {
-    if (kind === 'analysis') {
-      return {
-        kind,
-        label: UPGRADE_DEFS.analysis.label,
-        description: UPGRADE_DEFS.analysis.description,
-        level: Math.max(0, Math.floor(analysisBonusToday)),
-        maxLevel: 0,
-        nextCost: ANALYSIS_BOOST_COST,
-        daily: true
-      }
-    }
-
     const def = UPGRADE_DEFS[kind]
-    const level = levels[kind]
+    const today = safeCount(boosts[kind])
     return {
       kind,
       label: def.label,
       description: def.description,
-      level,
-      maxLevel: def.maxLevel,
-      nextCost: level >= def.maxLevel ? null : upgradeCost(kind, level),
-      daily: false
+      level: today,
+      maxLevel: 0,
+      nextCost: upgradeCost(kind, today),
+      daily: true
     }
   })
 }

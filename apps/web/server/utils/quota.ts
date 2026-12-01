@@ -63,7 +63,8 @@ async function getAnalysisBonus(
   try {
     const row = await queryOne<{ count: number }>(
       `select count(*)::int as count from analysis_boosts
-       where user_id = $1 and created_at >= $2 and created_at < $3`,
+       where user_id = $1 and kind = 'analysis'
+         and created_at >= $2 and created_at < $3`,
       [userId, start.toISOString(), end.toISOString()]
     )
     return Number(row?.count ?? 0)

@@ -156,13 +156,18 @@ create index if not exists duels_challenger_created_idx
 create index if not exists duels_owner_created_idx
   on ingredient_detective.duels (owner_id, created_at desc);
 
--- 当天加购的分析次数：每次固定 60 积分，只影响当天配额。
+-- 当天加购的配额：分析次数 / 出战次数 / 挂卡位，次日自动失效。
 create table if not exists ingredient_detective.analysis_boosts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  kind text not null default 'analysis',
   cost integer not null default 60,
   created_at timestamptz not null default now()
 );
 
-create index if not exists analysis_boosts_user_created_idx
-  on ingredient_detective.analysis_boosts (user_id, created_at desc);
+-- 已有库补列（幂等）
+alter table ingredient_detective.analysis_boosts
+  add column if not exists kind text not null default 'analysis';
+
+create index if not exists analysis_boosts_user_kind_created_idx
+  on ingredient_detective.analysis_boosts (user_id, kind, created_at desc);
