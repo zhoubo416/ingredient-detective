@@ -72,16 +72,10 @@ a {
 }
 
 .brand-badge {
-  display: grid;
+  flex-shrink: 0;
   width: 2.2rem;
   height: 2.2rem;
-  place-items: center;
-  border-radius: 999px;
-  border: 1px solid rgba(29, 29, 31, 0.14);
-  background: #fff;
-  color: #1d1d1f;
-  font-size: 0.9rem;
-  font-weight: 700;
+  border-radius: 22%;
 }
 
 .nav-pill {

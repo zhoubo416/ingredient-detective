@@ -13,6 +13,7 @@ import '../services/card_game_service.dart';
 import '../services/guest_trial.dart';
 import '../services/review_service.dart';
 import '../services/usage_service.dart';
+import '../theme/analysis_tone.dart';
 import '../theme/app_style.dart';
 import '../utils/analysis_labels.dart';
 import '../utils/card_labels.dart';
@@ -324,13 +325,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFEFF3EF),
+          color: AppColors.surfaceMuted,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFDDE6DE)),
+          border: Border.all(color: AppColors.line),
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, size: 15, color: Color(0xFF6B7F6E)),
+            Icon(Icons.info_outline, size: 15, color: AppColors.inkFaint),
             SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -338,7 +339,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 style: TextStyle(
                   fontSize: 10.5,
                   height: 1.45,
-                  color: Color(0xFF6B7F6E),
+                  color: AppColors.inkFaint,
                 ),
               ),
             ),
@@ -442,63 +443,31 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     }
   }
 
-  ({Color color, Color softColor, String label}) _scoreTone(double score) {
-    final l10n = AppLocalizations.of(context);
-    if (score >= 8) {
-      return (
-        color: const Color(0xFF1B8A5A),
-        softColor: const Color(0xFFEAF8F1),
-        label: l10n.analysis_scoreExcellent,
-      );
-    }
-    if (score >= 6) {
-      return (
-        color: const Color(0xFFD68C00),
-        softColor: const Color(0xFFFFF4DA),
-        label: l10n.analysis_scoreGood,
-      );
-    }
-    if (score >= 4) {
-      return (
-        color: const Color(0xFFE56B00),
-        softColor: const Color(0xFFFFEBDD),
-        label: l10n.analysis_scoreFair,
-      );
-    }
-    return (
-      color: const Color(0xFFC73535),
-      softColor: const Color(0xFFFEEBEC),
-      label: l10n.analysis_scorePoor,
-    );
-  }
-
-  ({Color color, Color softColor, String label}) _ingredientTone(
-    IngredientAnalysis ingredient,
-  ) {
+  AnalysisTone _ingredientTone(IngredientAnalysis ingredient) {
     final l10n = AppLocalizations.of(context);
     switch (normalizeRiskLevel(ingredient.riskLevel)) {
       case 'high':
         return (
-          color: const Color(0xFFC73535),
-          softColor: const Color(0xFFFEEBEC),
+          color: AppColors.danger,
+          softColor: AppColors.dangerSoft,
           label: l10n.analysis_ingredientHigh,
         );
       case 'caution':
         return (
-          color: const Color(0xFFC2410C),
-          softColor: const Color(0xFFFFEDD5),
+          color: AppColors.caution,
+          softColor: AppColors.cautionSoft,
           label: l10n.analysis_ingredientCaution,
         );
       case 'safe':
         return (
-          color: const Color(0xFF2F7D32),
-          softColor: const Color(0xFFEAF8F1),
+          color: AppColors.safe,
+          softColor: AppColors.safeSoft,
           label: l10n.analysis_ingredientSafe,
         );
       default:
         return (
-          color: const Color(0xFF2F7D32),
-          softColor: const Color(0xFFEAF8F1),
+          color: AppColors.inkSoft,
+          softColor: AppColors.surfaceMuted,
           label: l10n.analysis_ingredientNormal,
         );
     }
@@ -519,15 +488,17 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   Widget _buildStatusChip({
     required IconData icon,
     required String value,
-    required Color color,
+    Color color = Colors.white,
+    Color? background,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withAlpha(56)),
-      ),
+      decoration: background == null
+          ? AppDecorations.ghost(radius: 999)
+          : BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(999),
+            ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -591,20 +562,20 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       if (high > 0)
         _buildCountBadge(
           '${l10n.analysis_ingredientHigh} $high',
-          const Color(0xFFDC2626),
-          const Color(0xFFFEF2F2),
+          AppColors.danger,
+          AppColors.dangerSoft,
         ),
       if (caution > 0)
         _buildCountBadge(
           '${l10n.analysis_ingredientCaution} $caution',
-          const Color(0xFF995309),
-          const Color(0xFFFFF5E6),
+          AppColors.caution,
+          AppColors.cautionSoft,
         ),
       if (safe > 0)
         _buildCountBadge(
           '${l10n.analysis_ingredientSafe} $safe',
-          const Color(0xFF16A34A),
-          const Color(0xFFEAF8F1),
+          AppColors.safe,
+          AppColors.safeSoft,
         ),
     ];
 
@@ -628,13 +599,16 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         ? l10n.analysis_streamGenerating
         : l10n.analysis_streamWaitingHeader;
     final hasScore = _result != null;
-    final tone = _scoreTone(hasScore ? _result!.healthScore : 0);
+    final tone = scoreTone(l10n, hasScore ? _result!.healthScore : 0);
     final compliance = _compliance;
+    final checkLabel =
+        compliance != null &&
+        normalizeComplianceStatus(compliance.status) == 'check_label';
     final processing = _processing;
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: AppDecorations.softPanel(),
+      decoration: AppDecorations.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -650,7 +624,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF163020),
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -663,18 +637,23 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                             icon: Icons.favorite_rounded,
                             value: tone.label,
                             color: tone.color,
+                            background: tone.softColor,
                           ),
                         if (compliance != null)
                           _buildStatusChip(
                             icon: Icons.verified_user_outlined,
                             value: complianceLabel(l10n, compliance.status),
-                            color: const Color(0xFF256A54),
+                            color: checkLabel
+                                ? AppColors.caution
+                                : Colors.white,
+                            background: checkLabel
+                                ? AppColors.cautionSoft
+                                : null,
                           ),
                         if (processing != null)
                           _buildStatusChip(
                             icon: Icons.precision_manufacturing_outlined,
                             value: processingLabel(l10n, processing.level),
-                            color: const Color(0xFF5B6FA8),
                           ),
                       ],
                     ),
@@ -689,7 +668,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                   color: hasScore ? tone.softColor : Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: (hasScore ? tone.color : const Color(0xFF9CA3AF))
+                    color: (hasScore ? tone.color : AppColors.inkFaint)
                         .withAlpha(60),
                   ),
                 ),
@@ -717,9 +696,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         '/ 10',
                         style: TextStyle(
                           fontSize: 10,
-                          color:
-                              (hasScore ? tone.color : const Color(0xFF9CA3AF))
-                                  .withAlpha(150),
+                          color: hasScore ? tone.color : AppColors.inkFaint,
                         ),
                       ),
                     ],
@@ -736,7 +713,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.55,
-                color: Color(0xFF57705D),
+                color: AppColors.primarySoft,
               ),
             ),
           ],
@@ -747,11 +724,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               runSpacing: 4,
               children: [
                 if (_cached)
-                  Text(l10n.analysis_cachedHint, style: AppText.body),
+                  Text(l10n.analysis_cachedHint, style: AppText.panelBody),
                 if (_quota != null && !widget.isFromHistory)
                   Text(
                     l10n.analysis_quotaRemaining(_quota!.remaining),
-                    style: AppText.body,
+                    style: AppText.panelBody,
                   ),
               ],
             ),
@@ -775,7 +752,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [
@@ -788,7 +765,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
+              style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
             ),
           ),
         ],
@@ -805,21 +782,21 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(color: AppColors.dangerLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.error_outline_rounded, color: Color(0xFFC73535)),
+              const Icon(Icons.error_outline_rounded, color: AppColors.danger),
               const SizedBox(width: 8),
               Text(
                 l10n.analysis_detailError,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+                  color: AppColors.ink,
                 ),
               ),
             ],
@@ -830,14 +807,14 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             style: const TextStyle(
               fontSize: 13,
               height: 1.6,
-              color: Color(0xFF4B5563),
+              color: AppColors.inkSoft,
             ),
           ),
           if (_requestId != null && _requestId!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               'requestId: $_requestId',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+              style: const TextStyle(fontSize: 11, color: AppColors.inkFaint),
             ),
           ],
           const SizedBox(height: 14),
@@ -866,9 +843,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: emphasis
-                  ? const Color(0xFFB45309)
-                  : const Color(0xFF6B7280),
+              color: emphasis ? AppColors.amber : AppColors.inkSoft,
             ),
           ),
         ),
@@ -879,9 +854,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             style: TextStyle(
               fontSize: 13,
               height: 1.6,
-              color: emphasis
-                  ? const Color(0xFF92400E)
-                  : const Color(0xFF374151),
+              color: emphasis ? AppColors.amber : AppColors.ink,
             ),
           ),
         ),
@@ -910,7 +883,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           color:
               normalizeRiskLevel(ingredient.riskLevel) == 'normal' ||
                   normalizeRiskLevel(ingredient.riskLevel) == 'safe'
-              ? const Color(0xFFDEE9E0)
+              ? AppColors.line
               : tone.color.withValues(alpha: 0.35),
         ),
       ),
@@ -948,7 +921,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF111827),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -981,7 +954,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
+                              color: AppColors.amberSoft,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -989,7 +962,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFB45309),
+                                color: AppColors.amber,
                               ),
                             ),
                           ),
@@ -1000,7 +973,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: AppColors.infoSoft,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -1008,7 +981,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                               style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF1D4ED8),
+                                color: AppColors.info,
                               ),
                             ),
                           ),
@@ -1073,7 +1046,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+                color: AppColors.ink,
               ),
             ),
           ),
@@ -1090,7 +1063,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF14532D),
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -1110,7 +1083,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                   height: 5,
                   margin: const EdgeInsets.only(top: 6),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF9CA3AF),
+                    color: AppColors.inkFaint,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -1121,7 +1094,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                     style: const TextStyle(
                       fontSize: 12.5,
                       height: 1.6,
-                      color: Color(0xFF374151),
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -1140,7 +1113,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             style: const TextStyle(
               fontSize: 12.5,
               height: 1.6,
-              color: Color(0xFF374151),
+              color: AppColors.ink,
             ),
           ),
         ),
@@ -1161,7 +1134,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1174,7 +1147,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -1208,9 +1181,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF7FAF7),
+                color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE1ECE3)),
+                border: Border.all(color: AppColors.line),
               ),
               child: Text(
                 _isStreaming
@@ -1219,7 +1192,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 style: const TextStyle(
                   fontSize: 13,
                   height: 1.6,
-                  color: Color(0xFF4B5563),
+                  color: AppColors.inkSoft,
                 ),
               ),
             )
@@ -1235,7 +1208,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF6B7280),
+                color: AppColors.inkSoft,
               ),
             ),
         ],
@@ -1256,7 +1229,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1266,7 +1239,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF111827),
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 10),
@@ -1281,7 +1254,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                           (item.detail.isNotEmpty ? ' (${item.detail})' : ''),
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF374151),
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -1290,7 +1263,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFC73535),
+                      color: AppColors.danger,
                     ),
                   ),
                 ],
@@ -1343,7 +1316,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF5E6),
+                color: AppColors.amberSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -1352,7 +1325,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                   const Icon(
                     Icons.warning_amber_rounded,
                     size: 18,
-                    color: Color(0xFF995309),
+                    color: AppColors.amber,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -1361,7 +1334,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.5,
-                        color: Color(0xFF844609),
+                        color: AppColors.amber,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1392,9 +1365,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1404,7 +1377,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               const Icon(
                 Icons.info_outline,
                 size: 14,
-                color: Color(0xFF9CA3AF),
+                color: AppColors.inkFaint,
               ),
               const SizedBox(width: 6),
               Text(
@@ -1412,7 +1385,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF9CA3AF),
+                  color: AppColors.inkFaint,
                 ),
               ),
             ],
@@ -1440,8 +1413,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         title: Text(l10n.analysis_resultTitle),
-        backgroundColor: const Color(0xFFF8FBF8),
-        foregroundColor: const Color(0xFF163020),
+        backgroundColor: AppColors.pageBg,
+        foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -1451,7 +1424,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           if (_isStreaming)
             const LinearProgressIndicator(
               minHeight: 2,
-              color: Color(0xFF2F7D32),
+              color: AppColors.primary,
             ),
           Expanded(
             child: ListView(

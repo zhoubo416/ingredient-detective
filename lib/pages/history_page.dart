@@ -8,6 +8,7 @@ import '../models/analysis_history_item.dart';
 import '../models/meal.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
+import '../theme/analysis_tone.dart';
 import '../theme/app_style.dart';
 import '../widgets/daily_intake.dart';
 import '../widgets/login_prompt.dart';
@@ -182,36 +183,6 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
     }
   }
 
-  ({Color color, Color softColor, String label}) _scoreTone(double score) {
-    final l10n = AppLocalizations.of(context);
-    if (score >= 8) {
-      return (
-        color: const Color(0xFF1B8A5A),
-        softColor: const Color(0xFFEAF8F1),
-        label: l10n.analysis_scoreExcellent,
-      );
-    }
-    if (score >= 6) {
-      return (
-        color: const Color(0xFFD68C00),
-        softColor: const Color(0xFFFFF4DA),
-        label: l10n.analysis_scoreGood,
-      );
-    }
-    if (score >= 4) {
-      return (
-        color: const Color(0xFFE56B00),
-        softColor: const Color(0xFFFFEBDD),
-        label: l10n.analysis_scoreFair,
-      );
-    }
-    return (
-      color: const Color(0xFFC73535),
-      softColor: const Color(0xFFFEEBEC),
-      label: l10n.analysis_scorePoor,
-    );
-  }
-
   String _sourceLabel(String sourceType) {
     final l10n = AppLocalizations.of(context);
     switch (sourceType) {
@@ -256,7 +227,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppDecorations.softPanel(radius: 22),
+      decoration: AppDecorations.card(radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -305,7 +276,6 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                   label: Text(entry.value),
                   showCheckmark: false,
                   selected: _filter == entry.key,
-                  selectedColor: AppColors.primarySoft,
                   labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                   onSelected: (_) => setState(() => _filter = entry.key),
                 ),
@@ -505,7 +475,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE1EDE1)),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         children: [
@@ -513,13 +483,13 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF8F1),
+              color: AppColors.primaryPale,
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(
               Icons.history_rounded,
               size: 36,
-              color: Color(0xFF2F7D32),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 18),
@@ -530,7 +500,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1F2937),
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 10),
@@ -540,7 +510,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
             style: TextStyle(
               fontSize: 13,
               height: 1.7,
-              color: Color(0xFF6B7280),
+              color: AppColors.inkSoft,
             ),
           ),
         ],
@@ -555,7 +525,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
       background: Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFC73535),
+          color: AppColors.danger,
           borderRadius: BorderRadius.circular(24),
         ),
         alignment: Alignment.centerRight,
@@ -578,7 +548,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                   FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFC73535),
+                      backgroundColor: AppColors.danger,
                     ),
                     child: Text(AppLocalizations.of(context).history_delete),
                   ),
@@ -599,7 +569,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
   }
 
   Widget _ingredientCard(AnalysisHistoryItem item) {
-    final tone = _scoreTone(item.healthScore);
+    final tone = scoreTone(AppLocalizations.of(context), item.healthScore);
     final progressValue = (item.healthScore.clamp(0, 10) / 10).toDouble();
     return InkWell(
       onTap: () {
@@ -665,7 +635,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F6F4),
+                      color: AppColors.surfaceMuted,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -673,14 +643,14 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF4B5563),
+                        color: AppColors.inkSoft,
                       ),
                     ),
                   ),
                   const Spacer(),
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0xFF9CA3AF),
+                    color: AppColors.inkFaint,
                   ),
                 ],
               ),
@@ -692,7 +662,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -703,7 +673,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                 style: const TextStyle(
                   fontSize: 13,
                   height: 1.6,
-                  color: Color(0xFF6B7280),
+                  color: AppColors.inkSoft,
                 ),
               ),
               const SizedBox(height: 14),
@@ -712,7 +682,7 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
                 child: LinearProgressIndicator(
                   minHeight: 6,
                   value: progressValue,
-                  backgroundColor: const Color(0xFFE5E7EB),
+                  backgroundColor: AppColors.line,
                   valueColor: AlwaysStoppedAnimation<Color>(tone.color),
                 ),
               ),
@@ -744,20 +714,20 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F8F7),
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: const Color(0xFF6B7280)),
+          Icon(icon, size: 14, color: AppColors.inkSoft),
           const SizedBox(width: 6),
           Text(
             text,
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF374151),
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -769,14 +739,14 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        backgroundColor: Color(0xFFF4F8F4),
+        backgroundColor: AppColors.pageBg,
         body: _HistoryLoadingScaffold(),
       );
     }
 
     if (!_isSignedIn) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF4F8F4),
+        backgroundColor: AppColors.pageBg,
         body: LoginPrompt(
           icon: Icons.history_rounded,
           title: AppLocalizations.of(context).history_loginPrompt,
@@ -788,9 +758,9 @@ class HistoryPageState extends State<HistoryPage> with WidgetsBindingObserver {
 
     final visible = _visible;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F4),
+      backgroundColor: AppColors.pageBg,
       body: RefreshIndicator(
-        color: const Color(0xFF2F7D32),
+        color: AppColors.primary,
         onRefresh: _loadHistory,
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -868,7 +838,7 @@ class _HistoryLoadingScaffold extends StatelessWidget {
             height: 26,
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              color: Color(0xFF2F7D32),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 14),
@@ -877,7 +847,7 @@ class _HistoryLoadingScaffold extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF4B5563),
+              color: AppColors.inkSoft,
             ),
           ),
         ],

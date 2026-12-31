@@ -401,14 +401,17 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                     children: [
                       Text(
                         initialMessage,
-                        style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                        style: TextStyle(
+                          color: AppColors.inkSoft,
+                          fontSize: 13,
+                        ),
                       ),
                       if (_lastFailedImageName != null) ...[
                         const SizedBox(height: 8),
                         Text(
                           '${AppLocalizations.of(context).camera_imagePrefix}$_lastFailedImageName',
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: AppColors.inkSoft,
                             fontSize: 12,
                           ),
                         ),
@@ -442,7 +445,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                         Text(
                           dialogError!,
                           style: TextStyle(
-                            color: Colors.red[700],
+                            color: AppColors.danger,
                             fontSize: 13,
                           ),
                         ),
@@ -499,7 +502,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x1217301A),
+                  color: Color(0x12102752),
                   blurRadius: 20,
                   offset: Offset(0, 8),
                 ),
@@ -509,7 +512,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
               mainAxisSize: MainAxisSize.min,
               children: [
                 LoadingAnimationWidget.threeRotatingDots(
-                  color: const Color(0xFF2F7D32),
+                  color: AppColors.primary,
                   size: 42,
                 ),
                 const SizedBox(height: 12),
@@ -518,7 +521,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: AppColors.ink,
                   ),
                 ),
               ],
@@ -532,6 +535,18 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   Widget _buildActionsSection({required double heroHeight}) {
     final l10n = AppLocalizations.of(context);
     final usage = _usage;
+    final actionColor = _meal ? AppColors.panelStart : AppColors.accent;
+    final onAction = _meal ? Colors.white : AppColors.ink;
+    final secondaryStyle = OutlinedButton.styleFrom(
+      foregroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryPale,
+      side: const BorderSide(color: AppColors.primarySoft),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
     final quotaText = !_isSignedIn
         ? ''
         : usage == null
@@ -540,7 +555,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: AppDecorations.softPanel(radius: 24),
+      decoration: AppDecorations.card(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -598,9 +613,12 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               textStyle: Theme.of(context).textTheme.labelMedium,
               side: const BorderSide(color: AppColors.line),
-              selectedBackgroundColor: AppColors.primary,
-              selectedForegroundColor: Colors.white,
-              backgroundColor: Colors.white,
+              selectedBackgroundColor: _meal
+                  ? AppColors.accent
+                  : AppColors.primary,
+              selectedForegroundColor: _meal ? AppColors.ink : Colors.white,
+              backgroundColor: AppColors.surfaceMuted,
+              foregroundColor: AppColors.inkSoft,
             ),
             selected: {_meal},
             onSelectionChanged: _selectMode,
@@ -618,12 +636,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 child: Ink(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFF6FCF7), Color(0xFFE2F1E4)],
-                    ),
-                    border: Border.all(color: const Color(0xFFCFE4D2)),
+                    gradient: _meal
+                        ? AppDecorations.mealGradient
+                        : AppDecorations.panelGradient,
                   ),
                   padding: const EdgeInsets.symmetric(
                     vertical: 12,
@@ -632,27 +647,24 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 74,
-                        height: 74,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x142F7D32),
-                              blurRadius: 16,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          _meal
-                              ? Icons.restaurant_rounded
-                              : Icons.camera_alt_rounded,
-                          size: 38,
-                          color: AppColors.primary,
-                        ),
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(
+                            Icons.crop_free_rounded,
+                            size: 74,
+                            color: _meal
+                                ? AppColors.primary
+                                : AppColors.primarySoft,
+                          ),
+                          Icon(
+                            _meal
+                                ? Icons.restaurant_rounded
+                                : Icons.camera_alt_rounded,
+                            size: 38,
+                            color: actionColor,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -662,10 +674,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                             ? context.strings.camera_selectLabel
                             : l10n.home_scanButton,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.ink,
+                          color: _meal ? AppColors.ink : Colors.white,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -678,10 +690,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           height: 1.4,
-                          color: AppColors.inkSoft,
+                          color: _meal ? AppColors.ink : AppColors.primarySoft,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -691,7 +703,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: actionColor,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -700,10 +712,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                               : _meal
                               ? context.strings.camera_takeMeal
                               : l10n.camera_recommended,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: onAction,
                           ),
                         ),
                       ),
@@ -728,18 +740,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                           size: 17,
                         ),
                         label: Text(l10n.camera_fromGallery),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.ink,
-                          backgroundColor: Colors.white.withValues(alpha: 0.8),
-                          side: const BorderSide(color: AppColors.line),
-                          textStyle: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
+                        style: secondaryStyle,
                       ),
                     ),
                   ),
@@ -757,18 +758,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                         },
                         icon: const Icon(Icons.edit_note_rounded, size: 17),
                         label: Text(l10n.home_inputButton),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.inkSoft,
-                          backgroundColor: Colors.white.withValues(alpha: 0.6),
-                          side: const BorderSide(color: AppColors.line),
-                          textStyle: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
+                        style: secondaryStyle,
                       ),
                     ),
                   ),
@@ -818,7 +808,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     final trial = _trial;
     if (trial == null) return const SizedBox.shrink();
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F4),
+      backgroundColor: AppColors.pageBg,
       body: Stack(
         children: [
           SafeArea(

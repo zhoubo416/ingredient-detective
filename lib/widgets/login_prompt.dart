@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
+import '../theme/app_style.dart';
 
 class LoginPrompt extends StatelessWidget {
   const LoginPrompt({
@@ -24,7 +26,7 @@ class LoginPrompt extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFDEE9E0)),
+            border: Border.all(color: AppColors.line),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -33,10 +35,10 @@ class LoginPrompt extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF8F1),
+                  color: AppColors.accent,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(icon, size: 36, color: const Color(0xFF2F7D32)),
+                child: Icon(icon, size: 36, color: AppColors.panelStart),
               ),
               const SizedBox(height: 18),
               Text(
@@ -45,7 +47,7 @@ class LoginPrompt extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2937),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 10),
@@ -55,7 +57,7 @@ class LoginPrompt extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   height: 1.7,
-                  color: Color(0xFF6B7280),
+                  color: AppColors.inkSoft,
                 ),
               ),
               const SizedBox(height: 24),
@@ -64,7 +66,7 @@ class LoginPrompt extends StatelessWidget {
                 icon: const Icon(Icons.login_rounded, size: 18),
                 label: Text(AppLocalizations.of(context).history_loginButton),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF2F7D32),
+                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
                     vertical: 14,

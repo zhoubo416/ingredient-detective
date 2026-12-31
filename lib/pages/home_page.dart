@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_style.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/app_update_dialog.dart';
 import 'camera_page.dart';
 import 'card_game_page.dart';
@@ -126,40 +127,42 @@ class _HomePageState extends State<HomePage> {
       },
       extended: true,
       backgroundColor: Colors.white,
-      indicatorColor: AppColors.primarySoft,
-      selectedIconTheme: const IconThemeData(color: AppColors.primary),
-      selectedLabelTextStyle: const TextStyle(
+      indicatorColor: AppColors.accent,
+      selectedIconTheme: const IconThemeData(color: AppColors.ink),
+      unselectedIconTheme: const IconThemeData(color: AppColors.inkSoft),
+      selectedLabelTextStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,
         color: AppColors.primary,
       ),
-      unselectedLabelTextStyle: const TextStyle(color: AppColors.inkSoft),
+      unselectedLabelTextStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: AppColors.inkSoft),
       leading: Padding(
         padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF2F8F2),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFE2EDE2)),
-          ),
+          decoration: AppDecorations.panel(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.eco_rounded, color: Color(0xFF2F7D32)),
+              const AppLogo(size: 40),
               const SizedBox(height: 10),
               Text(
                 AppLocalizations.of(context).home_title,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 AppLocalizations.of(context).home_tagline,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.primarySoft,
+                ),
               ),
             ],
           ),
@@ -210,12 +213,20 @@ class _HomePageState extends State<HomePage> {
         final isWide = constraints.maxWidth >= 1024;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF4F8F4),
+          backgroundColor: AppColors.pageBg,
           appBar: AppBar(
             centerTitle: false,
             toolbarHeight: 58,
             titleSpacing: 16,
-            title: _buildAppBarTitle(),
+            title: isWide
+                ? _buildAppBarTitle()
+                : Row(
+                    children: [
+                      const AppLogo(size: 36),
+                      const SizedBox(width: 10),
+                      Expanded(child: _buildAppBarTitle()),
+                    ],
+                  ),
             actions: isWide
                 ? null
                 : [
@@ -235,10 +246,10 @@ class _HomePageState extends State<HomePage> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: const Color(0xFFDEE9E0)),
+                        border: Border.all(color: AppColors.line),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x0A17301A),
+                            color: Color(0x0A102752),
                             blurRadius: 22,
                             offset: Offset(0, 10),
                           ),
@@ -269,8 +280,6 @@ class _HomePageState extends State<HomePage> {
                     if (index == 2) _cardGameKey.currentState?.refresh();
                   },
                   height: 66,
-                  backgroundColor: Colors.white,
-                  indicatorColor: AppColors.primarySoft,
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                   destinations: [
                     NavigationDestination(

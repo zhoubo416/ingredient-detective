@@ -33,9 +33,7 @@ async function handleSignOut() {
     <header class="site-header">
       <UContainer class="flex items-center justify-between gap-4 py-3">
         <NuxtLink class="flex items-center gap-3" to="/">
-          <div class="brand-badge">
-            配
-          </div>
+          <img class="brand-badge" src="/apple-touch-icon.png" width="36" height="36" alt="">
           <div class="space-y-0.5">
             <p class="text-[11px] font-medium tracking-[0.08em] text-slate-500">Ingredient Detective</p>
             <p class="text-sm font-semibold text-slate-900">{{ $t('home.title') }}</p>

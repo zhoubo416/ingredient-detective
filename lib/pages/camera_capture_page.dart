@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
+import '../theme/app_style.dart';
 
 class CameraCapturePage extends StatefulWidget {
   final bool meal;
@@ -183,7 +184,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
+                  color: AppColors.ink.withValues(alpha: 0.78),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -270,7 +271,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: AppColors.ink.withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
@@ -327,7 +328,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                                       decoration: BoxDecoration(
                                         color: _isCapturing
                                             ? Colors.white54
-                                            : Colors.white,
+                                            : AppColors.accent,
                                         shape: BoxShape.circle,
                                       ),
                                     ),

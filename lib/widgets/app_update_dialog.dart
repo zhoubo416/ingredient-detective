@@ -139,7 +139,7 @@ class _DownloadProgressDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.surfaceMuted,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       content: ValueListenableBuilder<double>(
         valueListenable: progress,
@@ -203,7 +203,7 @@ class _UpdateDialog extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 420),
         decoration: BoxDecoration(
-          color: AppColors.pageBg,
+          color: AppColors.surfaceMuted,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -223,7 +223,7 @@ class _UpdateDialog extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.system_update_alt_rounded,
-                      color: AppColors.goldSoft,
+                      color: AppColors.accentSoft,
                       size: 22,
                     ),
                   ),
@@ -247,7 +247,7 @@ class _UpdateDialog extends StatelessWidget {
                               : '$currentVersion → ${release.version}',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.65),
+                            color: AppColors.primarySoft,
                           ),
                         ),
                       ],

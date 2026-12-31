@@ -176,9 +176,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFC73535),
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: Text(AppLocalizations.of(ctx).profile_signOutConfirm),
           ),
         ],
@@ -203,9 +201,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFC73535),
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
@@ -227,9 +223,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFC73535),
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: Text(AppLocalizations.of(ctx).profile_deleteAccountConfirm),
           ),
         ],
@@ -446,7 +440,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: 8),
                   Text(
                     l10n.profile_healthNote,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                    style: TextStyle(color: AppColors.inkSoft, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   CheckboxListTile(
@@ -462,7 +456,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     title: Text(
                       l10n.profile_healthConsent,
                       style: TextStyle(
-                        color: Colors.grey[700],
+                        color: AppColors.inkSoft,
                         fontSize: 12,
                         height: 1.5,
                       ),
@@ -472,7 +466,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     Text(
                       consentError!,
                       style: const TextStyle(
-                        color: Color(0xFFC73535),
+                        color: AppColors.danger,
                         fontSize: 12,
                       ),
                     ),
@@ -526,9 +520,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 _saveSettings();
                 Navigator.pop(context);
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2F7D32),
-              ),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
               child: Text(l10n.profile_save),
             ),
           ],
@@ -541,7 +533,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: AppDecorations.softPanel(radius: 24),
+      decoration: AppDecorations.panel(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -551,14 +543,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDFF1E0),
+                  color: AppColors.accent,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: const Color(0xFFCBE0CE)),
                 ),
                 child: const Icon(
                   Icons.person_rounded,
                   size: 32,
-                  color: Color(0xFF163020),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(width: 14),
@@ -573,7 +564,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -581,7 +572,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       _authService.currentEmail ?? l10n.profile_loggedInUser,
                       style: const TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.inkSoft,
+                        color: AppColors.primarySoft,
                       ),
                     ),
                   ],
@@ -597,7 +588,7 @@ class _ProfilePageState extends State<ProfilePage> {
             style: const TextStyle(
               fontSize: 11.5,
               height: 1.5,
-              color: AppColors.inkSoft,
+              color: AppColors.primarySoft,
             ),
           ),
           const SizedBox(height: 14),
@@ -605,8 +596,7 @@ class _ProfilePageState extends State<ProfilePage> {
             onPressed: _showProfileEditDialog,
             style: FilledButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.line),
+              foregroundColor: AppColors.panelStart,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -638,16 +628,16 @@ class _ProfilePageState extends State<ProfilePage> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6FAF6),
+              color: AppColors.surfaceMuted,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE1EDE1)),
+              border: Border.all(color: AppColors.line),
             ),
             child: Text(
               _healthSummary(),
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.7,
-                color: Color(0xFF374151),
+                color: AppColors.ink,
               ),
             ),
           ),
@@ -664,7 +654,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF8F1),
+                        color: AppColors.primaryPale,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -672,7 +662,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -688,20 +678,12 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildStatsCard() {
     final l10n = AppLocalizations.of(context);
     final stats = [
-      (
-        l10n.profile_analysisCount,
-        _analysisCount.toString(),
-        const Color(0xFF2F7D32),
-      ),
-      (
-        l10n.profile_healthyFood,
-        _healthyFoodCount.toString(),
-        const Color(0xFF1B8A5A),
-      ),
+      (l10n.profile_analysisCount, _analysisCount.toString(), AppColors.info),
+      (l10n.profile_healthyFood, _healthyFoodCount.toString(), AppColors.safe),
       (
         l10n.profile_attentionFood,
         _attentionFoodCount.toString(),
-        const Color(0xFFC73535),
+        AppColors.danger,
       ),
     ];
 
@@ -756,7 +738,7 @@ class _ProfilePageState extends State<ProfilePage> {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF6B7280),
+              color: AppColors.inkSoft,
             ),
             textAlign: TextAlign.center,
           ),
@@ -814,7 +796,7 @@ class _ProfilePageState extends State<ProfilePage> {
     Widget? trailing,
     bool danger = false,
   }) {
-    final accent = danger ? const Color(0xFFC73535) : const Color(0xFF2F7D32);
+    final accent = danger ? AppColors.danger : AppColors.primary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -848,7 +830,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -857,7 +839,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: const TextStyle(
                         fontSize: 12,
                         height: 1.5,
-                        color: Color(0xFF6B7280),
+                        color: AppColors.inkSoft,
                       ),
                     ),
                   ],
@@ -866,7 +848,7 @@ class _ProfilePageState extends State<ProfilePage> {
               trailing ??
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: danger ? const Color(0xFFC73535) : Colors.grey[500],
+                    color: danger ? AppColors.danger : AppColors.inkFaint,
                   ),
             ],
           ),
@@ -933,7 +915,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       selected: isSelected,
       trailing: isSelected
-          ? const Icon(Icons.check_circle, color: Color(0xFF2F7D32))
+          ? const Icon(Icons.check_circle, color: AppColors.primary)
           : null,
       onTap: () => _selectLanguage(locale),
     );
@@ -991,7 +973,7 @@ class _ProfilePageState extends State<ProfilePage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFDEE9E0)),
+          border: Border.all(color: AppColors.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1000,13 +982,13 @@ class _ProfilePageState extends State<ProfilePage> {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF8F1),
+                color: AppColors.accent,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: const Icon(
                 Icons.person_outline,
                 size: 36,
-                color: Color(0xFF2F7D32),
+                color: AppColors.panelStart,
               ),
             ),
             const SizedBox(height: 18),
@@ -1015,7 +997,7 @@ class _ProfilePageState extends State<ProfilePage> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1F2937),
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 10),
@@ -1025,7 +1007,7 @@ class _ProfilePageState extends State<ProfilePage> {
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.7,
-                color: Color(0xFF6B7280),
+                color: AppColors.inkSoft,
               ),
             ),
             const SizedBox(height: 24),
@@ -1034,7 +1016,7 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: const Icon(Icons.login_rounded, size: 18),
               label: Text(l10n.profile_loginButton),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2F7D32),
+                backgroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 28,
                   vertical: 14,
@@ -1062,13 +1044,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!_isSignedIn) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF4F8F4),
+        backgroundColor: AppColors.pageBg,
         body: Center(child: SingleChildScrollView(child: _buildLoginPrompt())),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F4),
+      backgroundColor: AppColors.pageBg,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 1080;
@@ -1122,7 +1104,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEAF8F1),
+                                color: AppColors.primaryPale,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -1130,7 +1112,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1B5E20),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),

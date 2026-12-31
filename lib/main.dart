@@ -35,24 +35,7 @@ class MyApp extends StatelessWidget {
       builder: (context, _) {
         return MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context).home_title,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-            useMaterial3: true,
-            scaffoldBackgroundColor: AppColors.pageBg,
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFFF8FBF8),
-              foregroundColor: AppColors.ink,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              surfaceTintColor: Colors.transparent,
-              centerTitle: false,
-            ),
-            navigationBarTheme: const NavigationBarThemeData(
-              backgroundColor: Colors.white,
-              indicatorColor: AppColors.primarySoft,
-              surfaceTintColor: Colors.transparent,
-            ),
-          ),
+          theme: AppTheme.light(),
           locale: localeProvider.currentLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [

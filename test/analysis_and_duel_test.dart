@@ -46,9 +46,7 @@ const result = {
 };
 
 Widget app(Widget page) => MaterialApp(
-  theme: ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-  ),
+  theme: AppTheme.light(),
   locale: const Locale('zh'),
   supportedLocales: AppLocalizations.supportedLocales,
   localizationsDelegates: AppLocalizations.localizationsDelegates,

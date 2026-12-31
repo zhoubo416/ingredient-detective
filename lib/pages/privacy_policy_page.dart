@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../l10n/strings.dart';
+import '../theme/app_style.dart';
 
 class PrivacyPolicyPage extends StatefulWidget {
   const PrivacyPolicyPage({super.key});
@@ -55,7 +56,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.strings.login_privacyPolicy),
-        backgroundColor: Colors.green,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: _buildContent(),
@@ -81,12 +82,12 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error, size: 48, color: Colors.red),
+            const Icon(Icons.error, size: 48, color: AppColors.danger),
             const SizedBox(height: 16),
             Text(
               _errorMessage,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
+              style: const TextStyle(color: AppColors.danger),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -113,11 +114,11 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
           'h1': Style(
             fontSize: FontSize(20),
             fontWeight: FontWeight.bold,
-            color: Colors.green[800],
+            color: AppColors.panelStart,
           ),
           'h2': Style(fontSize: FontSize(18), fontWeight: FontWeight.bold),
           'a': Style(
-            color: Colors.green[700],
+            color: AppColors.primary,
             textDecoration: TextDecoration.underline,
           ),
         },

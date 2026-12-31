@@ -200,7 +200,7 @@ class _MealPageState extends State<MealPage> {
                       ),
                     if (_photo != null) ...[
                       Container(
-                        decoration: AppDecorations.softPanel(),
+                        decoration: AppDecorations.mealPanel(),
                         padding: const EdgeInsets.all(18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,7 +439,7 @@ class _MealResultState extends State<MealResult> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            decoration: AppDecorations.softPanel(),
+            decoration: AppDecorations.mealPanel(),
             padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,7 +465,7 @@ class _MealResultState extends State<MealResult> {
                   style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.panelStart,
                   ),
                 ),
                 Text(
@@ -512,6 +512,7 @@ class _MealResultState extends State<MealResult> {
                 ],
                 if (meal.id != null)
                   SwitchListTile.adaptive(
+                    activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       context.strings.meal_include,
@@ -560,7 +561,6 @@ class _MealResultState extends State<MealResult> {
                       ChoiceChip(
                         label: Text(entry.value),
                         selected: _portion == entry.key,
-                        selectedColor: AppColors.primarySoft,
                         onSelected: (_) => _change(() {
                           _portion = entry.key;
                           for (final item in items) {
@@ -699,7 +699,6 @@ class _MealPicker extends StatelessWidget {
       for (final type in MealType.values)
         ChoiceChip(
           showCheckmark: false,
-          selectedColor: AppColors.primarySoft,
           label: Text(type.label(context.strings)),
           selected: type == value,
           onSelected: onChanged == null ? null : (_) => onChanged!(type),

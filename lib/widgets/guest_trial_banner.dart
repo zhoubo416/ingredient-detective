@@ -19,9 +19,9 @@ class GuestTrialBanner extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0FDF4),
+          color: AppColors.primaryPale,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFBBF7D0)),
+          border: Border.all(color: AppColors.primarySoft),
         ),
         child: Row(
           children: [
@@ -32,7 +32,7 @@ class GuestTrialBanner extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              flex: 2,
+              flex: 5,
               child: Text(
                 used
                     ? context.strings.camera_loginPrompt
@@ -40,13 +40,21 @@ class GuestTrialBanner extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF166534),
+                  color: AppColors.panelStart,
                 ),
               ),
             ),
             const SizedBox(width: 6),
             Flexible(
+              flex: 2,
               child: TextButton(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 onPressed: () => Navigator.of(context).push<bool>(
                   MaterialPageRoute(builder: (_) => const LoginPage()),
                 ),

@@ -5,6 +5,8 @@ import '../config/api_config.dart';
 import '../l10n/app_localizations.dart';
 import '../models/auth_feedback.dart';
 import '../services/auth_service.dart';
+import '../theme/app_style.dart';
+import '../widgets/app_logo.dart';
 import 'home_page.dart';
 import 'privacy_policy_page.dart';
 import 'terms_of_service_page.dart';
@@ -122,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
     final isConfigured = ApiConfig.isBackendConfigured;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7F2),
+      backgroundColor: AppColors.pageBg,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -146,19 +148,17 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 40),
                       Row(
                         children: [
-                          Icon(
-                            Icons.restaurant_menu,
-                            size: 32,
-                            color: Colors.green[800],
-                          ),
+                          const AppLogo(size: 44),
                           const SizedBox(width: 12),
-                          Text(
-                            AppLocalizations.of(context).home_title,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green[800],
-                                ),
+                          Flexible(
+                            child: Text(
+                              AppLocalizations.of(context).home_title,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.panelStart,
+                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -167,23 +167,26 @@ class _LoginPageState extends State<LoginPage> {
                         _isSignUp
                             ? AppLocalizations.of(context).login_subtitleSignUp
                             : AppLocalizations.of(context).login_subtitleSignIn,
-                        style: TextStyle(color: Colors.grey[700], fontSize: 16),
+                        style: TextStyle(
+                          color: AppColors.inkSoft,
+                          fontSize: 16,
+                        ),
                       ),
                       const SizedBox(height: 32),
                       Row(
                         children: [
-                          Expanded(child: Divider(color: Colors.grey[300])),
+                          Expanded(child: Divider(color: AppColors.line)),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text(
                               AppLocalizations.of(context).login_emailLogin,
                               style: TextStyle(
-                                color: Colors.grey[500],
+                                color: AppColors.inkFaint,
                                 fontSize: 12,
                               ),
                             ),
                           ),
-                          Expanded(child: Divider(color: Colors.grey[300])),
+                          Expanded(child: Divider(color: AppColors.line)),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -321,7 +324,7 @@ class _LoginPageState extends State<LoginPage> {
                                       context,
                                     ).login_forgotPassword,
                                     style: TextStyle(
-                                      color: Colors.grey[600],
+                                      color: AppColors.inkSoft,
                                       fontSize: 13,
                                     ),
                                   ),
@@ -332,14 +335,16 @@ class _LoginPageState extends State<LoginPage> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.red[50],
+                                  color: AppColors.dangerSoft,
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: Colors.red[200]!),
+                                  border: Border.all(
+                                    color: AppColors.dangerLine,
+                                  ),
                                 ),
                                 child: Text(
                                   _message!,
                                   style: TextStyle(
-                                    color: Colors.red[700],
+                                    color: AppColors.danger,
                                     fontSize: 13,
                                   ),
                                 ),
@@ -351,9 +356,6 @@ class _LoginPageState extends State<LoginPage> {
                                   ? null
                                   : _submit,
                               style: FilledButton.styleFrom(
-                                backgroundColor: _isSignUp
-                                    ? Colors.green[600]
-                                    : Colors.green[700],
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,
                                 ),
@@ -403,7 +405,7 @@ class _LoginPageState extends State<LoginPage> {
                                       : AppLocalizations.of(
                                           context,
                                         ).login_toggleSignUp,
-                                  style: TextStyle(color: Colors.green[700]),
+                                  style: TextStyle(color: AppColors.primary),
                                 ),
                               ),
                             ),
@@ -418,7 +420,7 @@ class _LoginPageState extends State<LoginPage> {
                                     ).login_agreementSignIn,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Colors.grey[500],
+                                color: AppColors.inkFaint,
                                 fontSize: 12,
                               ),
                             ),
@@ -445,7 +447,7 @@ class _LoginPageState extends State<LoginPage> {
                                 Text(
                                   AppLocalizations.of(context).login_and,
                                   style: const TextStyle(
-                                    color: Colors.grey,
+                                    color: AppColors.inkFaint,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -485,7 +487,7 @@ class _LoginPageState extends State<LoginPage> {
                                 AppLocalizations.of(context).login_icp,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: Colors.grey[400],
+                                  color: AppColors.inkFaint,
                                   fontSize: 11,
                                 ),
                               ),

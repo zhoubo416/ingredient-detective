@@ -342,7 +342,7 @@ class StoreFrame extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(44),
                     child: ColoredBox(
-                      color: const Color(0xfff8fbf8),
+                      color: AppColors.pageBg,
                       child: Column(
                         children: [
                           Directionality(
@@ -487,21 +487,10 @@ void main() {
       final painter = GlobalKey();
       await tester.binding.setSurfaceSize(const Size(440, 957));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final theme = ThemeData(
+      final theme = AppTheme.light(
         platform: TargetPlatform.iOS,
-        useMaterial3: true,
         fontFamily: 'Display',
         fontFamilyFallback: fallback,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.pageBg,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xfff8fbf8),
-          foregroundColor: AppColors.ink,
-          centerTitle: false,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-        ),
       );
       for (final (i, kind) in pages.indexed) {
         await tester.pumpWidget(const SizedBox.shrink());

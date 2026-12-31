@@ -4,8 +4,8 @@
   "description": "AI智能分析食品成分安全与营养价值。",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#10b981",
+  "background_color": "#EAF1FC",
+  "theme_color": "#102752",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

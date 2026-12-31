@@ -216,7 +216,7 @@ class CardGamePageState extends State<CardGamePage>
     if (_needLogin || !_service.isSignedIn) {
       final l10n = AppLocalizations.of(context);
       return Scaffold(
-        backgroundColor: const Color(0xFFF4F8F4),
+        backgroundColor: AppColors.pageBg,
         body: LoginPrompt(
           icon: Icons.style_rounded,
           title: l10n.duel_loginPrompt,
@@ -265,7 +265,7 @@ class CardGamePageState extends State<CardGamePage>
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       padding: const EdgeInsets.all(16),
-      decoration: AppDecorations.softPanel(),
+      decoration: AppDecorations.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -281,18 +281,20 @@ class CardGamePageState extends State<CardGamePage>
                       children: [
                         const Icon(
                           Icons.toll_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.accent,
                           size: 19,
                         ),
                         Text(
                           context.strings.duel_points,
-                          style: AppText.sectionTitle,
+                          style: AppText.sectionTitle.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                         Text(
                           '${profile.points}',
                           style: AppText.pageTitle.copyWith(
                             fontSize: 22,
-                            color: AppColors.primary,
+                            color: AppColors.accent,
                           ),
                         ),
                       ],
@@ -304,7 +306,7 @@ class CardGamePageState extends State<CardGamePage>
                         profile.losses,
                         profile.wins,
                       ),
-                      style: AppText.body,
+                      style: AppText.panelBody,
                     ),
                   ],
                 ),
@@ -315,7 +317,8 @@ class CardGamePageState extends State<CardGamePage>
                 icon: const Icon(Icons.redeem_rounded, size: 16),
                 label: Text(context.strings.duel_redeem),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.ink,
                   padding: const EdgeInsets.symmetric(horizontal: 13),
                   textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontSize: 12,
@@ -353,12 +356,15 @@ class CardGamePageState extends State<CardGamePage>
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-        decoration: AppDecorations.softChip(),
+        decoration: AppDecorations.ghost(radius: 10),
         child: Column(
           children: [
-            Text(label, style: AppText.body.copyWith(fontSize: 11)),
+            Text(label, style: AppText.panelBody.copyWith(fontSize: 11)),
             const SizedBox(height: 2),
-            Text(value, style: AppText.sectionTitle),
+            Text(
+              value,
+              style: AppText.sectionTitle.copyWith(color: Colors.white),
+            ),
           ],
         ),
       ),
@@ -370,18 +376,18 @@ class CardGamePageState extends State<CardGamePage>
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4E5),
+        color: AppColors.amberSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0D7AE)),
+        border: Border.all(color: AppColors.accentSoft),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 16, color: Color(0xFF9A6B1F)),
+          const Icon(Icons.info_outline, size: 16, color: AppColors.amber),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               _friendlyError(_error!),
-              style: const TextStyle(fontSize: 11, color: Color(0xFF7A5618)),
+              style: const TextStyle(fontSize: 11, color: AppColors.amber),
             ),
           ),
           TextButton(
@@ -404,11 +410,11 @@ class CardGamePageState extends State<CardGamePage>
       decoration: AppDecorations.card(radius: 16),
       child: TabBar(
         controller: _tabs,
-        labelColor: AppColors.primary,
+        labelColor: AppColors.ink,
         unselectedLabelColor: AppColors.inkSoft,
         labelPadding: const EdgeInsets.symmetric(horizontal: 2),
         indicator: BoxDecoration(
-          color: AppColors.primarySoft,
+          color: AppColors.accent,
           borderRadius: BorderRadius.circular(12),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
@@ -513,8 +519,8 @@ class CardGamePageState extends State<CardGamePage>
                           backgroundColor: AppColors.primarySoft,
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           foregroundColor: AppColors.primary,
-                          disabledBackgroundColor: const Color(0xFFEDF1ED),
-                          disabledForegroundColor: const Color(0xFF9AA69C),
+                          disabledBackgroundColor: AppColors.surfaceMuted,
+                          disabledForegroundColor: AppColors.inkFaint,
                           textStyle: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(
                                 fontSize: 12,
@@ -667,7 +673,7 @@ class CardGamePageState extends State<CardGamePage>
               onPressed: () => _cancelListing(listing),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.danger,
-                side: const BorderSide(color: Color(0xFFE6C5C5)),
+                side: const BorderSide(color: AppColors.dangerLine),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 34),
                 textStyle: Theme.of(
@@ -741,7 +747,7 @@ class CardGamePageState extends State<CardGamePage>
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: AppDecorations.card(
-          color: duel.seen ? Colors.white : const Color(0xFFF9FFF9),
+          color: duel.seen ? Colors.white : AppColors.primaryPale,
         ),
         child: Column(
           children: [
@@ -861,7 +867,7 @@ class CardGamePageState extends State<CardGamePage>
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF9A6B1F),
+                    color: AppColors.amber,
                   ),
                 ),
               ],
@@ -1102,7 +1108,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: AppColors.pageBg,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1118,7 +1124,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD5E0D6),
+                    color: AppColors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1324,7 +1330,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
                   size: 16,
-                  color: selected ? AppColors.primary : const Color(0xFFB7C4B9),
+                  color: selected ? AppColors.primary : AppColors.inkFaint,
                 ),
               ],
             ),
@@ -1485,7 +1491,7 @@ class _DuelResultDialog extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF9A6B1F),
+                color: AppColors.amber,
               ),
             ),
             const SizedBox(height: 8),
@@ -1593,7 +1599,7 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: AppColors.pageBg,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1609,7 +1615,7 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD5E0D6),
+                    color: AppColors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1630,7 +1636,7 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                   const Icon(
                     Icons.toll_rounded,
                     size: 16,
-                    color: Color(0xFFB7861E),
+                    color: AppColors.amber,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -1760,7 +1766,7 @@ class _CardDetailSheet extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: AppColors.pageBg,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1776,7 +1782,7 @@ class _CardDetailSheet extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD5E0D6),
+                    color: AppColors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1903,14 +1909,14 @@ class _CardDetailSheet extends StatelessWidget {
                                       vertical: 1,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFEDEFF0),
+                                      color: AppColors.surfaceMuted,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       context.strings.duel_additives,
                                       style: TextStyle(
                                         fontSize: 8,
-                                        color: Color(0xFF6B7280),
+                                        color: AppColors.inkSoft,
                                       ),
                                     ),
                                   ),

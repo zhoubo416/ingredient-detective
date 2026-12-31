@@ -22,13 +22,13 @@ Color rarityColor(String rarity) {
 Color riskColor(String riskLevel) {
   switch (riskLevel) {
     case 'high':
-      return const Color(0xFFD64545);
+      return AppColors.danger;
     case 'caution':
-      return const Color(0xFFE09B2D);
+      return AppColors.caution;
     case 'safe':
-      return const Color(0xFF3E9B6B);
+      return AppColors.safe;
     default:
-      return const Color(0xFF7C8B80);
+      return AppColors.inkFaint;
   }
 }
 
@@ -268,7 +268,7 @@ class DetectiveCard extends StatelessWidget {
                               _stat(
                                 context.strings.duel_harm,
                                 harmValue,
-                                const Color(0xFFB14E30),
+                                AppColors.caution,
                                 scale,
                               ),
                             ],
@@ -354,7 +354,7 @@ class DetectiveCard extends StatelessWidget {
         vertical: 2.5 * scale,
       ),
       decoration: BoxDecoration(
-        color: masked ? AppColors.inkSoft : AppColors.pageBg,
+        color: masked ? AppColors.inkSoft : AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(5 * scale),
       ),
       child: Text(

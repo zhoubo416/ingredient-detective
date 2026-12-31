@@ -19,7 +19,7 @@ export default defineNuxtConfig({
         { name: 'description', content: '配料侦探 - AI智能分析食品成分安全与营养价值。通过拍照识别配料表，快速获得专业的健康评分和个性化建议。关注食品安全，守护全家健康。' },
         { name: 'keywords', content: '食品成分分析,配料表,营养成分,食品安全,AI识别,健康评分,添加剂,食品分析工具,配料识别,健康饮食,食品添加剂查询' },
         { name: 'author', content: '配料侦探' },
-        { name: 'theme-color', content: '#10b981' },
+        { name: 'theme-color', content: '#102752' },
         { name: 'robots', content: 'index, follow' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: '配料侦探' },

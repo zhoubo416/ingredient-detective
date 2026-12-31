@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../services/analysis_stream_client.dart';
 import '../services/backend_api_service.dart';
 import '../services/guest_trial.dart';
+import '../theme/app_style.dart';
 import 'analysis_result_page.dart';
 
 class OcrReviewPage extends StatefulWidget {
@@ -85,10 +86,10 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F4),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         title: Text(l10n.ocr_review_title),
-        backgroundColor: const Color(0xFF2F7D32),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: SafeArea(
@@ -100,16 +101,18 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: AppColors.infoSoft,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFDBEAFE)),
+                  border: Border.all(
+                    color: AppColors.info.withValues(alpha: 0.18),
+                  ),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.info_outline,
                       size: 18,
-                      color: Color(0xFF2563EB),
+                      color: AppColors.info,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -120,7 +123,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.5,
-                          color: Color(0xFF1E40AF),
+                          color: AppColors.info,
                         ),
                       ),
                     ),
@@ -160,7 +163,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
-                  color: Colors.grey[500],
+                  color: AppColors.inkFaint,
                 ),
               ),
               const SizedBox(height: 20),
@@ -169,16 +172,16 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
+                    color: AppColors.dangerSoft,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFECACA)),
+                    border: Border.all(color: AppColors.dangerLine),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.error_outline,
                         size: 16,
-                        color: Color(0xFFDC2626),
+                        color: AppColors.danger,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -186,7 +189,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                           _error!,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF991B1B),
+                            color: AppColors.danger,
                           ),
                         ),
                       ),
@@ -203,14 +206,14 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        side: const BorderSide(color: AppColors.line),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                       child: Text(
                         l10n.ocr_review_back,
-                        style: const TextStyle(color: Color(0xFF374151)),
+                        style: const TextStyle(color: AppColors.ink),
                       ),
                     ),
                   ),
@@ -222,7 +225,7 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
                       icon: const Icon(Icons.auto_awesome),
                       label: Text(l10n.ocr_review_startAnalysis),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2F7D32),
+                        backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
