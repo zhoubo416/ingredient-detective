@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_html/flutter_html.dart';
+import 'package:http/http.dart' as http;
+
 import '../config/api_config.dart';
+import '../l10n/strings.dart';
 
 class TermsOfServicePage extends StatefulWidget {
   const TermsOfServicePage({super.key});
@@ -23,8 +25,11 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
 
   Future<void> _loadTermsOfService() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.backendApiUrl}/api/terms'));
+      final response = await http.get(
+        Uri.parse('${ApiConfig.backendApiUrl}/api/terms'),
+      );
 
+      if (!mounted) return;
       if (response.statusCode == 200) {
         setState(() {
           _htmlContent = response.body;
@@ -32,13 +37,14 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
         });
       } else {
         setState(() {
-          _errorMessage = '无法加载用户协议内容，状态码: ${response.statusCode}';
+          _errorMessage = context.strings.common_loadFailed;
           _isLoading = false;
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _errorMessage = '加载用户协议时出错: $e';
+        _errorMessage = context.strings.common_loadFailed;
         _isLoading = false;
       });
     }
@@ -48,7 +54,7 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('用户协议'),
+        title: Text(context.strings.login_termsOfService),
         backgroundColor: Colors.green,
         foregroundColor: Colors.white,
       ),
@@ -58,13 +64,13 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
 
   Widget _buildContent() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('正在加载用户协议...'),
+            Text(context.strings.common_loading),
           ],
         ),
       );
@@ -91,7 +97,7 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
                 });
                 _loadTermsOfService();
               },
-              child: const Text('重试'),
+              child: Text(context.strings.common_retry),
             ),
           ],
         ),
@@ -103,19 +109,13 @@ class _TermsOfServicePageState extends State<TermsOfServicePage> {
       child: Html(
         data: _htmlContent,
         style: {
-          'body': Style(
-            fontSize: FontSize(14),
-            lineHeight: LineHeight(1.6),
-          ),
+          'body': Style(fontSize: FontSize(14), lineHeight: LineHeight(1.6)),
           'h1': Style(
             fontSize: FontSize(20),
             fontWeight: FontWeight.bold,
             color: Colors.green[800],
           ),
-          'h2': Style(
-            fontSize: FontSize(18),
-            fontWeight: FontWeight.bold,
-          ),
+          'h2': Style(fontSize: FontSize(18), fontWeight: FontWeight.bold),
           'a': Style(
             color: Colors.green[700],
             textDecoration: TextDecoration.underline,

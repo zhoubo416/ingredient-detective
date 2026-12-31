@@ -24,7 +24,7 @@ class AppDecorations {
     colors: [AppColors.panelStart, AppColors.panelEnd],
   );
 
-  /// 深绿主面板：额度、积分、用户信息等焦点区域。
+  /// 深绿面板用于更新提醒等重点内容。
   static BoxDecoration panel({double radius = 22}) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
@@ -48,8 +48,7 @@ class AppDecorations {
     );
   }
 
-  /// 大面积浅色面板：首页操作区、历史概览、个人头部等。
-  /// 深绿只保留给对决页积分卡这类小面积焦点。
+  /// 首页操作区、结果摘要、历史概览、对决积分和个人头部共用。
   static BoxDecoration softPanel({double radius = 22}) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),

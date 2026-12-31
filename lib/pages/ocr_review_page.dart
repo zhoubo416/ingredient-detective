@@ -4,10 +4,12 @@ import 'package:image_picker/image_picker.dart';
 import '../l10n/app_localizations.dart';
 import '../services/analysis_stream_client.dart';
 import '../services/backend_api_service.dart';
+import '../services/guest_trial.dart';
 import 'analysis_result_page.dart';
 
 class OcrReviewPage extends StatefulWidget {
   final OcrResult ocrResult;
+  final GuestTrial? trial;
   final String? productName;
   final Map<String, dynamic>? userHealthProfile;
 
@@ -17,6 +19,7 @@ class OcrReviewPage extends StatefulWidget {
   const OcrReviewPage({
     super.key,
     required this.ocrResult,
+    this.trial,
     this.productName,
     this.userHealthProfile,
     this.sourceImage,
@@ -63,7 +66,10 @@ class _OcrReviewPageState extends State<OcrReviewPage> {
       context,
       MaterialPageRoute(
         builder: (context) => AnalysisResultPage(
+          isGuest: widget.trial != null,
+          allowMint: widget.trial == null,
           streamFactory: () => _streamClient.analyze(
+            trial: widget.trial,
             image: widget.sourceImage,
             ingredientsText: text,
             productName: productName,

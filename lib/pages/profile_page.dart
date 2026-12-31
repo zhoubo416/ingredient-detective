@@ -4,16 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/strings.dart';
 import '../models/analysis_history_item.dart';
 import '../models/user_health_profile.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
+import '../services/locale_provider.dart';
 import '../services/user_health_profile_service.dart';
 import '../theme/app_style.dart';
+import '../utils/decimal_input.dart';
 import '../widgets/app_update_dialog.dart';
-import '../l10n/app_localizations.dart';
-import '../services/locale_provider.dart';
 import 'login_page.dart';
 import 'privacy_policy_page.dart';
 
@@ -60,26 +62,26 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   String get _versionLabel {
-    if (_appVersion.isEmpty) return '当前版本';
+    if (_appVersion.isEmpty) return context.strings.profile_version;
     return AppUpdateService().supported
-        ? '当前版本 $_appVersion · 点击检查更新'
-        : '当前版本 $_appVersion';
+        ? '${context.strings.profile_version} $_appVersion · ${context.strings.profile_update}'
+        : '${context.strings.profile_version} $_appVersion';
   }
 
   Future<void> _checkForUpdate() async {
     final service = AppUpdateService();
     if (!service.supported) {
-      _showSnack('iOS 版本请前往 App Store 更新');
+      _showSnack(context.strings.profile_appStore);
       return;
     }
 
-    _showSnack('正在检查更新…');
+    _showSnack(context.strings.profile_checking);
     // 手动检查不受「稍后再说」限制，也不修改自动检查的记录。
     final release = await service.check(ignoreSkipped: true);
     if (!mounted) return;
 
     if (release == null) {
-      _showSnack('已经是最新版本');
+      _showSnack(context.strings.profile_upToDate);
       return;
     }
 
@@ -87,7 +89,7 @@ class _ProfilePageState extends State<ProfilePage> {
       context,
       release,
       currentVersion: service.currentVersion,
-      laterLabel: '关闭',
+      laterLabel: context.strings.common_close,
     );
   }
 
@@ -112,7 +114,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (!mounted) return;
     setState(() {
       _userName = prefs.getString('userName') ?? '';
-      _gender = healthProfile.gender;
+      _gender = _genderKey(healthProfile.gender);
       _heightCm = healthProfile.heightCm;
       _weightKg = healthProfile.weightKg;
       _healthConditions = healthProfile.healthConditions;
@@ -143,8 +145,9 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  void _applyStatistics(List<AnalysisHistoryItem> history) {
-    final analysisCount = history.length;
+  void _applyStatistics(List<HistoryEntry> entries) {
+    final analysisCount = entries.length;
+    final history = entries.whereType<AnalysisHistoryItem>();
     final healthyFoodCount = history
         .where((item) => item.healthScore >= 7.0)
         .length;
@@ -249,20 +252,39 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${AppLocalizations.of(context).profile_deleteFailed}$e',
-            ),
-          ),
+          SnackBar(content: Text(context.strings.error_accountDeleteFailed)),
         );
       }
     }
   }
 
+  static Map<String, String> _genderLabels(AppLocalizations l) => {
+    'male': l.profile_male,
+    'female': l.profile_female,
+    'other': l.profile_otherGender,
+    'undisclosed': l.profile_noDisclose,
+  };
+
+  // Older versions persisted the translated label instead of a stable value.
+  static String _genderKey(String value) {
+    final gender = value.trim();
+    if (gender.isEmpty) return '';
+    for (final locale in AppLocalizations.supportedLocales) {
+      final labels = _genderLabels(lookupAppLocalizations(locale));
+      if (labels.containsKey(gender)) return gender;
+      for (final entry in labels.entries) {
+        if (entry.value == gender) return entry.key;
+      }
+    }
+    return gender;
+  }
+
+  String get _genderLabel => _genderLabels(context.strings)[_gender] ?? _gender;
+
   String _healthSummary() {
     final parts = <String>[];
     if (_gender.trim().isNotEmpty) {
-      parts.add(_gender.trim());
+      parts.add(_genderLabel);
     }
     if (_heightCm != null) {
       parts.add(
@@ -282,7 +304,7 @@ class _ProfilePageState extends State<ProfilePage> {
       parts.add(
         AppLocalizations.of(
           context,
-        ).profile_conditionsFormat(_healthConditions.join('、')),
+        ).profile_conditionsFormat(_healthConditions.join(', ')),
       );
     }
 
@@ -302,7 +324,7 @@ class _ProfilePageState extends State<ProfilePage> {
   List<String> _healthTags() {
     final tags = <String>[];
     if (_gender.trim().isNotEmpty) {
-      tags.add(_gender.trim());
+      tags.add(_genderLabel);
     }
     if (_heightCm != null) {
       tags.add('${_heightCm!.toStringAsFixed(0)} cm');
@@ -324,18 +346,16 @@ class _ProfilePageState extends State<ProfilePage> {
       text: _weightKg?.toStringAsFixed(1) ?? '',
     );
     final conditionsController = TextEditingController(
-      text: _healthConditions.join('，'),
+      text: _healthConditions.join(', '),
     );
     String selectedGender = _gender;
     bool consent = _healthConsent;
     String? consentError;
 
-    final genderOptions = [
-      l10n.profile_male,
-      l10n.profile_female,
-      l10n.profile_otherGender,
-      l10n.profile_noDisclose,
-    ];
+    final genderOptions = _genderLabels(l10n);
+    if (selectedGender.isNotEmpty) {
+      genderOptions.putIfAbsent(selectedGender, () => selectedGender);
+    }
 
     showDialog(
       context: context,
@@ -361,11 +381,15 @@ class _ProfilePageState extends State<ProfilePage> {
                     initialValue: selectedGender.isEmpty
                         ? null
                         : selectedGender,
-                    items: genderOptions
+                    isExpanded: true,
+                    items: genderOptions.entries
                         .map(
                           (item) => DropdownMenuItem<String>(
-                            value: item,
-                            child: Text(item),
+                            value: item.key,
+                            child: Text(
+                              item.value,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         )
                         .toList(),
@@ -464,13 +488,13 @@ class _ProfilePageState extends State<ProfilePage> {
             FilledButton(
               onPressed: () {
                 final parsedHeight = double.tryParse(
-                  heightController.text.trim(),
+                  normalizeDecimalInput(heightController.text),
                 );
                 final parsedWeight = double.tryParse(
-                  weightController.text.trim(),
+                  normalizeDecimalInput(weightController.text),
                 );
                 final conditions = conditionsController.text
-                    .split(RegExp(r'[，,、；;\n]'))
+                    .split(RegExp(r'[，,、؛،；;\n]'))
                     .map((item) => item.trim())
                     .where((item) => item.isNotEmpty)
                     .toSet()
@@ -876,10 +900,15 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                 ),
-                _buildLanguageOption(ctx, '中文', const Locale('zh')),
-                _buildLanguageOption(ctx, 'English', const Locale('en')),
-                _buildLanguageOption(ctx, '日本語', const Locale('ja')),
-                _buildLanguageOption(ctx, '한국어', const Locale('ko')),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final entry in LocaleProvider.names.entries)
+                        _buildLanguageOption(ctx, entry.value, entry.key),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -894,10 +923,15 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildLanguageOption(BuildContext ctx, String label, Locale locale) {
-    final isSelected =
-        Localizations.localeOf(context).languageCode == locale.languageCode;
+    final isSelected = Localizations.localeOf(context) == locale;
     return ListTile(
-      title: Text(label),
+      title: Text(
+        label,
+        textDirection: locale.languageCode == 'ar'
+            ? TextDirection.rtl
+            : TextDirection.ltr,
+      ),
+      selected: isSelected,
       trailing: isSelected
           ? const Icon(Icons.check_circle, color: Color(0xFF2F7D32))
           : null,
@@ -1010,6 +1044,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: _showLanguagePicker,
+              icon: const Icon(Icons.language_rounded),
+              label: Text(l10n.profile_language),
+            ),
           ],
         ),
       ),
@@ -1023,7 +1063,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (!_isSignedIn) {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F8F4),
-        body: _buildLoginPrompt(),
+        body: Center(child: SingleChildScrollView(child: _buildLoginPrompt())),
       );
     }
 
@@ -1065,7 +1105,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           _buildActionTile(
                             icon: Icons.language_rounded,
                             title: l10n.profile_language,
-                            subtitle: '中文 / English / 日本語 / 한국어',
+                            subtitle: LocaleProvider
+                                .names[Localizations.localeOf(context)]!,
                             onTap: _showLanguagePicker,
                           ),
                           _buildActionTile(
@@ -1102,7 +1143,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           _buildActionTile(
                             icon: Icons.system_update_alt_rounded,
-                            title: '检查更新',
+                            title: context.strings.profile_update,
                             subtitle: _versionLabel,
                             onTap: _checkForUpdate,
                           ),
@@ -1120,7 +1161,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           _buildActionTile(
                             icon: Icons.verified_user_outlined,
                             title: l10n.profile_icpRecord,
-                            subtitle: '鲁ICP备2026019011号-2A',
+                            subtitle: context.strings.login_icp,
                             onTap: () async {
                               final uri = Uri.parse(
                                 'https://beian.miit.gov.cn/',

@@ -166,6 +166,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analysis_overallAssessment => 'Overall Assessment';
 
   @override
+  String get analysis_personalizedAdvice => 'Advice for you';
+
+  @override
+  String get analysis_streamAdvice => 'Preparing dietary advice…';
+
+  @override
   String get analysis_recommendations => 'Recommendations';
 
   @override
@@ -237,8 +243,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_historyTab => 'History';
 
   @override
-  String get camera_loginPrompt =>
-      'Sign in to unlock photo analysis and history';
+  String get guest_trial =>
+      'Try one free analysis as a guest. Results aren’t saved.';
+
+  @override
+  String get guest_mealUpload =>
+      'After confirmation, your meal photo will be sent to Qwen. Avoid photos containing personal information.';
+
+  @override
+  String get camera_loginPrompt => 'Free trial used. Sign in to analyze more.';
 
   @override
   String get camera_loginRegister => 'Sign In / Register';
@@ -338,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open camera preview to capture the ingredient list directly.';
 
   @override
-  String get camera_recommended => 'Recommended';
+  String get camera_recommended => 'Photograph label';
 
   @override
   String get camera_fromGallery => 'From Gallery';
@@ -355,34 +368,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get camera_manualInputButton => 'Manual Input';
 
   @override
-  String get camera_analysisDimensions => 'Analysis Dimensions';
+  String get camera_photoTipsTitle => 'How to get a clearer photo';
 
   @override
-  String get camera_complianceTitle => 'Compliance';
+  String get camera_mealTips =>
+      'Fit the whole plate in the frame. You can photograph several dishes together and adjust each portion afterwards.';
 
   @override
-  String get camera_complianceDesc =>
-      'Check ingredient labeling clarity and identify risks.';
+  String get camera_mealNote =>
+      'Oil and hidden ingredients are hard to see. The calorie range is an estimate.';
 
   @override
-  String get camera_processingTitle => 'Processing Level';
+  String get camera_packageTips =>
+      'Flatten the package and face the camera straight at the label. Avoid glare and include the entire ingredient list.';
 
   @override
-  String get camera_processingDesc =>
-      'Evaluate ingredient complexity and degree of processing.';
-
-  @override
-  String get camera_dietAdviceTitle => 'Diet Advice';
-
-  @override
-  String get camera_dietAdviceDesc =>
-      'Actionable daily consumption suggestions based on overall results.';
+  String get camera_packageNote =>
+      'Check and edit the ingredients before reviewing processing, label notes and dietary advice.';
 
   @override
   String get login_subtitleSignUp => 'Create an account to get started';
 
   @override
-  String get login_subtitleSignIn => 'Sign in to use analysis features';
+  String get login_subtitleSignIn =>
+      'Sign in to save and revisit your analyses.';
 
   @override
   String get login_emailLogin => 'Sign in with Email';
@@ -642,11 +651,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get history_sourceDefault => 'Ingredient Analysis';
 
   @override
+  String get history_all => 'All';
+
+  @override
+  String get history_meals => 'Calories';
+
+  @override
+  String get history_adjusted => 'Portion adjusted';
+
+  @override
   String get history_title => 'Analysis History';
 
   @override
   String get history_description =>
-      'Pull to refresh, swipe left to delete. Each record preserves the score, conclusion, and ingredient-level explanation.';
+      'Tap for details, pull to refresh or swipe left to delete.';
 
   @override
   String history_metricTotal(Object count) {
@@ -668,7 +686,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get history_emptyDesc =>
-      'Upload an ingredient list to get started. Your analysis history will be saved automatically for future reference.';
+      'Take a meal or ingredient photo to save your first result.';
 
   @override
   String get history_deleteTitle => 'Confirm Delete';
@@ -692,11 +710,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get duel_loginPrompt => 'Sign in to duel';
+
+  @override
+  String get duel_loginDesc =>
+      'Collect cards, challenge other detectives and review your match reports.';
+
+  @override
+  String get camera_ocrUnavailable =>
+      'Text recognition is unavailable. Try again later or enter ingredients manually.';
+
+  @override
   String get history_loginPrompt => 'Sign in to view analysis history';
 
   @override
   String get history_loginDesc =>
-      'Once signed in, every analysis you perform will be saved for review and comparison.';
+      'Sign in to review calories, adjust portions and revisit ingredient analyses.';
 
   @override
   String get history_loginButton => 'Sign In / Register';
@@ -889,7 +918,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permanently delete account and all analysis history';
 
   @override
-  String get profile_signOutDesc => 'Sign out and return to login page';
+  String get profile_signOutDesc => 'Sign out and continue as a guest';
 
   @override
   String get profile_pro => 'Ingredient Detective Pro';
@@ -919,7 +948,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_signOutContent =>
-      'You\'ll need to sign in again to use analysis features. Confirm sign out?';
+      'You’ll need to sign in again to view your history. Sign out?';
 
   @override
   String get profile_cancel => 'Cancel';
@@ -1105,4 +1134,837 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get login_forgotPasswordUnavailable =>
       'Self-service password reset is not available yet. Please contact support@ingredient-detective.com from your registered email.';
+
+  @override
+  String get common_ok => 'OK';
+
+  @override
+  String get common_close => 'Close';
+
+  @override
+  String get common_view => 'View';
+
+  @override
+  String get common_remove => 'Remove';
+
+  @override
+  String get common_undo => 'Undo';
+
+  @override
+  String get common_failed => 'Please try again later.';
+
+  @override
+  String get common_loadFailed => 'Could not load. Please try again.';
+
+  @override
+  String get home_feedback => 'Feedback';
+
+  @override
+  String get home_duels => 'Duels';
+
+  @override
+  String get home_duelTitle => 'Detective Duels';
+
+  @override
+  String get camera_unavailable => 'No camera available.';
+
+  @override
+  String get camera_initFailure => 'Could not start the camera.';
+
+  @override
+  String get camera_takeFailure => 'Could not take a photo.';
+
+  @override
+  String get camera_pickFailure => 'Could not select the photo.';
+
+  @override
+  String get camera_frameMeal => 'Fit the whole meal in the frame.';
+
+  @override
+  String get camera_frameLabel => 'Fit the full ingredient list in the frame.';
+
+  @override
+  String get camera_capture => 'Take a photo';
+
+  @override
+  String get camera_angle =>
+      'Photograph the whole plate from above at an angle in good light.';
+
+  @override
+  String get camera_center =>
+      'Center the ingredient list and keep all the text in focus.';
+
+  @override
+  String get camera_switch => 'Switch camera';
+
+  @override
+  String get camera_quotaLoading => 'Checking daily limit…';
+
+  @override
+  String get camera_quick => 'Quick scan';
+
+  @override
+  String get camera_meal => 'Meal calories';
+
+  @override
+  String get camera_label => 'Food label';
+
+  @override
+  String get camera_question => 'How many calories?';
+
+  @override
+  String get camera_selectLabel => 'Select a label photo';
+
+  @override
+  String get camera_nutrients =>
+      'Photograph the full plate to estimate calories, protein, fat and carbs.';
+
+  @override
+  String get camera_clearLabel =>
+      'Choose a clear image of the entire ingredient list.';
+
+  @override
+  String get camera_selectPhoto => 'Choose photo';
+
+  @override
+  String get camera_takeMeal => 'Photograph meal';
+
+  @override
+  String get camera_mealCost =>
+      'Confirm to upload. Successful recognition uses one analysis.';
+
+  @override
+  String get camera_cardRule =>
+      'Only analyses from photos can create cards for duels.';
+
+  @override
+  String get meal_breakfast => 'Breakfast';
+
+  @override
+  String get meal_lunch => 'Lunch';
+
+  @override
+  String get meal_dinner => 'Dinner';
+
+  @override
+  String get meal_snack => 'Snack';
+
+  @override
+  String get meal_energy => 'Calories';
+
+  @override
+  String get meal_carbs => 'Carbs';
+
+  @override
+  String get meal_fat => 'Fat';
+
+  @override
+  String get meal_protein => 'Protein';
+
+  @override
+  String get meal_grams => 'g';
+
+  @override
+  String get meal_kcal => 'kcal';
+
+  @override
+  String get meal_unchanged => 'About the same as the original meal';
+
+  @override
+  String meal_more(Object amount) {
+    return '$amount more than the original meal';
+  }
+
+  @override
+  String meal_less(Object amount) {
+    return '$amount less than the original meal';
+  }
+
+  @override
+  String get meal_recheck => 'Check the food and portion sizes.';
+
+  @override
+  String meal_tip(Object food, Object nutrient) {
+    return 'To adjust $nutrient, start with the largest source, $food.';
+  }
+
+  @override
+  String meal_summary(
+    Object amount,
+    Object change,
+    Object nutrient,
+    Object tip,
+  ) {
+    return '$nutrient ≈ $amount. $change. $tip';
+  }
+
+  @override
+  String get meal_editTime => 'Edit meal time';
+
+  @override
+  String get meal_future => 'Meal time cannot be in the future.';
+
+  @override
+  String get meal_timeAuto =>
+      'Changing the time updates the meal type. You can still select it manually.';
+
+  @override
+  String get meal_time => 'Meal time';
+
+  @override
+  String get meal_prev => 'Previous day';
+
+  @override
+  String get meal_next => 'Next day';
+
+  @override
+  String meal_today(Object count) {
+    return 'Today’s intake · Meals counted: $count';
+  }
+
+  @override
+  String meal_day(Object count) {
+    return 'Daily intake · Meals counted: $count';
+  }
+
+  @override
+  String meal_estimate(Object value) {
+    return '≈ $value kcal';
+  }
+
+  @override
+  String meal_range(Object range) {
+    return 'Estimated range: $range kcal';
+  }
+
+  @override
+  String get meal_selectionTime =>
+      'Photo time unavailable. Using the selection time.';
+
+  @override
+  String get meal_photoTime => 'Using the time the photo was taken.';
+
+  @override
+  String get meal_badPhoto =>
+      'Cannot read the photo. Select a JPEG or PNG image.';
+
+  @override
+  String get meal_noFood => 'No food detected. Try a clearer meal photo.';
+
+  @override
+  String get meal_quota =>
+      'Daily limit reached. Try tomorrow or redeem points for more analyses.';
+
+  @override
+  String get meal_invalid =>
+      'No reliable estimate. Try taking a photo from another angle.';
+
+  @override
+  String get meal_failed =>
+      'Estimate unavailable. Check your connection and try again.';
+
+  @override
+  String get meal_confirm => 'Confirm meal photo';
+
+  @override
+  String get meal_title => 'Calorie estimate';
+
+  @override
+  String get meal_review => 'Estimate this meal';
+
+  @override
+  String get meal_uploadNotice =>
+      'After confirmation, your meal photo and any health profile you agreed to share will be sent to Qwen. Our server stores the estimate but not the photo. Avoid photos containing personal information.';
+
+  @override
+  String get meal_cost => 'Successful recognition uses one analysis.';
+
+  @override
+  String get meal_busy => 'Identifying food…';
+
+  @override
+  String get meal_send => 'Upload and estimate';
+
+  @override
+  String get meal_again => 'Estimate again';
+
+  @override
+  String get meal_reselect => 'Choose another photo';
+
+  @override
+  String get meal_weight => 'Amount eaten';
+
+  @override
+  String get meal_weightHint => 'Enter between 0.1 and 10000 g';
+
+  @override
+  String get meal_unsaved => 'Unsaved changes';
+
+  @override
+  String get meal_discard => 'Discard changes';
+
+  @override
+  String meal_saved(Object date, Object type) {
+    return 'Saved for $date · $type';
+  }
+
+  @override
+  String get meal_advice => 'Dietary tips';
+
+  @override
+  String get meal_include => 'Include in daily intake';
+
+  @override
+  String get meal_includeHint =>
+      'Count calories and nutrients using current portions.';
+
+  @override
+  String get meal_excludeHint =>
+      'Save the estimate without adding it to totals.';
+
+  @override
+  String get meal_scale => 'Scale remaining foods from their original portions';
+
+  @override
+  String get meal_half => 'Half';
+
+  @override
+  String get meal_one => 'Single';
+
+  @override
+  String get meal_two => 'Double';
+
+  @override
+  String get meal_items => 'Food details';
+
+  @override
+  String get meal_edit => 'Tap a food to edit its weight.';
+
+  @override
+  String get meal_autoSave =>
+      'Tap a food to edit its weight. Changes are saved automatically without using another analysis.';
+
+  @override
+  String get meal_saveFailed => 'Could not save. Tap to retry.';
+
+  @override
+  String get meal_restore => 'Restore original meal';
+
+  @override
+  String get meal_editWeight => 'Edit weight';
+
+  @override
+  String meal_removed(Object food) {
+    return 'Removed $food';
+  }
+
+  @override
+  String get meal_disclaimer =>
+      'Photos cannot show exact portions, oil or sauces. Calories and nutrients are estimates, not medical advice.';
+
+  @override
+  String get meal_back => 'Back to history';
+
+  @override
+  String get meal_new => 'Photograph another meal';
+
+  @override
+  String get history_today => 'Today';
+
+  @override
+  String get history_daily => 'Day view';
+
+  @override
+  String get history_recent => 'Recent';
+
+  @override
+  String get history_excluded => 'Excluded from intake';
+
+  @override
+  String history_counted(Object value) {
+    return 'Included ≈ $value kcal';
+  }
+
+  @override
+  String history_moved(Object date) {
+    return 'Moved to $date';
+  }
+
+  @override
+  String get history_emptyDay => 'No matching records for this day';
+
+  @override
+  String get duel_alreadyMinted => 'This analysis already has a card.';
+
+  @override
+  String get duel_unverifiedError =>
+      'Cards from manual entries cannot be listed.';
+
+  @override
+  String get duel_full =>
+      'No free slots. Withdraw a card or redeem points for a slot.';
+
+  @override
+  String get duel_alreadyListed => 'This card is already on the market.';
+
+  @override
+  String get duel_usedError => 'This card has already fought.';
+
+  @override
+  String get duel_defendedError =>
+      'This card has already been challenged and cannot be listed again.';
+
+  @override
+  String get duel_limit =>
+      'No duels left today. Try tomorrow or redeem points.';
+
+  @override
+  String get duel_own => 'You cannot challenge your own card.';
+
+  @override
+  String get duel_insufficient => 'Not enough points';
+
+  @override
+  String get duel_maxError => 'Maximum level reached.';
+
+  @override
+  String get duel_closed => 'Listing closed. Try another card.';
+
+  @override
+  String get duel_missing => 'No ingredients available for this card.';
+
+  @override
+  String get duel_points => 'Detective points';
+
+  @override
+  String duel_record(Object draws, Object losses, Object wins) {
+    return 'Wins $wins · Losses $losses · Draws $draws';
+  }
+
+  @override
+  String get duel_redeem => 'Redeem points';
+
+  @override
+  String get duel_analyses => 'Scans today';
+
+  @override
+  String get duel_today => 'Duels today';
+
+  @override
+  String get duel_slots => 'Market slots';
+
+  @override
+  String get duel_cards => 'My cards';
+
+  @override
+  String get duel_market => 'Market';
+
+  @override
+  String get duel_reports => 'Results';
+
+  @override
+  String get duel_empty => 'No cards yet';
+
+  @override
+  String get duel_emptyHint =>
+      'Scan a label or choose a photo. Tap Create card at the bottom of the results.';
+
+  @override
+  String get duel_listed => 'Listed';
+
+  @override
+  String get duel_unverified => 'Collection only';
+
+  @override
+  String get duel_challenged => 'Already challenged';
+
+  @override
+  String get duel_list => 'List card';
+
+  @override
+  String get duel_listings => 'My listings';
+
+  @override
+  String get duel_keep => 'A winning defender stays on the market.';
+
+  @override
+  String get duel_flipHint => 'Only card backs are visible until the reveal.';
+
+  @override
+  String get duel_marketEmpty => 'No cards to challenge';
+
+  @override
+  String get duel_wait =>
+      'List a card and wait for other detectives to challenge you.';
+
+  @override
+  String duel_challenges(Object count) {
+    return 'Challenges: $count';
+  }
+
+  @override
+  String duel_counts(Object additives, Object ingredients) {
+    return 'Ingredients $ingredients · Additives $additives';
+  }
+
+  @override
+  String get duel_yours => 'Your listing';
+
+  @override
+  String get duel_withdraw => 'Withdraw';
+
+  @override
+  String get duel_challenge => 'Challenge';
+
+  @override
+  String get duel_noResults => 'No results yet';
+
+  @override
+  String get duel_start =>
+      'Choose a card from the market, compare health or harm and flip to see the result.';
+
+  @override
+  String get duel_drawShort => 'Draw';
+
+  @override
+  String get duel_win => 'Win';
+
+  @override
+  String get duel_loss => 'Loss';
+
+  @override
+  String get duel_attacked => 'I challenged';
+
+  @override
+  String get duel_defended => 'I defended';
+
+  @override
+  String get duel_health => 'Health';
+
+  @override
+  String get duel_harm => 'Harm';
+
+  @override
+  String duel_earned(Object points) {
+    return '+$points points';
+  }
+
+  @override
+  String get duel_listQuestion => 'List on the market?';
+
+  @override
+  String duel_listConfirm(Object card) {
+    return 'List $card with only the back visible. A defending card stays after a win and leaves after a loss or draw. Up to 3 challenges.';
+  }
+
+  @override
+  String get duel_publish => 'List';
+
+  @override
+  String get duel_waiting => 'Listed and waiting for a challenge.';
+
+  @override
+  String get duel_listFailed => 'Could not list the card. Try again.';
+
+  @override
+  String get duel_withdrawn => 'Listing withdrawn.';
+
+  @override
+  String get duel_withdrawFailed => 'Could not withdraw the card. Try again.';
+
+  @override
+  String get duel_noVerified => 'No verified cards available to play.';
+
+  @override
+  String get duel_failed => 'Challenge failed. Try again.';
+
+  @override
+  String get duel_flip => 'Card duel';
+
+  @override
+  String get duel_opponent => 'Opponent';
+
+  @override
+  String get duel_select => 'Choose your card';
+
+  @override
+  String get duel_dimension => 'Choose a score';
+
+  @override
+  String get duel_healthMode => 'Health';
+
+  @override
+  String get duel_harmMode => 'Harm';
+
+  @override
+  String get duel_higherHealth => 'Higher health score wins';
+
+  @override
+  String get duel_higherHarm => 'Higher harm score wins';
+
+  @override
+  String get duel_mine => 'Mine';
+
+  @override
+  String get duel_play => 'Flip cards · Uses one duel';
+
+  @override
+  String get duel_rules =>
+      'The opponent’s card stays hidden until the server decides the result. Each card can attack once. A winning defender stays listed.';
+
+  @override
+  String get duel_draw => 'Draw';
+
+  @override
+  String get duel_attackWin => 'Challenge won';
+
+  @override
+  String get duel_defenseWin => 'Defense won';
+
+  @override
+  String get duel_attackLoss => 'Challenge lost';
+
+  @override
+  String get duel_defenseLoss => 'Defense lost';
+
+  @override
+  String get duel_youAttack => 'Your attack';
+
+  @override
+  String get duel_theyAttack => 'Their attack';
+
+  @override
+  String get duel_youDefend => 'Your defense';
+
+  @override
+  String get duel_theyDefend => 'Their defense';
+
+  @override
+  String get duel_fixed =>
+      'Scores are fixed when cards are created. The server decides the result.';
+
+  @override
+  String duel_redeemTitle(Object item) {
+    return 'Redeem $item?';
+  }
+
+  @override
+  String duel_price(Object cost) {
+    return '$cost points';
+  }
+
+  @override
+  String get duel_accept => 'Confirm exchange';
+
+  @override
+  String duel_redeemed(Object item) {
+    return 'Redeemed $item';
+  }
+
+  @override
+  String get duel_redeemFailed => 'Exchange failed. Try again.';
+
+  @override
+  String get duel_earnMore => 'Win more duels to earn enough points.';
+
+  @override
+  String get duel_expires =>
+      'Earn points in duels. Extra allowances expire at the end of the day.';
+
+  @override
+  String get duel_max => 'Maximum';
+
+  @override
+  String get duel_pending => 'Redeeming…';
+
+  @override
+  String get duel_ingredientCount => 'Ingredients';
+
+  @override
+  String get duel_additives => 'Additives';
+
+  @override
+  String get duel_highRisk => 'High risk';
+
+  @override
+  String get duel_caution => 'Caution';
+
+  @override
+  String get duel_verification => 'Verification';
+
+  @override
+  String get duel_verified => 'Verified';
+
+  @override
+  String get duel_collection => 'Unverified (collection only)';
+
+  @override
+  String get duel_attack => 'Attack';
+
+  @override
+  String get duel_used => 'Used';
+
+  @override
+  String get duel_available => 'One use left';
+
+  @override
+  String get duel_defense => 'Defense';
+
+  @override
+  String get duel_canList => 'Can be listed once';
+
+  @override
+  String get duel_ingredients => 'Full ingredient list';
+
+  @override
+  String duel_frozen(Object version) {
+    return 'Card scores are fixed at creation (version $version). New rules will not change this card.';
+  }
+
+  @override
+  String get duel_legendary => 'Legendary';
+
+  @override
+  String get duel_epic => 'Epic';
+
+  @override
+  String get duel_rare => 'Rare';
+
+  @override
+  String get duel_common => 'Common';
+
+  @override
+  String get duel_detective => 'Detective';
+
+  @override
+  String get duel_reset => 'Resets tomorrow';
+
+  @override
+  String get duel_simple => 'Very few ingredients';
+
+  @override
+  String get duel_clean => 'No notable concerns';
+
+  @override
+  String get duel_reveal => 'Flip to reveal the scores.';
+
+  @override
+  String get duel_created => 'Card created. Open My cards in Duels.';
+
+  @override
+  String get duel_manual =>
+      'Use a photo instead of manual input to create a card.';
+
+  @override
+  String get duel_noData => 'No ingredients available for this analysis.';
+
+  @override
+  String get duel_mintFailed => 'Could not create the card. Try again.';
+
+  @override
+  String get duel_manualHint =>
+      'Manual entries cannot become cards. Analyze a photo and create a card at the bottom of the results.';
+
+  @override
+  String get duel_added => 'Added to collection';
+
+  @override
+  String get duel_create => 'Turn this analysis into a card';
+
+  @override
+  String get duel_listHint =>
+      'Open Duels to list your card for others to challenge.';
+
+  @override
+  String get duel_canTrade => 'List it in Duels.';
+
+  @override
+  String get duel_cardHint =>
+      'The card keeps this score. Only clues on its back are visible on the market.';
+
+  @override
+  String get duel_mint => 'Create card';
+
+  @override
+  String get auth_invalid => 'Incorrect email or password.';
+
+  @override
+  String get auth_registered => 'Email already registered. Sign in instead.';
+
+  @override
+  String get auth_unavailable => 'Service unavailable. Try again later.';
+
+  @override
+  String get profile_version => 'Current version';
+
+  @override
+  String get profile_update => 'Check for updates';
+
+  @override
+  String get profile_appStore => 'Update the app from the App Store.';
+
+  @override
+  String get profile_upToDate => 'Your app is up to date.';
+
+  @override
+  String get profile_checking => 'Checking for updates…';
+
+  @override
+  String get update_downloadError => 'Download failed';
+
+  @override
+  String get update_browser =>
+      'Open the download page in your browser instead.';
+
+  @override
+  String get update_retry =>
+      'Download failed. Check your connection and try again.';
+
+  @override
+  String get update_open => 'Open download page';
+
+  @override
+  String get update_permission => 'Installation permission required';
+
+  @override
+  String get update_installHelp =>
+      'Allow this app to install updates in system settings and try again.';
+
+  @override
+  String get update_busy => 'Downloading update';
+
+  @override
+  String get update_available => 'Update available';
+
+  @override
+  String get update_changes =>
+      'This update includes improvements and bug fixes.';
+
+  @override
+  String get update_distributor =>
+      'This update from Pgyer replaces the current version and keeps your analysis history.';
+
+  @override
+  String get update_now => 'Update now';
+
+  @override
+  String get permission_camera => 'Camera access required';
+
+  @override
+  String get permission_photos => 'Photo access required';
+
+  @override
+  String get permission_cameraPurpose =>
+      'Use the camera to photograph meals or ingredient lists for analysis.';
+
+  @override
+  String get permission_photosPurpose =>
+      'Select photos of meals or ingredient lists for analysis.';
+
+  @override
+  String get permission_hint =>
+      'Allow access for this app in your device settings, then return and try again.';
+
+  @override
+  String get permission_closeApp => 'Close app';
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/strings.dart';
 import 'home_page.dart';
 
 class SplashPage extends StatefulWidget {
@@ -44,16 +46,12 @@ class _SplashPageState extends State<SplashPage> {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.search,
-                size: 60,
-                color: Colors.green,
-              ),
+              child: const Icon(Icons.search, size: 60, color: Colors.green),
             ),
             const SizedBox(height: 30),
             // 应用名称
-            const Text(
-              '配料侦探',
+            Text(
+              context.strings.home_title,
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -69,12 +67,9 @@ class _SplashPageState extends State<SplashPage> {
             ),
             const SizedBox(height: 10),
             // 应用描述
-            const Text(
-              '食品配料分析专家',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.white70,
-              ),
+            Text(
+              context.strings.home_tagline,
+              style: TextStyle(fontSize: 16, color: Colors.white70),
             ),
           ],
         ),

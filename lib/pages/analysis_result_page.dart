@@ -3,14 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/strings.dart';
 import '../models/analysis_event.dart';
 import '../models/card_game_models.dart';
 import '../models/ingredient_analysis.dart';
 import '../models/usage_status.dart';
 import '../services/backend_api_service.dart';
 import '../services/card_game_service.dart';
+import '../services/guest_trial.dart';
+import '../services/review_service.dart';
 import '../services/usage_service.dart';
+import '../theme/app_style.dart';
 import '../utils/analysis_labels.dart';
+import '../utils/card_labels.dart';
+import '../widgets/guest_trial_banner.dart';
 import 'login_page.dart';
 
 /// 分析结果页。
@@ -21,7 +27,9 @@ class AnalysisResultPage extends StatefulWidget {
   final FoodAnalysisResult? analysisResult;
   final Stream<AnalysisEvent> Function()? streamFactory;
   final bool isFromHistory;
+  final bool isGuest;
   final String? analysisId;
+  final CardGameService? cardService;
 
   /// 手动输入的分析不能铸卡；图片分析才允许。
   final bool allowMint;
@@ -31,7 +39,9 @@ class AnalysisResultPage extends StatefulWidget {
     this.analysisResult,
     this.streamFactory,
     this.isFromHistory = false,
+    this.isGuest = false,
     this.analysisId,
+    this.cardService,
     this.allowMint = true,
   }) : assert(analysisResult != null || streamFactory != null);
 
@@ -40,6 +50,7 @@ class AnalysisResultPage extends StatefulWidget {
 }
 
 class _AnalysisResultPageState extends State<AnalysisResultPage> {
+  late final _cardService = widget.cardService ?? CardGameService();
   StreamSubscription<AnalysisEvent>? _subscription;
 
   FoodAnalysisResult? _result;
@@ -50,6 +61,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   List<IngredientAnalysis> _ingredients = const [];
   List<ScoreBreakdownItem> _scoreBreakdown = const [];
   String _recommendations = '';
+  bool _personalized = false;
+  bool _receivedSummary = false;
   List<String> _warnings = const [];
 
   bool _isStreaming = false;
@@ -62,6 +75,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   String? _requestId;
   UsageStatus? _quota;
   bool _cached = false;
+  bool _reviewCounted = false;
   String? _stage;
 
   @override
@@ -73,7 +87,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       _applyResult(initial);
     }
     // 先用已知额度渲染，SSE 的 meta/result 事件到了再覆盖
-    _quota = UsageService().status.value;
+    _quota = widget.isGuest ? null : UsageService().status.value;
     if (widget.streamFactory != null) {
       _startStream();
     } else {
@@ -87,7 +101,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     if (analysisId == null || !widget.allowMint) return;
 
     try {
-      final card = await CardGameService().fetchCardForAnalysis(analysisId);
+      final card = await _cardService.fetchCardForAnalysis(analysisId);
       if (!mounted || card == null) return;
       setState(() {
         _minted = true;
@@ -114,6 +128,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         : _overallAssessment;
     _ingredients = result.ingredients;
     _scoreBreakdown = result.scoreBreakdown;
+    _personalized = result.personalized;
     _recommendations = result.recommendations;
     _warnings = result.warnings;
   }
@@ -135,7 +150,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       _handleEvent,
       onError: (error) {
         if (!mounted) return;
-        if (error is UnauthorizedException) {
+        if (error is UnauthorizedException && !widget.isGuest) {
           _navigateToLogin();
           return;
         }
@@ -167,7 +182,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           _cached = event.cached;
           _quota = event.quota;
         });
-        UsageService().apply(event.quota);
+        if (!widget.isGuest) UsageService().apply(event.quota);
       case AnalysisStageEvent():
         setState(() => _stage = event.stage);
       case AnalysisOcrEvent():
@@ -180,6 +195,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           _compliance = event.compliance;
           _processing = event.processing;
           _overallAssessment = event.overallAssessment;
+        });
+      case AnalysisSummaryEvent():
+        setState(() {
+          _receivedSummary = true;
+          _personalized = event.personalized;
+          _recommendations = event.recommendations;
+          _warnings = event.warnings;
         });
       case AnalysisIngredientEvent():
         setState(() {
@@ -214,12 +236,17 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             }
           }
         });
+        if (widget.isGuest) return;
         UsageService().apply(event.quota);
         if (event.quota == null && !_cached) {
           UsageService().consumeOne();
         }
         // 同一份配料表可能之前已经铸过卡，分析完成后同步一次状态。
         _loadCardStatus();
+        if (!_reviewCounted && !_cached && !widget.isFromHistory) {
+          _reviewCounted = true;
+          unawaited(ReviewService.completed(context, ReviewAction.analysis));
+        }
       case AnalysisErrorEvent():
         setState(() {
           _isStreaming = false;
@@ -231,6 +258,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   }
 
   String _mapErrorCode(Object error) {
+    if (error is GuestTrialUsed) return GuestTrial.usedCode;
     if (error is ApiException) {
       return error.code.isNotEmpty ? error.code : 'analysis_failed';
     }
@@ -250,7 +278,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
     setState(() => _minting = true);
     try {
-      final card = await CardGameService().mintCard(analysisId);
+      final card = await _cardService.mintCard(analysisId);
       if (!mounted) return;
       setState(() {
         _minting = false;
@@ -259,7 +287,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       });
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('已铸成卡牌，在「对决 · 我的卡牌」里查看')));
+      ).showSnackBar(SnackBar(content: Text(context.strings.duel_created)));
     } catch (error) {
       if (!mounted) return;
       if (error is UnauthorizedException) {
@@ -273,13 +301,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         _minted = alreadyMinted;
       });
       final message = alreadyMinted
-          ? '这张分析已经铸成过卡牌了'
+          ? context.strings.duel_alreadyMinted
           : error is ApiException &&
                 error.code == 'card_requires_image_analysis'
-          ? '手动输入的分析不能铸卡，拍照或上传图片分析后即可铸卡'
+          ? context.strings.duel_manual
           : error is ApiException && error.code == 'card_ingredients_missing'
-          ? '这次分析没有可用的配料数据'
-          : '铸卡失败，请稍后再试';
+          ? context.strings.duel_noData
+          : context.strings.duel_mintFailed;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -300,13 +328,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFFDDE6DE)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.info_outline, size: 15, color: Color(0xFF6B7F6E)),
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                '手动输入的分析不能铸卡。拍照或上传图片分析后，结果会自动成为可出战的卡牌。',
+                context.strings.duel_manualHint,
                 style: TextStyle(
                   fontSize: 10.5,
                   height: 1.45,
@@ -322,38 +350,13 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF173A26), Color(0xFF2A5A39)],
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A17301A),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.card(),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 58,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0x66FFD98A)),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF3A2A0E), Color(0xFF5C4313)],
-              ),
-            ),
-            child: const Icon(
-              Icons.style_rounded,
-              color: Color(0xFFFFC65C),
-              size: 20,
-            ),
+          const CircleAvatar(
+            backgroundColor: AppColors.primaryPale,
+            foregroundColor: AppColors.primary,
+            child: Icon(Icons.style_rounded, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -363,27 +366,19 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 Text(
                   _minted
                       ? (_mintedCard == null
-                            ? '已加入卡库'
-                            : '已加入卡库 · ${_mintedCard!.cardNo}')
-                      : '把这次分析铸成卡牌',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+                            ? context.strings.duel_added
+                            : '${context.strings.duel_added} · ${_mintedCard!.cardNo}')
+                      : context.strings.duel_create,
+                  style: AppText.sectionTitle,
                 ),
                 const SizedBox(height: 3),
                 Text(
                   _minted
                       ? (_mintedCard == null
-                            ? '去「对决」把卡挂到市场，等别的侦探来挑战'
-                            : '${_mintedCard!.category} · ${rarityLabel(_mintedCard!.rarity)}，可去「对决」挂到市场')
-                      : '卡面冻结真实评分，卡背只露线索；图片扫描的卡可进市场',
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.4,
-                    color: Colors.white.withValues(alpha: 0.6),
-                  ),
+                            ? context.strings.duel_listHint
+                            : '${context.strings.cardCategory(_mintedCard!.category)} · ${context.strings.cardRarity(_mintedCard!.rarity)} · ${context.strings.duel_canTrade}')
+                      : context.strings.duel_cardHint,
+                  style: AppText.body,
                 ),
               ],
             ),
@@ -392,19 +387,19 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           if (_minted)
             const Icon(
               Icons.check_circle_rounded,
-              color: Color(0xFF7BD88F),
+              color: AppColors.primary,
               size: 26,
             )
           else
             SizedBox(
-              height: 34,
+              height: 42,
               child: FilledButton(
                 onPressed: _minting ? null : _mintCard,
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFD98A),
-                  foregroundColor: const Color(0xFF3A2A0E),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  textStyle: const TextStyle(
+                  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -415,10 +410,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF3A2A0E),
+                          color: Colors.white,
                         ),
                       )
-                    : const Text('铸卡'),
+                    : Text(context.strings.duel_mint),
               ),
             ),
         ],
@@ -527,7 +522,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withAlpha(20),
         borderRadius: BorderRadius.circular(999),
@@ -538,12 +533,14 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: color,
+          Flexible(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
             ),
           ),
         ],
@@ -589,22 +586,23 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
       }
     }
 
+    final l10n = AppLocalizations.of(context);
     final children = <Widget>[
       if (high > 0)
         _buildCountBadge(
-          '🔴 $high',
+          '${l10n.analysis_ingredientHigh} $high',
           const Color(0xFFDC2626),
           const Color(0xFFFEF2F2),
         ),
       if (caution > 0)
         _buildCountBadge(
-          '🟡 $caution',
-          const Color(0xFFD97706),
-          const Color(0xFFFFFBD5),
+          '${l10n.analysis_ingredientCaution} $caution',
+          const Color(0xFF995309),
+          const Color(0xFFFFF5E6),
         ),
       if (safe > 0)
         _buildCountBadge(
-          '🟢 $safe',
+          '${l10n.analysis_ingredientSafe} $safe',
           const Color(0xFF16A34A),
           const Color(0xFFEAF8F1),
         ),
@@ -624,9 +622,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     final l10n = AppLocalizations.of(context);
     final foodName = _foodName.trim().isNotEmpty
         ? _foodName
-        : (_isStreaming
-              ? l10n.analysis_streamWaitingHeader
-              : l10n.analysis_unknownFood);
+        : !_isStreaming
+        ? l10n.analysis_unknownFood
+        : widget.isGuest && _stage == 'analyzing'
+        ? l10n.analysis_streamGenerating
+        : l10n.analysis_streamWaitingHeader;
     final hasScore = _result != null;
     final tone = _scoreTone(hasScore ? _result!.healthScore : 0);
     final compliance = _compliance;
@@ -634,15 +634,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF3FBF4), Color(0xFFE7F4E9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: const Color(0xFFD9E8DB)),
-      ),
+      decoration: AppDecorations.softPanel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -661,26 +653,6 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         color: Color(0xFF163020),
                       ),
                     ),
-                    if (_cached) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.analysis_cachedHint,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF6B7280),
-                        ),
-                      ),
-                    ],
-                    if (_quota != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.analysis_quotaRemaining(_quota!.remaining),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF6B7280),
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
@@ -721,37 +693,42 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                         .withAlpha(60),
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (hasScore)
-                      Text(
-                        _result!.healthScore.toStringAsFixed(1),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: tone.color,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (hasScore)
+                        Text(
+                          _result!.healthScore.toStringAsFixed(1),
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: tone.color,
+                          ),
+                        )
+                      else
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                      )
-                    else
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                      Text(
+                        '/ 10',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color:
+                              (hasScore ? tone.color : const Color(0xFF9CA3AF))
+                                  .withAlpha(150),
+                        ),
                       ),
-                    Text(
-                      '/ 10',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: (hasScore ? tone.color : const Color(0xFF9CA3AF))
-                            .withAlpha(150),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
+          _buildAdviceCard(),
           if (_overallAssessment.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -763,7 +740,22 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               ),
             ),
           ],
-          _buildAdditiveSummary(),
+          if (_cached || (_quota != null && !widget.isFromHistory)) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                if (_cached)
+                  Text(l10n.analysis_cachedHint, style: AppText.body),
+                if (_quota != null && !widget.isFromHistory)
+                  Text(
+                    l10n.analysis_quotaRemaining(_quota!.remaining),
+                    style: AppText.body,
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -771,8 +763,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
 
   Widget _buildStreamingNotice() {
     final l10n = AppLocalizations.of(context);
-    final text = _stage == 'parsing'
+    final text = _stage == 'parsing' || _foodName.isEmpty
         ? l10n.analysis_streamWaitingHeader
+        : !_receivedSummary && _ingredients.isEmpty
+        ? l10n.analysis_streamAdvice
         : l10n.analysis_streamGenerating;
 
     return Container(
@@ -1204,6 +1198,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                 ),
             ],
           ),
+          _buildAdditiveSummary(),
           const SizedBox(height: 10),
           if (_ingredients.isEmpty &&
               (_result?.rawMarkdown.isNotEmpty ?? false))
@@ -1314,71 +1309,76 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     }
 
     return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDEE9E0)),
-      ),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: AppSpacing.gap),
+      padding: const EdgeInsets.all(14),
+      decoration: AppDecorations.card(radius: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasRecommendations) ...[
-            Text(
-              l10n.analysis_recommendations,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF111827),
+          Row(
+            children: [
+              Icon(
+                _personalized
+                    ? Icons.favorite_rounded
+                    : Icons.lightbulb_outline_rounded,
+                color: AppColors.primary,
+                size: 19,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  _personalized
+                      ? l10n.analysis_personalizedAdvice
+                      : hasRecommendations
+                      ? l10n.analysis_recommendations
+                      : l10n.analysis_warnings,
+                  style: AppText.sectionTitle.copyWith(fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          for (final warning in _warnings)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF5E6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 18,
+                    color: Color(0xFF995309),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      warning,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: Color(0xFF844609),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+          if (hasRecommendations) ...[
             const SizedBox(height: 8),
             Text(
               _recommendations.trim(),
               style: const TextStyle(
-                fontSize: 13,
-                height: 1.7,
-                color: Color(0xFF374151),
+                fontSize: 14,
+                height: 1.6,
+                color: AppColors.ink,
               ),
             ),
-          ],
-          if (_warnings.isNotEmpty) ...[
-            if (hasRecommendations) const SizedBox(height: 14),
-            Text(
-              l10n.analysis_warnings,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF111827),
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (final warning in _warnings)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      size: 16,
-                      color: Color(0xFFB45309),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        warning,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.6,
-                          color: Color(0xFF92400E),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
           ],
         ],
       ),
@@ -1420,10 +1420,10 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           const SizedBox(height: 6),
           Text(
             l10n.analysis_disclaimerContent,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 11,
               height: 1.7,
-              color: Colors.grey[500],
+              color: AppColors.inkSoft,
             ),
           ),
         ],
@@ -1437,7 +1437,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
     final showError = _errorCode != null && _result == null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F4),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         title: Text(l10n.analysis_resultTitle),
         backgroundColor: const Color(0xFFF8FBF8),
@@ -1456,7 +1456,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           Expanded(
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: AppSpacing.pagePadding,
               children: [
                 Center(
                   child: ConstrainedBox(
@@ -1464,19 +1464,29 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
                     child: Column(
                       children: [
                         if (showError) ...[
-                          _buildErrorCard(),
+                          if (widget.isGuest &&
+                              _errorCode == GuestTrial.usedCode)
+                            const GuestTrialBanner(used: true)
+                          else
+                            _buildErrorCard(),
                           const SizedBox(height: 12),
                         ],
                         if (!showError) ...[
                           _buildSummaryHero(),
-                          _buildMintCardCta(),
-                          if (_isStreaming) _buildStreamingNotice(),
-                          const SizedBox(height: 12),
-                          _buildIngredientsCard(),
+                          if (widget.isGuest && _result != null) ...[
+                            const SizedBox(height: AppSpacing.gap),
+                            const GuestTrialBanner(used: true),
+                          ],
+                          if (_isStreaming && _foodName.isNotEmpty)
+                            _buildStreamingNotice(),
+                          if (!_isStreaming || _ingredients.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.gap),
+                            _buildIngredientsCard(),
+                          ],
                           _buildScoreBreakdownCard(),
-                          _buildAdviceCard(),
                         ],
                         _buildDisclaimer(),
+                        if (!showError && !widget.isGuest) _buildMintCardCta(),
                       ],
                     ),
                   ),

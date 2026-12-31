@@ -6,23 +6,29 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/strings.dart';
 import '../models/usage_status.dart';
 import '../services/analysis_stream_client.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart';
+import '../services/guest_trial.dart';
 import '../services/usage_service.dart';
 import '../services/user_health_profile_service.dart';
 import '../theme/app_style.dart';
+import '../widgets/guest_trial_banner.dart';
 import '../widgets/permission_guide_dialog.dart';
 import 'analysis_result_page.dart';
 import 'camera_capture_page.dart';
 import 'login_page.dart';
+import 'meal_page.dart';
 import 'ocr_review_page.dart';
 
 class CameraPage extends StatefulWidget {
-  const CameraPage({super.key});
+  final ValueChanged<DateTime>? onMealSaved;
+  const CameraPage({super.key, this.onMealSaved});
 
   @override
   State<CameraPage> createState() => _CameraPageState();
@@ -35,6 +41,17 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   final UserHealthProfileService _userHealthProfileService =
       UserHealthProfileService();
 
+  static const _modeKey = 'camera.mealMode';
+  late SharedPreferences _prefs;
+  GuestTrial? _trial;
+  bool _meal = false;
+  bool get _desktop =>
+      !kIsWeb &&
+      [
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ].contains(defaultTargetPlatform);
   bool _isLoading = false;
   String? _lastFailedImageName;
   StreamSubscription<bool>? _authSubscription;
@@ -44,6 +61,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _restorePreferences();
     _authSubscription = AuthService().authStateChanges.listen((signedIn) {
       if (!mounted) return;
       setState(() {});
@@ -63,6 +81,25 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _restorePreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _prefs = prefs;
+      _meal = prefs.getBool(_modeKey) ?? false;
+      _trial = GuestTrial(prefs)..used.addListener(_onTrialChanged);
+    });
+  }
+
+  void _onTrialChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _selectMode(Set<bool> selection) {
+    setState(() => _meal = selection.first);
+    unawaited(_prefs.setBool(_modeKey, _meal));
+  }
+
   void _onUsageChanged() {
     if (!mounted) return;
     setState(() => _usage = _usageService.status.value);
@@ -78,6 +115,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _authSubscription?.cancel();
+    _trial?.used.removeListener(_onTrialChanged);
     _usageService.status.removeListener(_onUsageChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -101,83 +139,19 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  /// 确保用户已登录 → 再检查 Pro 权限
   bool get _isSignedIn => AuthService().isSignedIn;
 
-  Future<void> _navigateToLogin() async {
+  Future<bool> _ensureAnalysisAccess() async {
+    if (_isSignedIn || _trial?.used.value == false) return true;
     final loggedIn = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
     );
-    if (loggedIn == true && mounted) {
-      setState(() {});
-      _loadUsage();
-    }
-  }
-
-  Widget _buildLoginBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.person_outline, size: 18, color: Color(0xFF2F7D32)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).camera_loginPrompt,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF166534),
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: _navigateToLogin,
-            style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFF2F7D32),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            child: Text(AppLocalizations.of(context).camera_loginRegister),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 确保用户已登录，分析功能对所有登录用户开放
-  Future<bool> _ensureSignedIn() async {
-    final authService = AuthService();
-    if (authService.isSignedIn) {
-      return true;
-    }
-
-    if (!mounted) return false;
-    final loggedIn = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (context) => const LoginPage()),
-    );
-    if (loggedIn == true && mounted) {
-      _loadUsage();
-    }
-    return loggedIn == true && mounted;
+    return mounted && loggedIn == true && _isSignedIn;
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    if (!await _ensureSignedIn()) {
+    if (!await _ensureAnalysisAccess() || !mounted) {
       return;
     }
 
@@ -203,12 +177,12 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   Future<void> _captureFromCameraPreview() async {
     try {
-      final image = await Navigator.of(context).push<XFile>(
-        MaterialPageRoute(builder: (context) => const CameraCapturePage()),
+      final image = await Navigator.of(context).push<(XFile, DateTime)>(
+        MaterialPageRoute(builder: (context) => CameraCapturePage(meal: _meal)),
       );
 
       if (image != null) {
-        await _processImage(image);
+        await _processImage(image.$1, capturedAt: image.$2);
       }
     } catch (error) {
       if (!mounted) return;
@@ -229,9 +203,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     try {
       final XFile? image = await _imagePicker.pickImage(
         source: source,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
+        maxWidth: _meal ? null : 1920,
+        maxHeight: _meal ? null : 1080,
+        imageQuality: _meal ? null : 85,
       );
 
       if (image != null) {
@@ -272,16 +246,16 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     try {
       final XFile? image = await _imagePicker.pickImage(
         source: source,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 80,
+        maxWidth: _meal ? null : 1920,
+        maxHeight: _meal ? null : 1080,
+        imageQuality: _meal ? null : 80,
       );
 
       if (image != null) {
         await _processImage(image);
       }
     } catch (e) {
-      _showErrorDialog('图片选择失败: $e');
+      if (mounted) _showErrorDialog(context.strings.camera_pickFailure);
     } finally {
       if (mounted) {
         setState(() {
@@ -291,16 +265,37 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _processImage(XFile image) async {
+  Future<void> _processImage(XFile image, {DateTime? capturedAt}) async {
+    final trial = _isSignedIn ? null : _trial;
+    if (_meal) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      final time = capturedAt ?? DateTime.now();
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MealPage(
+            image: image,
+            trial: trial,
+            capturedAt: time,
+            fromGallery: capturedAt == null,
+            onSaved: widget.onMealSaved,
+          ),
+        ),
+      );
+      if (mounted) await _loadUsage();
+      return;
+    }
     try {
       setState(() => _isLoading = true);
 
       // 直接使用原图：选取时已限制到 1920×1080 / quality 80。
       // image_cropper 8.x 在 Android 上取消裁剪时会重复回传 MethodChannel
       // 导致原生崩溃（Reply already submitted），这里不再进入裁剪页。
-      final ocrResult = await _backendApiService.ocrImage(image);
-      final healthProfile = await _userHealthProfileService
-          .loadProfileIfConsented();
+      final ocrResult = await _backendApiService.ocrImage(image, trial: trial);
+      final healthProfile = trial == null
+          ? await _userHealthProfileService.loadProfileIfConsented()
+          : null;
 
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -311,7 +306,8 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         MaterialPageRoute(
           builder: (context) => OcrReviewPage(
             ocrResult: ocrResult,
-            sourceImage: image,
+            trial: trial,
+            sourceImage: trial == null ? image : null,
             userHealthProfile: healthProfile?.toMap(),
           ),
         ),
@@ -321,6 +317,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
+      if (e is GuestTrialUsed) {
+        await _ensureAnalysisAccess();
+        return;
+      }
       _lastFailedImageName = image.name;
 
       if (e.toString().contains(
@@ -332,7 +332,14 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         return;
       }
 
-      _showErrorDialog('${AppLocalizations.of(context).camera_ocrError}: $e');
+      if (e is ApiException && e.statusCode >= 500) {
+        await _showManualInputDialog(
+          initialMessage: AppLocalizations.of(context).camera_ocrUnavailable,
+        );
+        return;
+      }
+      final message = AppLocalizations.of(context).camera_ocrError;
+      _showErrorDialog(message);
     }
   }
 
@@ -358,8 +365,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 return;
               }
 
-              final healthProfile = await _userHealthProfileService
-                  .loadProfileIfConsented();
+              final trial = _isSignedIn ? null : _trial;
+              final healthProfile = trial == null
+                  ? await _userHealthProfileService.loadProfileIfConsented()
+                  : null;
               if (!dialogContext.mounted || !mounted) return;
 
               final productName = productNameController.text.trim();
@@ -369,7 +378,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 MaterialPageRoute(
                   builder: (context) => AnalysisResultPage(
                     allowMint: false,
+                    isGuest: trial != null,
                     streamFactory: () => _streamClient.analyze(
+                      trial: trial,
                       ingredientsText: ingredientsText,
                       productName: productName,
                       healthProfile: healthProfile?.toMap(),
@@ -475,59 +486,6 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildAnalysisDimension({
-    required IconData icon,
-    required String title,
-    required String description,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: AppColors.primaryPale.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 17, color: color),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Flexible(
-            child: Text(
-              description,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 9.5,
-                height: 1.4,
-                color: AppColors.inkFaint,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLoadingOverlay() {
     return Positioned.fill(
       child: Container(
@@ -574,9 +532,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   Widget _buildActionsSection({required double heroHeight}) {
     final l10n = AppLocalizations.of(context);
     final usage = _usage;
-    final quotaText = usage == null
-        ? '今日额度加载中'
-        : '今日分析 ${usage.used}/${usage.limit}';
+    final quotaText = !_isSignedIn
+        ? ''
+        : usage == null
+        ? context.strings.camera_quotaLoading
+        : '${context.strings.duel_analyses} ${usage.used}/${usage.limit}';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -592,28 +552,68 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 color: AppColors.primary,
               ),
               const SizedBox(width: 6),
-              const Text(
-                '快速分析',
+              Text(
+                context.strings.camera_quick,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
               ),
-              const Spacer(),
-              Text(
-                quotaText,
-                style: const TextStyle(fontSize: 10, color: AppColors.inkFaint),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  quotaText,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.inkFaint,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: heroHeight,
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: false,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.strings.camera_label),
+                ),
+                icon: Icon(Icons.document_scanner_outlined, size: 16),
+              ),
+              ButtonSegment(
+                value: true,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.strings.camera_meal),
+                ),
+                icon: Icon(Icons.restaurant_rounded, size: 16),
+              ),
+            ],
+            style: SegmentedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              textStyle: Theme.of(context).textTheme.labelMedium,
+              side: const BorderSide(color: AppColors.line),
+              selectedBackgroundColor: AppColors.primary,
+              selectedForegroundColor: Colors.white,
+              backgroundColor: Colors.white,
+            ),
+            selected: {_meal},
+            onSelectionChanged: _selectMode,
+          ),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: heroHeight),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () => _pickImage(ImageSource.camera),
+                onTap: () => _pickImage(
+                  _desktop ? ImageSource.gallery : ImageSource.camera,
+                ),
                 borderRadius: BorderRadius.circular(20),
                 child: Ink(
                   decoration: BoxDecoration(
@@ -624,6 +624,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                       colors: [Color(0xFFF6FCF7), Color(0xFFE2F1E4)],
                     ),
                     border: Border.all(color: const Color(0xFFCFE4D2)),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 8,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -642,15 +646,22 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.camera_alt_rounded,
+                        child: Icon(
+                          _meal
+                              ? Icons.restaurant_rounded
+                              : Icons.camera_alt_rounded,
                           size: 38,
                           color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        l10n.home_scanButton,
+                        _meal
+                            ? context.strings.camera_question
+                            : _desktop
+                            ? context.strings.camera_selectLabel
+                            : l10n.home_scanButton,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -659,7 +670,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        l10n.camera_takePhotoDesc,
+                        _meal
+                            ? context.strings.camera_nutrients
+                            : _desktop
+                            ? context.strings.camera_clearLabel
+                            : l10n.camera_takePhotoDesc,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -680,7 +695,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          l10n.camera_recommended,
+                          _desktop
+                              ? context.strings.camera_selectPhoto
+                              : _meal
+                              ? context.strings.camera_takeMeal
+                              : l10n.camera_recommended,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -695,119 +714,99 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 46,
-                  child: OutlinedButton.icon(
-                    onPressed: () => _pickImage(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined, size: 17),
-                    label: Text(l10n.camera_fromGallery),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
-                      backgroundColor: Colors.white.withValues(alpha: 0.8),
-                      side: const BorderSide(color: AppColors.line),
-                      textStyle: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SizedBox(
-                  height: 46,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final message = l10n.camera_manualInputDesc;
-                      if (!await _ensureSignedIn()) return;
-                      if (!mounted) return;
-                      await _showManualInputDialog(initialMessage: message);
-                    },
-                    icon: const Icon(Icons.edit_note_rounded, size: 17),
-                    label: Text(l10n.home_inputButton),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.inkSoft,
-                      backgroundColor: Colors.white.withValues(alpha: 0.6),
-                      side: const BorderSide(color: AppColors.line),
-                      textStyle: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+          if (!_desktop || !_meal)
+            Row(
+              children: [
+                if (!_desktop)
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 46),
+                      child: OutlinedButton.icon(
+                        onPressed: () => _pickImage(ImageSource.gallery),
+                        icon: const Icon(
+                          Icons.photo_library_outlined,
+                          size: 17,
+                        ),
+                        label: Text(l10n.camera_fromGallery),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.ink,
+                          backgroundColor: Colors.white.withValues(alpha: 0.8),
+                          side: const BorderSide(color: AppColors.line),
+                          textStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          const Text(
-            '只有拍照或相册分析能生成可出战的卡牌',
-            style: TextStyle(fontSize: 9.5, color: AppColors.inkFaint),
-          ),
+                if (!_desktop && !_meal) const SizedBox(width: 8),
+                if (!_meal)
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 46),
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final message = l10n.camera_manualInputDesc;
+                          if (!await _ensureAnalysisAccess()) return;
+                          if (!mounted) return;
+                          await _showManualInputDialog(initialMessage: message);
+                        },
+                        icon: const Icon(Icons.edit_note_rounded, size: 17),
+                        label: Text(l10n.home_inputButton),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.inkSoft,
+                          backgroundColor: Colors.white.withValues(alpha: 0.6),
+                          side: const BorderSide(color: AppColors.line),
+                          textStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          if (_isSignedIn) ...[
+            const SizedBox(height: 7),
+            Text(
+              _meal
+                  ? context.strings.camera_mealCost
+                  : context.strings.camera_cardRule,
+              style: TextStyle(fontSize: 9.5, color: AppColors.inkFaint),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildDimensionSection({required int crossAxisCount}) {
+  Widget _buildPhotoTips() {
+    final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: AppDecorations.card(radius: 18),
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: AppDecorations.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.fact_check_outlined,
-                size: 15,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(context).camera_analysisDimensions,
-                style: AppText.sectionTitle,
-              ),
-            ],
-          ),
+          Text(l10n.camera_photoTipsTitle, style: AppText.sectionTitle),
           const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: crossAxisCount,
-            shrinkWrap: true,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: crossAxisCount == 1 ? 2.6 : 0.86,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _buildAnalysisDimension(
-                icon: Icons.verified_user_outlined,
-                title: AppLocalizations.of(context).camera_complianceTitle,
-                description: AppLocalizations.of(context).camera_complianceDesc,
-                color: const Color(0xFF2563EB),
-              ),
-              _buildAnalysisDimension(
-                icon: Icons.factory_outlined,
-                title: AppLocalizations.of(context).camera_processingTitle,
-                description: AppLocalizations.of(context).camera_processingDesc,
-                color: const Color(0xFF7C3AED),
-              ),
-              _buildAnalysisDimension(
-                icon: Icons.tips_and_updates_outlined,
-                title: AppLocalizations.of(context).camera_dietAdviceTitle,
-                description: AppLocalizations.of(context).camera_dietAdviceDesc,
-                color: const Color(0xFFD97706),
-              ),
-            ],
+          Text(
+            _meal ? l10n.camera_mealTips : l10n.camera_packageTips,
+            style: AppText.body,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _meal ? l10n.camera_mealNote : l10n.camera_packageNote,
+            style: AppText.body,
           ),
         ],
       ),
@@ -816,6 +815,8 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final trial = _trial;
+    if (trial == null) return const SizedBox.shrink();
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F4),
       body: Stack(
@@ -826,7 +827,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 final isWide = constraints.maxWidth >= 1080;
                 // 让拍照主视觉填满首屏：高度随可用空间伸缩。
                 final heroHeight = (constraints.maxHeight * 0.34).clamp(
-                  190.0,
+                  220.0,
                   isWide ? 300.0 : 280.0,
                 );
 
@@ -840,7 +841,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (!_isSignedIn) ...[
-                            _buildLoginBanner(),
+                            GuestTrialBanner(used: trial.used.value),
                             const SizedBox(height: AppSpacing.gap),
                           ],
                           if (isWide)
@@ -854,18 +855,13 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                                   ),
                                 ),
                                 const SizedBox(width: 16),
-                                Expanded(
-                                  flex: 4,
-                                  child: _buildDimensionSection(
-                                    crossAxisCount: 1,
-                                  ),
-                                ),
+                                Expanded(flex: 4, child: _buildPhotoTips()),
                               ],
                             )
                           else ...[
                             _buildActionsSection(heroHeight: heroHeight),
                             const SizedBox(height: 12),
-                            _buildDimensionSection(crossAxisCount: 3),
+                            _buildPhotoTips(),
                           ],
                         ],
                       ),

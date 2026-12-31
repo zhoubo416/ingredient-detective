@@ -540,19 +540,6 @@ class DuelRecordData {
   }
 }
 
-String rarityLabel(String rarity) {
-  switch (rarity) {
-    case 'legendary':
-      return '传说';
-    case 'epic':
-      return '史诗';
-    case 'rare':
-      return '稀有';
-    default:
-      return '普通';
-  }
-}
-
 int rarityStars(String rarity) {
   switch (rarity) {
     case 'legendary':
@@ -563,19 +550,5 @@ int rarityStars(String rarity) {
       return 2;
     default:
       return 1;
-  }
-}
-
-String dimensionLabel(String dimension) =>
-    dimension == 'health' ? '健康性' : '有害性';
-
-String outcomeLabel(String outcome) {
-  switch (outcome) {
-    case 'challenger':
-      return '挑战者胜';
-    case 'owner':
-      return '防守方胜';
-    default:
-      return '平局';
   }
 }

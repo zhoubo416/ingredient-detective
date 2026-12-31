@@ -10,6 +10,7 @@ import '../models/analysis_history_item.dart';
 import '../models/usage_status.dart';
 import '../utils/image_media_type.dart';
 import 'auth_service.dart';
+import 'guest_trial.dart';
 import 'locale_provider.dart';
 
 const Duration _ocrTimeout = Duration(seconds: 60);
@@ -50,7 +51,7 @@ class BackendApiService {
   Map<String, String> _langHeader() {
     try {
       final locale = LocaleProvider.instance.currentLocale;
-      return {'Accept-Language': locale.toLanguageTag()};
+      return {'Accept-Language': LocaleProvider.requestTag(locale)};
     } catch (_) {
       return {'Accept-Language': 'zh'};
     }
@@ -66,15 +67,18 @@ class BackendApiService {
     );
   }
 
-  Future<Map<String, String>> _authorizedHeaders() async {
-    final session = await _authService.getValidSession();
-    final token = session?.accessToken;
-
-    if (token == null || token.isEmpty) {
-      throw UnauthorizedException('当前未登录，请重新登录后再试');
+  Future<http.Response> _sendAnalysis(
+    GuestTrial? trial,
+    Future<http.Response> Function(Map<String, String> headers) send,
+  ) async {
+    if (trial == null) return _sendAuthorized(send);
+    final response = await send({'Authorization': await trial.authorization()});
+    if (response.statusCode == 409 &&
+        _decodeBody(response)['statusMessage'] == GuestTrial.usedCode) {
+      await trial.markUsed();
+      throw const GuestTrialUsed();
     }
-
-    return {'Authorization': 'Bearer $token'};
+    return response;
   }
 
   /// 带鉴权的请求：服务端判定 token 失效时，用 refresh token 续期后重试一次。
@@ -116,7 +120,9 @@ class BackendApiService {
     } catch (_) {
       final text = response.body.trim();
       return {
-        'statusMessage': text.length > 200 ? '${text.substring(0, 200)}…' : text,
+        'statusMessage': text.length > 200
+            ? '${text.substring(0, 200)}…'
+            : text,
       };
     }
   }
@@ -142,33 +148,67 @@ class BackendApiService {
     );
   }
 
+  Future<Map<String, dynamic>> analyzeMeal(
+    Uint8List bytes,
+    Map<String, dynamic>? profile,
+    DateTime capturedAt,
+    String mealType, {
+    GuestTrial? trial,
+  }) async {
+    final response = await _sendAnalysis(trial, (headers) async {
+      final request = http.MultipartRequest(
+        'POST',
+        _buildUri('/api/calories/analyze'),
+      );
+      request.fields['capturedAt'] = capturedAt.toUtc().toIso8601String();
+      request.fields['mealType'] = mealType;
+      request.headers.addAll({...headers, ..._langHeader()});
+      if (trial == null && profile != null) {
+        request.fields['userHealthProfile'] = jsonEncode(profile);
+      }
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: 'meal.png',
+          contentType: sniffImageMediaType(bytes, filename: 'meal.png'),
+        ),
+      );
+      final streamed = await request.send().timeout(
+        const Duration(seconds: 75),
+      );
+      return http.Response.fromStream(streamed).timeout(_lightTimeout);
+    });
+    if (response.statusCode != 200) _throwForResponse(response, '热量估算失败');
+    final payload = _decodeBody(response);
+    if (payload['result'] is Map) await trial?.markUsed();
+    return payload;
+  }
+
   /// OCR 识别图片中的配料文字，返回原始文本供用户编辑确认。
-  Future<OcrResult> ocrImage(XFile image) async {
+  Future<OcrResult> ocrImage(XFile image, {GuestTrial? trial}) async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final request = http.MultipartRequest('POST', _buildUri('/api/ocr'));
-
-    request.headers.addAll(await _authorizedHeaders());
-    request.headers.addAll(_langHeader());
-
     final bytes = await image.readAsBytes();
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        'image',
-        bytes,
-        filename: image.name,
-        // 不传 contentType 时默认是 application/octet-stream，
-        // 服务端会以 unsupported_image_type 拒绝。
-        contentType: sniffImageMediaType(bytes, filename: image.name),
-      ),
-    );
+    final response = await _sendAnalysis(trial, (headers) async {
+      final request = http.MultipartRequest('POST', _buildUri('/api/ocr'));
+      request.headers.addAll({...headers, ..._langHeader()});
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: image.name,
+          // 不传 contentType 时默认是 application/octet-stream，
+          // 服务端会以 unsupported_image_type 拒绝。
+          contentType: sniffImageMediaType(bytes, filename: image.name),
+        ),
+      );
 
-    final streamedResponse = await request.send().timeout(_ocrTimeout);
-    final response = await http.Response.fromStream(
-      streamedResponse,
-    ).timeout(_ocrTimeout);
+      final streamedResponse = await request.send().timeout(_ocrTimeout);
+      return http.Response.fromStream(streamedResponse).timeout(_ocrTimeout);
+    });
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwForResponse(response, 'OCR 识别失败');
@@ -177,23 +217,35 @@ class BackendApiService {
     return OcrResult.fromMap(_decodeBody(response));
   }
 
-  Future<List<AnalysisHistoryItem>> fetchHistory({int limit = 30}) async {
+  Future<List<HistoryEntry>> fetchHistory({
+    int limit = 50,
+    DateTime? day,
+  }) async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
     }
 
-    final uri = _buildUri('/api/history', {'limit': '$limit'});
+    final uri = _buildUri('/api/history', {
+      'limit': '$limit',
+      'includeMeals': '1',
+      if (day != null) ...{
+        'start': DateTime(
+          day.year,
+          day.month,
+          day.day,
+        ).toUtc().toIso8601String(),
+        'end': DateTime(
+          day.year,
+          day.month,
+          day.day + 1,
+        ).toUtc().toIso8601String(),
+      },
+    });
     debugPrint('[fetchHistory] GET $uri');
 
     final response = await _sendAuthorized(
       (authHeaders) => http
-          .get(
-            uri,
-            headers: {
-              ...authHeaders,
-              ..._langHeader(),
-            },
-          )
+          .get(uri, headers: {...authHeaders, ..._langHeader()})
           .timeout(_lightTimeout),
     );
 
@@ -206,17 +258,34 @@ class BackendApiService {
     }
 
     final payload = _decodeBody(response);
-    final items = payload['items'] as List<dynamic>? ?? [];
-    return items
-        .map(
-          (item) => AnalysisHistoryItem.fromMap(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
-        .toList();
+    return HistoryEntry.parse(payload);
   }
 
-  Future<void> deleteHistoryItem(String id) async {
+  Future<void> savePortions(
+    String id,
+    List<double?> portions,
+    bool included,
+    String mealType,
+    DateTime eatenAt,
+  ) async {
+    final response = await _sendAuthorized(
+      (headers) => http
+          .patch(
+            _buildUri('/api/calories/$id'),
+            headers: {...headers, 'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'portions': portions,
+              'included': included,
+              'mealType': mealType,
+              'capturedAt': eatenAt.toUtc().toIso8601String(),
+            }),
+          )
+          .timeout(_lightTimeout),
+    );
+    if (response.statusCode != 200) _throwForResponse(response, '保存分量失败');
+  }
+
+  Future<void> deleteHistoryItem(HistoryEntry entry) async {
     if (!ApiConfig.isBackendConfigured) {
       throw Exception('BACKEND_API_URL 未配置');
     }
@@ -224,11 +293,12 @@ class BackendApiService {
     final response = await _sendAuthorized(
       (authHeaders) => http
           .delete(
-            _buildUri('/api/history/$id'),
-            headers: {
-              ...authHeaders,
-              ..._langHeader(),
-            },
+            _buildUri(
+              entry is MealHistoryItem
+                  ? '/api/calories/${entry.id}'
+                  : '/api/history/${entry.id}',
+            ),
+            headers: {...authHeaders, ..._langHeader()},
           )
           .timeout(_lightTimeout),
     );
@@ -247,10 +317,7 @@ class BackendApiService {
       (authHeaders) => http
           .delete(
             _buildUri('/api/user'),
-            headers: {
-              ...authHeaders,
-              ..._langHeader(),
-            },
+            headers: {...authHeaders, ..._langHeader()},
           )
           .timeout(_lightTimeout),
     );
@@ -269,10 +336,7 @@ class BackendApiService {
       (authHeaders) => http
           .get(
             _buildUri('/api/usage'),
-            headers: {
-              ...authHeaders,
-              ..._langHeader(),
-            },
+            headers: {...authHeaders, ..._langHeader()},
           )
           .timeout(_lightTimeout),
     );
@@ -300,7 +364,8 @@ class OcrResult {
   factory OcrResult.fromMap(Map<String, dynamic> map) {
     return OcrResult(
       rawText: map['rawText']?.toString() ?? '',
-      ingredientLines: (map['ingredientLines'] as List<dynamic>?)
+      ingredientLines:
+          (map['ingredientLines'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配料侦探 · App Store 素材预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#183b2d;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1460px;margin:0 auto;padding:clamp(16px,3vw,56px)}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}
+h1{font-size:clamp(22px,2.2vw,34px);letter-spacing:-.04em;margin:4px 0}
+small{color:#507365;font-weight:600}select,a{font:inherit;color:inherit}select{padding:9px;border:1px solid #cbd8cf;border-radius:9px;background:#fff}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 23px;padding:18px 0;border-top:1px solid #cfd9cf;border-bottom:1px solid #cfd9cf}
+dt{font-size:14px;color:#587265}dd{margin:0;overflow-wrap:anywhere;justify-self:start}dd:first-of-type{font-weight:700}
+section{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:20px 0}img{width:100%;border-radius:12px;display:block;box-shadow:0 3px 12px #16302015}
+footer{font-size:14px;color:#537563;display:flex;flex-wrap:wrap;gap:18px}
+@media(max-width:1050px){section{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><div><small>APP STORE　 /　iPhone</small><h1>配料侦探 · 商店素材预览</h1></div>
+<nav><select id="locale" aria-label="商店语言"></select>
+<select id="size" aria-label="尺寸"><option value="1320">1320 × 2868</option><option value="1206">1206 × 2622</option></select></nav></header>
+<dl><dt>名称</dt><dd dir="auto"></dd><dt>副标题</dt><dd dir="auto"></dd><dt>关键词</dt><dd dir="auto"></dd></dl>
+<section></section>
+<footer><a href="metadata.csv">下载全部商店文案</a><span>点按截图查看原图。页面使用示例数据，此预览不代表已在商店发布。</span></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const language=document.querySelector('#locale'), size=document.querySelector('#size');
+const locales=new Intl.DisplayNames(['zh-Hans'],{type:'language'});
+for(const {locale} of data)language.add(new Option(locales.of(locale)+' · '+locale,locale));
+function render(){
+const current=data[language.selectedIndex];
+document.querySelectorAll('dd').forEach((el,i)=>{el.textContent=current[['name','subtitle','keywords'][i]];el.lang=current.locale});
+const section=document.querySelector('section');section.replaceChildren();
+['label','additives','calories','day','processing','duels'].forEach((kind,i)=>{
+const path='screenshots/'+current.locale+'/'+size.value+'-0'+(i+1)+'-'+kind+'.jpg';
+const a=document.createElement('a'),img=new Image();img.src=path;img.alt=['配料表','添加剂','热量估算','三餐','加工度','侦探对决'][i];a.href=path;a.target='_blank';a.append(img);section.append(a);
+});}
+language.onchange=size.onchange=render;language.value='en-US';render();
+</script>
+</html>

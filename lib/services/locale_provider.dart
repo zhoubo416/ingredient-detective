@@ -1,21 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+
 class LocaleProvider extends ChangeNotifier {
   static const _storageKey = 'app_locale';
   static const _defaultLocale = Locale('zh');
+  static const supportedLocales = AppLocalizations.supportedLocales;
 
-  static const supportedLocales = [
-    Locale('zh'),
-    Locale('en'),
-    Locale('ja'),
-    Locale('ko'),
-  ];
+  // Use native names so the picker remains usable in an unfamiliar language.
+  static final names = Map<Locale, String>.unmodifiable({
+    Locale('zh'): '简体中文',
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'): '繁體中文',
+    Locale('en'): 'English',
+    Locale('ja'): '日本語',
+    Locale('ko'): '한국어',
+    Locale('ar'): 'العربية',
+    Locale('de'): 'Deutsch',
+    Locale('es'): 'Español (España)',
+    Locale('es', 'MX'): 'Español (México)',
+    Locale('fr'): 'Français (France)',
+    Locale('fr', 'CA'): 'Français (Canada)',
+    Locale('hi'): 'हिन्दी',
+    Locale('id'): 'Bahasa Indonesia',
+    Locale('it'): 'Italiano',
+    Locale('ms'): 'Bahasa Melayu',
+    Locale('nl'): 'Nederlands',
+    Locale('pl'): 'Polski',
+    Locale('pt'): 'Português (Brasil)',
+    Locale('pt', 'PT'): 'Português (Portugal)',
+    Locale('ru'): 'Русский',
+    Locale('th'): 'ไทย',
+    Locale('tr'): 'Türkçe',
+    Locale('vi'): 'Tiếng Việt',
+  });
 
   static LocaleProvider? _instance;
   static LocaleProvider get instance {
     if (_instance == null) {
-      throw StateError('LocaleProvider not initialized. Call initialize() first.');
+      throw StateError(
+        'LocaleProvider not initialized. Call initialize() first.',
+      );
     }
     return _instance!;
   }
@@ -27,70 +52,49 @@ class LocaleProvider extends ChangeNotifier {
   }
 
   Locale? _locale;
-
   Locale get currentLocale => _locale ?? _defaultLocale;
 
-  bool _isSupportedLocale(Locale locale) {
-    return supportedLocales.any(
-      (supported) => supported.languageCode == locale.languageCode,
-    );
-  }
-
-  Locale _bestMatch(String languageCode, String? countryCode) {
-    // First try exact match with country code
-    for (final locale in supportedLocales) {
-      if (locale.languageCode == languageCode && locale.countryCode == countryCode) {
-        return locale;
+  static Locale resolve(Iterable<Locale> preferences) {
+    for (final locale in preferences) {
+      if (names.containsKey(locale)) return locale;
+      final language = locale.languageCode;
+      if (language == 'zh' &&
+          (locale.scriptCode == 'Hant' ||
+              (locale.scriptCode == null &&
+                  const {'TW', 'HK', 'MO'}.contains(locale.countryCode)))) {
+        return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
       }
-    }
-    // Then try language-only match
-    for (final locale in supportedLocales) {
-      if (locale.languageCode == languageCode) {
-        return locale;
-      }
+      final regional = Locale(language, locale.countryCode);
+      if (names.containsKey(regional)) return regional;
+      final base = Locale(language);
+      if (names.containsKey(base)) return base;
     }
     return _defaultLocale;
   }
 
-  Locale _detectSystemLocale() {
-    try {
-      final systemName = WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag();
-      final parts = systemName.split('-');
-      final languageCode = parts.isNotEmpty ? parts[0] : 'zh';
-      final countryCode = parts.length > 1 ? parts[1] : null;
-      return _bestMatch(languageCode, countryCode);
-    } catch (_) {
-      return _defaultLocale;
-    }
-  }
+  static String requestTag(Locale locale) => switch (locale.toLanguageTag()) {
+    'zh' => 'zh-CN',
+    'pt' => 'pt-BR',
+    'fr' => 'fr-FR',
+    'es' => 'es-ES',
+    final tag => tag,
+  };
 
   Future<void> load() async {
     if (_locale != null) return;
-
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_storageKey);
-
-    if (saved != null) {
-      final parts = saved.split('-');
-      _locale = Locale(parts[0], parts.length > 1 ? parts[1] : null);
-    } else {
-      _locale = _detectSystemLocale();
-    }
-
-    if (!_isSupportedLocale(_locale!)) {
-      _locale = _defaultLocale;
-    }
-
+    final saved = prefs.getString(_storageKey)?.replaceAll('_', '-');
+    final stored = names.keys.where((l) => l.toLanguageTag() == saved);
+    _locale = stored.isNotEmpty
+        ? stored.first
+        : resolve(WidgetsBinding.instance.platformDispatcher.locales);
     notifyListeners();
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (!_isSupportedLocale(locale)) return;
-    if (_locale == locale) return;
-
+    if (!names.containsKey(locale) || _locale == locale) return;
     _locale = locale;
     notifyListeners();
-
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_storageKey, locale.toLanguageTag());
   }

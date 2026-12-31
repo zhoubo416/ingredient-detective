@@ -5,9 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
+import 'app_localizations_ms.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -96,10 +111,29 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('es', 'MX'),
+    Locale('fr'),
+    Locale('fr', 'CA'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
     Locale('ja'),
     Locale('ko'),
+    Locale('ms'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('pt', 'PT'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('vi'),
     Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @common_cancel.
@@ -153,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @home_scanButton.
   ///
   /// In zh, this message translates to:
-  /// **'拍照分析'**
+  /// **'这些配料都是什么意思？'**
   String get home_scanButton;
 
   /// No description provided for @home_inputButton.
@@ -390,6 +424,18 @@ abstract class AppLocalizations {
   /// **'综合评估'**
   String get analysis_overallAssessment;
 
+  /// No description provided for @analysis_personalizedAdvice.
+  ///
+  /// In zh, this message translates to:
+  /// **'专属饮食建议'**
+  String get analysis_personalizedAdvice;
+
+  /// No description provided for @analysis_streamAdvice.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在整理饮食建议…'**
+  String get analysis_streamAdvice;
+
   /// No description provided for @analysis_recommendations.
   ///
   /// In zh, this message translates to:
@@ -528,10 +574,22 @@ abstract class AppLocalizations {
   /// **'历史'**
   String get home_historyTab;
 
+  /// No description provided for @guest_trial.
+  ///
+  /// In zh, this message translates to:
+  /// **'游客可免费分析 1 次，结果不保存'**
+  String get guest_trial;
+
+  /// No description provided for @guest_mealUpload.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认后，餐食照片会发送给通义千问。请避免上传含有个人信息的照片。'**
+  String get guest_mealUpload;
+
   /// No description provided for @camera_loginPrompt.
   ///
   /// In zh, this message translates to:
-  /// **'登录后解锁拍照分析与历史记录'**
+  /// **'体验已用完，登录后可继续分析'**
   String get camera_loginPrompt;
 
   /// No description provided for @camera_loginRegister.
@@ -705,13 +763,13 @@ abstract class AppLocalizations {
   /// No description provided for @camera_takePhotoDesc.
   ///
   /// In zh, this message translates to:
-  /// **'打开拍照预览页，直接对准配料表后拍摄'**
+  /// **'拍下配料表，了解每种配料的作用和需要留意的地方'**
   String get camera_takePhotoDesc;
 
   /// No description provided for @camera_recommended.
   ///
   /// In zh, this message translates to:
-  /// **'推荐'**
+  /// **'拍摄配料表'**
   String get camera_recommended;
 
   /// No description provided for @camera_fromGallery.
@@ -738,47 +796,35 @@ abstract class AppLocalizations {
   /// **'手动输入配料'**
   String get camera_manualInputButton;
 
-  /// No description provided for @camera_analysisDimensions.
+  /// No description provided for @camera_photoTipsTitle.
   ///
   /// In zh, this message translates to:
-  /// **'分析维度'**
-  String get camera_analysisDimensions;
+  /// **'怎样拍得更准'**
+  String get camera_photoTipsTitle;
 
-  /// No description provided for @camera_complianceTitle.
+  /// No description provided for @camera_mealTips.
   ///
   /// In zh, this message translates to:
-  /// **'合规性'**
-  String get camera_complianceTitle;
+  /// **'尽量拍全餐盘和食物，避免遮挡。多道菜可以一起拍，识别后逐项调整吃下的分量。'**
+  String get camera_mealTips;
 
-  /// No description provided for @camera_complianceDesc.
+  /// No description provided for @camera_mealNote.
   ///
   /// In zh, this message translates to:
-  /// **'检查配料和标签表达是否清晰，识别明显风险点。'**
-  String get camera_complianceDesc;
+  /// **'照片难以判断用油量和隐藏配料，估算范围仅供参考。'**
+  String get camera_mealNote;
 
-  /// No description provided for @camera_processingTitle.
+  /// No description provided for @camera_packageTips.
   ///
   /// In zh, this message translates to:
-  /// **'加工度'**
-  String get camera_processingTitle;
+  /// **'把包装袋铺平，镜头正对配料表，避开反光。拍全从“配料”到最后一项的文字。'**
+  String get camera_packageTips;
 
-  /// No description provided for @camera_processingDesc.
+  /// No description provided for @camera_packageNote.
   ///
   /// In zh, this message translates to:
-  /// **'评估成分复杂度和加工程度，帮助判断天然性。'**
-  String get camera_processingDesc;
-
-  /// No description provided for @camera_dietAdviceTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'饮食建议'**
-  String get camera_dietAdviceTitle;
-
-  /// No description provided for @camera_dietAdviceDesc.
-  ///
-  /// In zh, this message translates to:
-  /// **'结合整体结果给出可执行的日常食用建议。'**
-  String get camera_dietAdviceDesc;
+  /// **'识别后可以核对和修改配料，再查看加工程度、标签提示和饮食建议。'**
+  String get camera_packageNote;
 
   /// No description provided for @login_subtitleSignUp.
   ///
@@ -789,7 +835,7 @@ abstract class AppLocalizations {
   /// No description provided for @login_subtitleSignIn.
   ///
   /// In zh, this message translates to:
-  /// **'登录后才能使用识别与分析功能'**
+  /// **'登录后可保存分析记录，随时回看'**
   String get login_subtitleSignIn;
 
   /// No description provided for @login_emailLogin.
@@ -1284,6 +1330,24 @@ abstract class AppLocalizations {
   /// **'配料分析'**
   String get history_sourceDefault;
 
+  /// No description provided for @history_all.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get history_all;
+
+  /// No description provided for @history_meals.
+  ///
+  /// In zh, this message translates to:
+  /// **'热量估算'**
+  String get history_meals;
+
+  /// No description provided for @history_adjusted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已调整分量'**
+  String get history_adjusted;
+
   /// No description provided for @history_title.
   ///
   /// In zh, this message translates to:
@@ -1293,7 +1357,7 @@ abstract class AppLocalizations {
   /// No description provided for @history_description.
   ///
   /// In zh, this message translates to:
-  /// **'下拉可刷新，左滑记录可删除。每条记录都保留评分、结论与配料级解释。'**
+  /// **'点击回看详情，下拉刷新，左滑删除。'**
   String get history_description;
 
   /// No description provided for @history_metricTotal.
@@ -1323,7 +1387,7 @@ abstract class AppLocalizations {
   /// No description provided for @history_emptyDesc.
   ///
   /// In zh, this message translates to:
-  /// **'先去上传一张配料表，系统会自动保存你的识别记录，后续可以回看每个配料的作用与整体结论。'**
+  /// **'拍下餐食或包装配料表，分析成功后会自动保存。'**
   String get history_emptyDesc;
 
   /// No description provided for @history_deleteTitle.
@@ -1362,6 +1426,24 @@ abstract class AppLocalizations {
   /// **'{count} 项配料'**
   String history_ingredientCount(Object count);
 
+  /// No description provided for @duel_loginPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后参与侦探对决'**
+  String get duel_loginPrompt;
+
+  /// No description provided for @duel_loginDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'收集侦探卡牌，挑战其他侦探，随时查看对决战报。'**
+  String get duel_loginDesc;
+
+  /// No description provided for @camera_ocrUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法识别包装文字，请稍后重试或手动输入配料。'**
+  String get camera_ocrUnavailable;
+
   /// No description provided for @history_loginPrompt.
   ///
   /// In zh, this message translates to:
@@ -1371,7 +1453,7 @@ abstract class AppLocalizations {
   /// No description provided for @history_loginDesc.
   ///
   /// In zh, this message translates to:
-  /// **'登录账号后，你的每次配料分析都会自动保存，方便随时回看和对比。'**
+  /// **'登录后可回看热量估算、调整餐食分量和查看配料分析。'**
   String get history_loginDesc;
 
   /// No description provided for @history_loginButton.
@@ -1719,7 +1801,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_signOutDesc.
   ///
   /// In zh, this message translates to:
-  /// **'退出当前账号并返回登录页'**
+  /// **'退出后以游客身份使用'**
   String get profile_signOutDesc;
 
   /// No description provided for @profile_pro.
@@ -1773,7 +1855,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_signOutContent.
   ///
   /// In zh, this message translates to:
-  /// **'退出后需要重新登录才能使用分析功能。确定退出吗？'**
+  /// **'退出后需重新登录才能查看历史记录。确定退出吗？'**
   String get profile_signOutContent;
 
   /// No description provided for @profile_cancel.
@@ -2099,6 +2181,1505 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'账号暂不支持自助找回密码。请用注册邮箱联系 support@ingredient-detective.com 处理。'**
   String get login_forgotPasswordUnavailable;
+
+  /// No description provided for @common_ok.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get common_ok;
+
+  /// No description provided for @common_close.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get common_close;
+
+  /// No description provided for @common_view.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看'**
+  String get common_view;
+
+  /// No description provided for @common_remove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get common_remove;
+
+  /// No description provided for @common_undo.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销'**
+  String get common_undo;
+
+  /// No description provided for @common_failed.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败，请稍后再试'**
+  String get common_failed;
+
+  /// No description provided for @common_loadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载失败，请稍后重试'**
+  String get common_loadFailed;
+
+  /// No description provided for @home_feedback.
+  ///
+  /// In zh, this message translates to:
+  /// **'意见反馈'**
+  String get home_feedback;
+
+  /// No description provided for @home_duels.
+  ///
+  /// In zh, this message translates to:
+  /// **'对决'**
+  String get home_duels;
+
+  /// No description provided for @home_duelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'侦探对决'**
+  String get home_duelTitle;
+
+  /// No description provided for @camera_unavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'未检测到可用摄像头'**
+  String get camera_unavailable;
+
+  /// No description provided for @camera_initFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'相机初始化失败'**
+  String get camera_initFailure;
+
+  /// No description provided for @camera_takeFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照失败'**
+  String get camera_takeFailure;
+
+  /// No description provided for @camera_pickFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片选择失败'**
+  String get camera_pickFailure;
+
+  /// No description provided for @camera_frameMeal.
+  ///
+  /// In zh, this message translates to:
+  /// **'请将整份餐食放入框内'**
+  String get camera_frameMeal;
+
+  /// No description provided for @camera_frameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'请将整块配料表放入框内'**
+  String get camera_frameLabel;
+
+  /// No description provided for @camera_capture.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照分析'**
+  String get camera_capture;
+
+  /// No description provided for @camera_angle.
+  ///
+  /// In zh, this message translates to:
+  /// **'从斜上方拍摄，尽量拍全餐盘，保持光线充足'**
+  String get camera_angle;
+
+  /// No description provided for @camera_center.
+  ///
+  /// In zh, this message translates to:
+  /// **'将配料表尽量放在取景框中央，保持文字清晰完整'**
+  String get camera_center;
+
+  /// No description provided for @camera_switch.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换摄像头'**
+  String get camera_switch;
+
+  /// No description provided for @camera_quotaLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日额度加载中'**
+  String get camera_quotaLoading;
+
+  /// No description provided for @camera_quick.
+  ///
+  /// In zh, this message translates to:
+  /// **'快速分析'**
+  String get camera_quick;
+
+  /// No description provided for @camera_meal.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍食物 · 估热量'**
+  String get camera_meal;
+
+  /// No description provided for @camera_label.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍包装 · 查配料'**
+  String get camera_label;
+
+  /// No description provided for @camera_question.
+  ///
+  /// In zh, this message translates to:
+  /// **'这餐多少热量？'**
+  String get camera_question;
+
+  /// No description provided for @camera_selectLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择配料表照片'**
+  String get camera_selectLabel;
+
+  /// No description provided for @camera_nutrients.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍全餐盘，估算热量、蛋白质、脂肪和碳水'**
+  String get camera_nutrients;
+
+  /// No description provided for @camera_clearLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择清晰完整的包装配料表'**
+  String get camera_clearLabel;
+
+  /// No description provided for @camera_selectPhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择照片'**
+  String get camera_selectPhoto;
+
+  /// No description provided for @camera_takeMeal.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄餐食'**
+  String get camera_takeMeal;
+
+  /// No description provided for @camera_mealCost.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认后上传分析，识别成功消耗 1 次分析额度'**
+  String get camera_mealCost;
+
+  /// No description provided for @camera_cardRule.
+  ///
+  /// In zh, this message translates to:
+  /// **'只有拍照或相册分析能生成可出战的卡牌'**
+  String get camera_cardRule;
+
+  /// No description provided for @meal_breakfast.
+  ///
+  /// In zh, this message translates to:
+  /// **'早餐'**
+  String get meal_breakfast;
+
+  /// No description provided for @meal_lunch.
+  ///
+  /// In zh, this message translates to:
+  /// **'午餐'**
+  String get meal_lunch;
+
+  /// No description provided for @meal_dinner.
+  ///
+  /// In zh, this message translates to:
+  /// **'晚餐'**
+  String get meal_dinner;
+
+  /// No description provided for @meal_snack.
+  ///
+  /// In zh, this message translates to:
+  /// **'加餐'**
+  String get meal_snack;
+
+  /// No description provided for @meal_energy.
+  ///
+  /// In zh, this message translates to:
+  /// **'热量'**
+  String get meal_energy;
+
+  /// No description provided for @meal_carbs.
+  ///
+  /// In zh, this message translates to:
+  /// **'碳水'**
+  String get meal_carbs;
+
+  /// No description provided for @meal_fat.
+  ///
+  /// In zh, this message translates to:
+  /// **'脂肪'**
+  String get meal_fat;
+
+  /// No description provided for @meal_protein.
+  ///
+  /// In zh, this message translates to:
+  /// **'蛋白质'**
+  String get meal_protein;
+
+  /// No description provided for @meal_grams.
+  ///
+  /// In zh, this message translates to:
+  /// **'克'**
+  String get meal_grams;
+
+  /// No description provided for @meal_kcal.
+  ///
+  /// In zh, this message translates to:
+  /// **'千卡'**
+  String get meal_kcal;
+
+  /// No description provided for @meal_unchanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'与原餐基本相同'**
+  String get meal_unchanged;
+
+  /// No description provided for @meal_more.
+  ///
+  /// In zh, this message translates to:
+  /// **'比原餐多 {amount}'**
+  String meal_more(Object amount);
+
+  /// No description provided for @meal_less.
+  ///
+  /// In zh, this message translates to:
+  /// **'比原餐少 {amount}'**
+  String meal_less(Object amount);
+
+  /// No description provided for @meal_recheck.
+  ///
+  /// In zh, this message translates to:
+  /// **'请核对食物明细及分量。'**
+  String get meal_recheck;
+
+  /// No description provided for @meal_tip.
+  ///
+  /// In zh, this message translates to:
+  /// **'如需调整{nutrient}，可先看贡献最多的{food}。'**
+  String meal_tip(Object food, Object nutrient);
+
+  /// No description provided for @meal_summary.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前{nutrient}约 {amount}，{change}。{tip}'**
+  String meal_summary(
+    Object amount,
+    Object change,
+    Object nutrient,
+    Object tip,
+  );
+
+  /// No description provided for @meal_editTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改用餐时间'**
+  String get meal_editTime;
+
+  /// No description provided for @meal_future.
+  ///
+  /// In zh, this message translates to:
+  /// **'用餐时间不能晚于现在'**
+  String get meal_future;
+
+  /// No description provided for @meal_timeAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改时刻后会重新判断餐次，仍可手动选择。'**
+  String get meal_timeAuto;
+
+  /// No description provided for @meal_time.
+  ///
+  /// In zh, this message translates to:
+  /// **'用餐时间'**
+  String get meal_time;
+
+  /// No description provided for @meal_prev.
+  ///
+  /// In zh, this message translates to:
+  /// **'前一天'**
+  String get meal_prev;
+
+  /// No description provided for @meal_next.
+  ///
+  /// In zh, this message translates to:
+  /// **'后一天'**
+  String get meal_next;
+
+  /// No description provided for @meal_today.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日摄入 · 已计入 {count} 餐'**
+  String meal_today(Object count);
+
+  /// No description provided for @meal_day.
+  ///
+  /// In zh, this message translates to:
+  /// **'当日摄入 · 已计入 {count} 餐'**
+  String meal_day(Object count);
+
+  /// No description provided for @meal_estimate.
+  ///
+  /// In zh, this message translates to:
+  /// **'约 {value} kcal'**
+  String meal_estimate(Object value);
+
+  /// No description provided for @meal_range.
+  ///
+  /// In zh, this message translates to:
+  /// **'预计范围 {range} kcal'**
+  String meal_range(Object range);
+
+  /// No description provided for @meal_selectionTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读到拍摄时间，暂用选图时间'**
+  String get meal_selectionTime;
+
+  /// No description provided for @meal_photoTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'已使用照片拍摄时间'**
+  String get meal_photoTime;
+
+  /// No description provided for @meal_badPhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取照片，请返回选择 JPEG 或 PNG 图片。'**
+  String get meal_badPhoto;
+
+  /// No description provided for @meal_noFood.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有识别出餐食，请换一张清晰的食物照片。'**
+  String get meal_noFood;
+
+  /// No description provided for @meal_quota.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日分析次数已用完，请明天再试或兑换额度。'**
+  String get meal_quota;
+
+  /// No description provided for @meal_invalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'这次无法可靠估算，请调整角度后重拍。'**
+  String get meal_invalid;
+
+  /// No description provided for @meal_failed.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法完成估算，请检查网络后重试。'**
+  String get meal_failed;
+
+  /// No description provided for @meal_confirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认餐食照片'**
+  String get meal_confirm;
+
+  /// No description provided for @meal_title.
+  ///
+  /// In zh, this message translates to:
+  /// **'热量估算'**
+  String get meal_title;
+
+  /// No description provided for @meal_review.
+  ///
+  /// In zh, this message translates to:
+  /// **'估算这一餐'**
+  String get meal_review;
+
+  /// No description provided for @meal_uploadNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认后，餐食照片和已授权的健康画像将发送给通义千问。服务端保存估算结果，不保存原图。请避免上传含有个人信息的照片。'**
+  String get meal_uploadNotice;
+
+  /// No description provided for @meal_cost.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别成功消耗 1 次分析额度。'**
+  String get meal_cost;
+
+  /// No description provided for @meal_busy.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在识别餐食…'**
+  String get meal_busy;
+
+  /// No description provided for @meal_send.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认上传并估算'**
+  String get meal_send;
+
+  /// No description provided for @meal_again.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新估算'**
+  String get meal_again;
+
+  /// No description provided for @meal_reselect.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回重新选择'**
+  String get meal_reselect;
+
+  /// No description provided for @meal_weight.
+  ///
+  /// In zh, this message translates to:
+  /// **'实际食用重量'**
+  String get meal_weight;
+
+  /// No description provided for @meal_weightHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入 0.1 到 10000 克'**
+  String get meal_weightHint;
+
+  /// No description provided for @meal_unsaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改尚未保存'**
+  String get meal_unsaved;
+
+  /// No description provided for @meal_discard.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃修改'**
+  String get meal_discard;
+
+  /// No description provided for @meal_saved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存至 {date} · {type}'**
+  String meal_saved(Object date, Object type);
+
+  /// No description provided for @meal_advice.
+  ///
+  /// In zh, this message translates to:
+  /// **'饮食提示'**
+  String get meal_advice;
+
+  /// No description provided for @meal_include.
+  ///
+  /// In zh, this message translates to:
+  /// **'计入当日摄入'**
+  String get meal_include;
+
+  /// No description provided for @meal_includeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按当前分量统计热量和营养素'**
+  String get meal_includeHint;
+
+  /// No description provided for @meal_excludeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅保留估算记录，不参与汇总'**
+  String get meal_excludeHint;
+
+  /// No description provided for @meal_scale.
+  ///
+  /// In zh, this message translates to:
+  /// **'按保留食物的原始分量换算'**
+  String get meal_scale;
+
+  /// No description provided for @meal_half.
+  ///
+  /// In zh, this message translates to:
+  /// **'半份'**
+  String get meal_half;
+
+  /// No description provided for @meal_one.
+  ///
+  /// In zh, this message translates to:
+  /// **'一份'**
+  String get meal_one;
+
+  /// No description provided for @meal_two.
+  ///
+  /// In zh, this message translates to:
+  /// **'两份'**
+  String get meal_two;
+
+  /// No description provided for @meal_items.
+  ///
+  /// In zh, this message translates to:
+  /// **'食物明细'**
+  String get meal_items;
+
+  /// No description provided for @meal_edit.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击食物修改克数。'**
+  String get meal_edit;
+
+  /// No description provided for @meal_autoSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击食物修改克数。调整自动保存，不消耗额度。'**
+  String get meal_autoSave;
+
+  /// No description provided for @meal_saveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改保存失败，点此重试'**
+  String get meal_saveFailed;
+
+  /// No description provided for @meal_restore.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复原始餐食'**
+  String get meal_restore;
+
+  /// No description provided for @meal_editWeight.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整重量'**
+  String get meal_editWeight;
+
+  /// No description provided for @meal_removed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已移除{food}'**
+  String meal_removed(Object food);
+
+  /// No description provided for @meal_disclaimer.
+  ///
+  /// In zh, this message translates to:
+  /// **'照片无法准确判断分量、用油和酱料。热量与营养数据仅为估算，不作为医疗依据。'**
+  String get meal_disclaimer;
+
+  /// No description provided for @meal_back.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回历史记录'**
+  String get meal_back;
+
+  /// No description provided for @meal_new.
+  ///
+  /// In zh, this message translates to:
+  /// **'再拍一餐'**
+  String get meal_new;
+
+  /// No description provided for @history_today.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天'**
+  String get history_today;
+
+  /// No description provided for @history_daily.
+  ///
+  /// In zh, this message translates to:
+  /// **'按日查看'**
+  String get history_daily;
+
+  /// No description provided for @history_recent.
+  ///
+  /// In zh, this message translates to:
+  /// **'近期记录'**
+  String get history_recent;
+
+  /// No description provided for @history_excluded.
+  ///
+  /// In zh, this message translates to:
+  /// **'未计入摄入'**
+  String get history_excluded;
+
+  /// No description provided for @history_counted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已计入约 {value} kcal'**
+  String history_counted(Object value);
+
+  /// No description provided for @history_moved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已移至 {date}'**
+  String history_moved(Object date);
+
+  /// No description provided for @history_emptyDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'当天暂无此类记录'**
+  String get history_emptyDay;
+
+  /// No description provided for @duel_alreadyMinted.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张分析已经铸成过卡牌了'**
+  String get duel_alreadyMinted;
+
+  /// No description provided for @duel_unverifiedError.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入的卡牌未验证，不能挂到市场'**
+  String get duel_unverifiedError;
+
+  /// No description provided for @duel_full.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂卡位已满，先撤回一张或用积分兑换挂卡位'**
+  String get duel_full;
+
+  /// No description provided for @duel_alreadyListed.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张卡已经在市场里了'**
+  String get duel_alreadyListed;
+
+  /// No description provided for @duel_usedError.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张卡已经出战过了'**
+  String get duel_usedError;
+
+  /// No description provided for @duel_defendedError.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张卡已经被挑战过一次，不能再挂'**
+  String get duel_defendedError;
+
+  /// No description provided for @duel_limit.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日出战次数已用完，明天再来或用积分兑换次数'**
+  String get duel_limit;
+
+  /// No description provided for @duel_own.
+  ///
+  /// In zh, this message translates to:
+  /// **'不能挑战自己的卡'**
+  String get duel_own;
+
+  /// No description provided for @duel_insufficient.
+  ///
+  /// In zh, this message translates to:
+  /// **'积分不够'**
+  String get duel_insufficient;
+
+  /// No description provided for @duel_maxError.
+  ///
+  /// In zh, this message translates to:
+  /// **'这一项已经满级了'**
+  String get duel_maxError;
+
+  /// No description provided for @duel_closed.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个挂单已经结束，换一张试试'**
+  String get duel_closed;
+
+  /// No description provided for @duel_missing.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张卡没有可用的配料数据'**
+  String get duel_missing;
+
+  /// No description provided for @duel_points.
+  ///
+  /// In zh, this message translates to:
+  /// **'侦探积分'**
+  String get duel_points;
+
+  /// No description provided for @duel_record.
+  ///
+  /// In zh, this message translates to:
+  /// **'{wins} 胜 · {losses} 负 · {draws} 平'**
+  String duel_record(Object draws, Object losses, Object wins);
+
+  /// No description provided for @duel_redeem.
+  ///
+  /// In zh, this message translates to:
+  /// **'兑换额度'**
+  String get duel_redeem;
+
+  /// No description provided for @duel_analyses.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日分析'**
+  String get duel_analyses;
+
+  /// No description provided for @duel_today.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日出战'**
+  String get duel_today;
+
+  /// No description provided for @duel_slots.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂卡位'**
+  String get duel_slots;
+
+  /// No description provided for @duel_cards.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的卡牌'**
+  String get duel_cards;
+
+  /// No description provided for @duel_market.
+  ///
+  /// In zh, this message translates to:
+  /// **'市场'**
+  String get duel_market;
+
+  /// No description provided for @duel_reports.
+  ///
+  /// In zh, this message translates to:
+  /// **'战报'**
+  String get duel_reports;
+
+  /// No description provided for @duel_empty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有卡牌'**
+  String get duel_empty;
+
+  /// No description provided for @duel_emptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照或上传配料表，分析完成后\n在结果页底部点击「铸卡」。'**
+  String get duel_emptyHint;
+
+  /// No description provided for @duel_listed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已挂市场'**
+  String get duel_listed;
+
+  /// No description provided for @duel_unverified.
+  ///
+  /// In zh, this message translates to:
+  /// **'未验证 · 仅收藏'**
+  String get duel_unverified;
+
+  /// No description provided for @duel_challenged.
+  ///
+  /// In zh, this message translates to:
+  /// **'已被挑战过'**
+  String get duel_challenged;
+
+  /// No description provided for @duel_list.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂到市场'**
+  String get duel_list;
+
+  /// No description provided for @duel_listings.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的挂单'**
+  String get duel_listings;
+
+  /// No description provided for @duel_keep.
+  ///
+  /// In zh, this message translates to:
+  /// **'防守胜出会继续留在市场'**
+  String get duel_keep;
+
+  /// No description provided for @duel_flipHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只看得到卡背，翻牌才知道胜负'**
+  String get duel_flipHint;
+
+  /// No description provided for @duel_marketEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可挑战的卡牌'**
+  String get duel_marketEmpty;
+
+  /// No description provided for @duel_wait.
+  ///
+  /// In zh, this message translates to:
+  /// **'可以把自己的卡牌挂到市场，等待其他侦探挑战。'**
+  String get duel_wait;
+
+  /// No description provided for @duel_challenges.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 次挑战'**
+  String duel_challenges(Object count);
+
+  /// No description provided for @duel_counts.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料 {ingredients} · 添加剂 {additives}'**
+  String duel_counts(Object additives, Object ingredients);
+
+  /// No description provided for @duel_yours.
+  ///
+  /// In zh, this message translates to:
+  /// **'你的挂单'**
+  String get duel_yours;
+
+  /// No description provided for @duel_withdraw.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤单'**
+  String get duel_withdraw;
+
+  /// No description provided for @duel_challenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'挑战'**
+  String get duel_challenge;
+
+  /// No description provided for @duel_noResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有战报'**
+  String get duel_noResults;
+
+  /// No description provided for @duel_start.
+  ///
+  /// In zh, this message translates to:
+  /// **'在市场挑一张卡，选择健康性或有害性，\n翻牌后就能查看战报。'**
+  String get duel_start;
+
+  /// No description provided for @duel_drawShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'平'**
+  String get duel_drawShort;
+
+  /// No description provided for @duel_win.
+  ///
+  /// In zh, this message translates to:
+  /// **'胜'**
+  String get duel_win;
+
+  /// No description provided for @duel_loss.
+  ///
+  /// In zh, this message translates to:
+  /// **'负'**
+  String get duel_loss;
+
+  /// No description provided for @duel_attacked.
+  ///
+  /// In zh, this message translates to:
+  /// **'我发起'**
+  String get duel_attacked;
+
+  /// No description provided for @duel_defended.
+  ///
+  /// In zh, this message translates to:
+  /// **'我防守'**
+  String get duel_defended;
+
+  /// No description provided for @duel_health.
+  ///
+  /// In zh, this message translates to:
+  /// **'健康值'**
+  String get duel_health;
+
+  /// No description provided for @duel_harm.
+  ///
+  /// In zh, this message translates to:
+  /// **'危害值'**
+  String get duel_harm;
+
+  /// No description provided for @duel_earned.
+  ///
+  /// In zh, this message translates to:
+  /// **'+{points} 积分'**
+  String duel_earned(Object points);
+
+  /// No description provided for @duel_listQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂到市场？'**
+  String get duel_listQuestion;
+
+  /// No description provided for @duel_listConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'{card} 会进入市场，其他侦探只能看到卡背。\n防守胜出会继续留在市场，输或平则下架；最多被挑战 3 次。'**
+  String duel_listConfirm(Object card);
+
+  /// No description provided for @duel_publish.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂出'**
+  String get duel_publish;
+
+  /// No description provided for @duel_waiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'已挂到市场，等待挑战'**
+  String get duel_waiting;
+
+  /// No description provided for @duel_listFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'挂卡失败，请稍后再试'**
+  String get duel_listFailed;
+
+  /// No description provided for @duel_withdrawn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已撤回挂单'**
+  String get duel_withdrawn;
+
+  /// No description provided for @duel_withdrawFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤单失败，请稍后再试'**
+  String get duel_withdrawFailed;
+
+  /// No description provided for @duel_noVerified.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有可出战的已验证卡牌'**
+  String get duel_noVerified;
+
+  /// No description provided for @duel_failed.
+  ///
+  /// In zh, this message translates to:
+  /// **'挑战失败，请稍后再试'**
+  String get duel_failed;
+
+  /// No description provided for @duel_flip.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻牌挑战'**
+  String get duel_flip;
+
+  /// No description provided for @duel_opponent.
+  ///
+  /// In zh, this message translates to:
+  /// **'对手'**
+  String get duel_opponent;
+
+  /// No description provided for @duel_select.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择出战卡牌'**
+  String get duel_select;
+
+  /// No description provided for @duel_dimension.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择挑战维度'**
+  String get duel_dimension;
+
+  /// No description provided for @duel_healthMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'健康性'**
+  String get duel_healthMode;
+
+  /// No description provided for @duel_harmMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'有害性'**
+  String get duel_harmMode;
+
+  /// No description provided for @duel_higherHealth.
+  ///
+  /// In zh, this message translates to:
+  /// **'比健康值，高者胜'**
+  String get duel_higherHealth;
+
+  /// No description provided for @duel_higherHarm.
+  ///
+  /// In zh, this message translates to:
+  /// **'比危害值，高者胜'**
+  String get duel_higherHarm;
+
+  /// No description provided for @duel_mine.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get duel_mine;
+
+  /// No description provided for @duel_play.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻牌挑战 · 消耗 1 次出战'**
+  String get duel_play;
+
+  /// No description provided for @duel_rules.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方卡面在结算前不可见，结果由服务端判定。出战卡每张只能用一次；防守胜出的卡会继续留在市场。'**
+  String get duel_rules;
+
+  /// No description provided for @duel_draw.
+  ///
+  /// In zh, this message translates to:
+  /// **'平局'**
+  String get duel_draw;
+
+  /// No description provided for @duel_attackWin.
+  ///
+  /// In zh, this message translates to:
+  /// **'挑战成功'**
+  String get duel_attackWin;
+
+  /// No description provided for @duel_defenseWin.
+  ///
+  /// In zh, this message translates to:
+  /// **'防守成功'**
+  String get duel_defenseWin;
+
+  /// No description provided for @duel_attackLoss.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻牌失败'**
+  String get duel_attackLoss;
+
+  /// No description provided for @duel_defenseLoss.
+  ///
+  /// In zh, this message translates to:
+  /// **'卡被攻破'**
+  String get duel_defenseLoss;
+
+  /// No description provided for @duel_youAttack.
+  ///
+  /// In zh, this message translates to:
+  /// **'我方出战'**
+  String get duel_youAttack;
+
+  /// No description provided for @duel_theyAttack.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方出战'**
+  String get duel_theyAttack;
+
+  /// No description provided for @duel_youDefend.
+  ///
+  /// In zh, this message translates to:
+  /// **'我方防守'**
+  String get duel_youDefend;
+
+  /// No description provided for @duel_theyDefend.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方防守'**
+  String get duel_theyDefend;
+
+  /// No description provided for @duel_fixed.
+  ///
+  /// In zh, this message translates to:
+  /// **'双方数值在铸卡时冻结，结果由服务端判定。'**
+  String get duel_fixed;
+
+  /// No description provided for @duel_redeemTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'兑换{item}？'**
+  String duel_redeemTitle(Object item);
+
+  /// No description provided for @duel_price.
+  ///
+  /// In zh, this message translates to:
+  /// **'{cost} 分'**
+  String duel_price(Object cost);
+
+  /// No description provided for @duel_accept.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认兑换'**
+  String get duel_accept;
+
+  /// No description provided for @duel_redeemed.
+  ///
+  /// In zh, this message translates to:
+  /// **'{item} 已兑换'**
+  String duel_redeemed(Object item);
+
+  /// No description provided for @duel_redeemFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'兑换失败，请稍后再试'**
+  String get duel_redeemFailed;
+
+  /// No description provided for @duel_earnMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'积分不够，再赢几场对决吧'**
+  String get duel_earnMore;
+
+  /// No description provided for @duel_expires.
+  ///
+  /// In zh, this message translates to:
+  /// **'对决可获得积分。兑换的额度当天有效，次日恢复。'**
+  String get duel_expires;
+
+  /// No description provided for @duel_max.
+  ///
+  /// In zh, this message translates to:
+  /// **'已满级'**
+  String get duel_max;
+
+  /// No description provided for @duel_pending.
+  ///
+  /// In zh, this message translates to:
+  /// **'兑换中'**
+  String get duel_pending;
+
+  /// No description provided for @duel_ingredientCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料数'**
+  String get duel_ingredientCount;
+
+  /// No description provided for @duel_additives.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加剂'**
+  String get duel_additives;
+
+  /// No description provided for @duel_highRisk.
+  ///
+  /// In zh, this message translates to:
+  /// **'高危成分'**
+  String get duel_highRisk;
+
+  /// No description provided for @duel_caution.
+  ///
+  /// In zh, this message translates to:
+  /// **'谨慎成分'**
+  String get duel_caution;
+
+  /// No description provided for @duel_verification.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证'**
+  String get duel_verification;
+
+  /// No description provided for @duel_verified.
+  ///
+  /// In zh, this message translates to:
+  /// **'已验证'**
+  String get duel_verified;
+
+  /// No description provided for @duel_collection.
+  ///
+  /// In zh, this message translates to:
+  /// **'未验证（仅收藏）'**
+  String get duel_collection;
+
+  /// No description provided for @duel_attack.
+  ///
+  /// In zh, this message translates to:
+  /// **'出战'**
+  String get duel_attack;
+
+  /// No description provided for @duel_used.
+  ///
+  /// In zh, this message translates to:
+  /// **'已使用'**
+  String get duel_used;
+
+  /// No description provided for @duel_available.
+  ///
+  /// In zh, this message translates to:
+  /// **'未使用（可用一次）'**
+  String get duel_available;
+
+  /// No description provided for @duel_defense.
+  ///
+  /// In zh, this message translates to:
+  /// **'防守'**
+  String get duel_defense;
+
+  /// No description provided for @duel_canList.
+  ///
+  /// In zh, this message translates to:
+  /// **'未被挑战（可挂一次）'**
+  String get duel_canList;
+
+  /// No description provided for @duel_ingredients.
+  ///
+  /// In zh, this message translates to:
+  /// **'完整配料表'**
+  String get duel_ingredients;
+
+  /// No description provided for @duel_frozen.
+  ///
+  /// In zh, this message translates to:
+  /// **'数值在铸卡时冻结（评分版本 {version}），规则升级不会改变这张卡。'**
+  String duel_frozen(Object version);
+
+  /// No description provided for @duel_legendary.
+  ///
+  /// In zh, this message translates to:
+  /// **'传说'**
+  String get duel_legendary;
+
+  /// No description provided for @duel_epic.
+  ///
+  /// In zh, this message translates to:
+  /// **'史诗'**
+  String get duel_epic;
+
+  /// No description provided for @duel_rare.
+  ///
+  /// In zh, this message translates to:
+  /// **'稀有'**
+  String get duel_rare;
+
+  /// No description provided for @duel_common.
+  ///
+  /// In zh, this message translates to:
+  /// **'普通'**
+  String get duel_common;
+
+  /// No description provided for @duel_detective.
+  ///
+  /// In zh, this message translates to:
+  /// **'侦探'**
+  String get duel_detective;
+
+  /// No description provided for @duel_reset.
+  ///
+  /// In zh, this message translates to:
+  /// **'次日恢复'**
+  String get duel_reset;
+
+  /// No description provided for @duel_simple.
+  ///
+  /// In zh, this message translates to:
+  /// **'配料表极简'**
+  String get duel_simple;
+
+  /// No description provided for @duel_clean.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现明显争议成分'**
+  String get duel_clean;
+
+  /// No description provided for @duel_reveal.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据已锁定，翻牌揭晓'**
+  String get duel_reveal;
+
+  /// No description provided for @duel_created.
+  ///
+  /// In zh, this message translates to:
+  /// **'已铸成卡牌，在「对决 · 我的卡牌」里查看'**
+  String get duel_created;
+
+  /// No description provided for @duel_manual.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入的分析不能铸卡，拍照或上传图片分析后即可铸卡'**
+  String get duel_manual;
+
+  /// No description provided for @duel_noData.
+  ///
+  /// In zh, this message translates to:
+  /// **'这次分析没有可用的配料数据'**
+  String get duel_noData;
+
+  /// No description provided for @duel_mintFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'铸卡失败，请稍后再试'**
+  String get duel_mintFailed;
+
+  /// No description provided for @duel_manualHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入的分析不能铸卡。拍照或上传图片分析后，可在结果页底部铸卡。'**
+  String get duel_manualHint;
+
+  /// No description provided for @duel_added.
+  ///
+  /// In zh, this message translates to:
+  /// **'已加入卡库'**
+  String get duel_added;
+
+  /// No description provided for @duel_create.
+  ///
+  /// In zh, this message translates to:
+  /// **'把这次分析铸成卡牌'**
+  String get duel_create;
+
+  /// No description provided for @duel_listHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'去「对决」把卡挂到市场，等别的侦探来挑战'**
+  String get duel_listHint;
+
+  /// No description provided for @duel_canTrade.
+  ///
+  /// In zh, this message translates to:
+  /// **'可去「对决」挂到市场'**
+  String get duel_canTrade;
+
+  /// No description provided for @duel_cardHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'卡牌保留本次评分，挂到市场后只展示卡背线索。'**
+  String get duel_cardHint;
+
+  /// No description provided for @duel_mint.
+  ///
+  /// In zh, this message translates to:
+  /// **'铸卡'**
+  String get duel_mint;
+
+  /// No description provided for @auth_invalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱或密码不正确'**
+  String get auth_invalid;
+
+  /// No description provided for @auth_registered.
+  ///
+  /// In zh, this message translates to:
+  /// **'该邮箱已注册，请直接登录'**
+  String get auth_registered;
+
+  /// No description provided for @auth_unavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务暂时不可用，请稍后重试'**
+  String get auth_unavailable;
+
+  /// No description provided for @profile_version.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前版本'**
+  String get profile_version;
+
+  /// No description provided for @profile_update.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新'**
+  String get profile_update;
+
+  /// No description provided for @profile_appStore.
+  ///
+  /// In zh, this message translates to:
+  /// **'iOS 版本请前往 App Store 更新'**
+  String get profile_appStore;
+
+  /// No description provided for @profile_upToDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'已经是最新版本'**
+  String get profile_upToDate;
+
+  /// No description provided for @profile_checking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查更新…'**
+  String get profile_checking;
+
+  /// No description provided for @update_downloadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败'**
+  String get update_downloadError;
+
+  /// No description provided for @update_browser.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法在应用内下载，改为在浏览器中打开下载页。'**
+  String get update_browser;
+
+  /// No description provided for @update_retry.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装包下载失败，请检查网络后重试。'**
+  String get update_retry;
+
+  /// No description provided for @update_open.
+  ///
+  /// In zh, this message translates to:
+  /// **'去下载页'**
+  String get update_open;
+
+  /// No description provided for @update_permission.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要允许安装'**
+  String get update_permission;
+
+  /// No description provided for @update_installHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统设置中允许此应用安装更新，然后重试。'**
+  String get update_installHelp;
+
+  /// No description provided for @update_busy.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载更新'**
+  String get update_busy;
+
+  /// No description provided for @update_available.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本'**
+  String get update_available;
+
+  /// No description provided for @update_changes.
+  ///
+  /// In zh, this message translates to:
+  /// **'包含体验优化与问题修复，建议更新到最新版本。'**
+  String get update_changes;
+
+  /// No description provided for @update_distributor.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新包由蒲公英分发，安装时会覆盖当前版本，分析记录不受影响。'**
+  String get update_distributor;
+
+  /// No description provided for @update_now.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即更新'**
+  String get update_now;
+
+  /// No description provided for @permission_camera.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要相机权限'**
+  String get permission_camera;
+
+  /// No description provided for @permission_photos.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要相册权限'**
+  String get permission_photos;
+
+  /// No description provided for @permission_cameraPurpose.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄餐食或配料表照片，用于分析。'**
+  String get permission_cameraPurpose;
+
+  /// No description provided for @permission_photosPurpose.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择餐食或配料表照片，用于分析。'**
+  String get permission_photosPurpose;
+
+  /// No description provided for @permission_hint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在设备设置中打开此应用的相应权限，然后返回重试。'**
+  String get permission_hint;
+
+  /// No description provided for @permission_closeApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭应用'**
+  String get permission_closeApp;
 }
 
 class _AppLocalizationsDelegate
@@ -2111,22 +3692,111 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ja', 'ko', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'ms',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'es':
+      {
+        switch (locale.countryCode) {
+          case 'MX':
+            return AppLocalizationsEsMx();
+        }
+        break;
+      }
+    case 'fr':
+      {
+        switch (locale.countryCode) {
+          case 'CA':
+            return AppLocalizationsFrCa();
+        }
+        break;
+      }
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'PT':
+            return AppLocalizationsPtPt();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
     case 'ja':
       return AppLocalizationsJa();
     case 'ko':
       return AppLocalizationsKo();
+    case 'ms':
+      return AppLocalizationsMs();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'vi':
+      return AppLocalizationsVi();
     case 'zh':
       return AppLocalizationsZh();
   }

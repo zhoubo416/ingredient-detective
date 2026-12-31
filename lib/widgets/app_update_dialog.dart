@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/strings.dart';
 import '../services/app_update_service.dart';
 import '../theme/app_style.dart';
 
@@ -16,7 +17,7 @@ Future<bool> showAppUpdateDialog(
   AppUpdateInfo release, {
   required String currentVersion,
   bool canSkip = true,
-  String laterLabel = '稍后再说',
+  String? laterLabel,
 }) async {
   final action = await showDialog<_UpdateAction>(
     context: context,
@@ -25,7 +26,7 @@ Future<bool> showAppUpdateDialog(
       release: release,
       currentVersion: currentVersion,
       canSkip: canSkip,
-      laterLabel: laterLabel,
+      laterLabel: laterLabel ?? context.strings.camera_later,
     ),
   );
 
@@ -81,14 +82,16 @@ Future<void> _downloadAndInstall(
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('下载失败'),
+        title: Text(context.strings.update_downloadError),
         content: Text(
-          canFallback ? '暂时无法在应用内下载，改为在浏览器中打开下载页。' : '安装包下载失败，请检查网络后重试。',
+          canFallback
+              ? context.strings.update_browser
+              : context.strings.update_retry,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('取消'),
+            child: Text(context.strings.common_cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -98,7 +101,7 @@ Future<void> _downloadAndInstall(
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               }
             },
-            child: const Text('去下载页'),
+            child: Text(context.strings.update_open),
           ),
         ],
       ),
@@ -116,15 +119,12 @@ Future<void> _downloadAndInstall(
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('需要允许安装'),
-      content: const Text(
-        '系统拦截了安装。请在「设置 → 应用 → 配料侦探 → 安装未知应用」中允许后，'
-        '再点一次「立即更新」。',
-      ),
+      title: Text(context.strings.update_permission),
+      content: Text(context.strings.update_installHelp),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('知道了'),
+          child: Text(context.strings.profile_ok),
         ),
       ],
     ),
@@ -149,8 +149,8 @@ class _DownloadProgressDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '正在下载更新',
+              Text(
+                context.strings.update_busy,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -232,8 +232,8 @@ class _UpdateDialog extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          '发现新版本',
+                        Text(
+                          context.strings.update_available,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -243,7 +243,7 @@ class _UpdateDialog extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           currentVersion.isEmpty
-                              ? '当前 ${release.version}'
+                              ? '${context.strings.profile_version} ${release.version}'
                               : '$currentVersion → ${release.version}',
                           style: TextStyle(
                             fontSize: 11,
@@ -263,7 +263,7 @@ class _UpdateDialog extends StatelessWidget {
                 child: SingleChildScrollView(
                   child: Text(
                     release.releaseNotes.isEmpty
-                        ? '包含体验优化与问题修复，建议更新到最新版本。'
+                        ? context.strings.update_changes
                         : release.releaseNotes,
                     style: const TextStyle(
                       fontSize: 12.5,
@@ -274,10 +274,10 @@ class _UpdateDialog extends StatelessWidget {
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Text(
-                '更新包由蒲公英分发，安装时会覆盖当前版本，分析记录不受影响。',
+                context.strings.update_distributor,
                 style: TextStyle(
                   fontSize: 10,
                   height: 1.5,
@@ -303,7 +303,7 @@ class _UpdateDialog extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('立即更新'),
+                  child: Text(context.strings.update_now),
                 ),
               ),
             ),

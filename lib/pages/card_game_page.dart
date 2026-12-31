@@ -2,22 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/strings.dart';
 import '../models/card_game_models.dart';
 import '../services/auth_service.dart';
 import '../services/backend_api_service.dart'
     show ApiException, UnauthorizedException;
 import '../services/card_game_service.dart';
+import '../theme/app_style.dart';
+import '../utils/card_labels.dart';
 import '../widgets/detective_card.dart';
+import '../widgets/login_prompt.dart';
 import 'login_page.dart';
 
-const Color _ink = Color(0xFF163020);
-const Color _muted = Color(0xFF5D7762);
-const Color _pageBg = Color(0xFFF4F8F4);
-const Color _line = Color(0xFFDEE9E0);
-const Color _primary = Color(0xFF2F7D32);
-
 class CardGamePage extends StatefulWidget {
-  const CardGamePage({super.key});
+  const CardGamePage({super.key, this.service});
+
+  final CardGameService? service;
 
   @override
   State<CardGamePage> createState() => CardGamePageState();
@@ -25,13 +26,13 @@ class CardGamePage extends StatefulWidget {
 
 class CardGamePageState extends State<CardGamePage>
     with SingleTickerProviderStateMixin {
-  final CardGameService _service = CardGameService();
+  late final CardGameService _service = widget.service ?? CardGameService();
   late final TabController _tabs;
   StreamSubscription<bool>? _authSubscription;
 
   bool _loading = true;
   bool _needLogin = false;
-  String? _error;
+  Object? _error;
   CardProfile? _profile;
   List<GameCard> _cards = const [];
   List<MarketListingData> _market = const [];
@@ -108,6 +109,10 @@ class CardGamePageState extends State<CardGamePage>
   }
 
   Future<void> _load({bool silent = false}) async {
+    if (!_service.isSignedIn) {
+      _handleAuthChange(false);
+      return;
+    }
     if (!silent) {
       setState(() {
         _loading = true;
@@ -123,10 +128,11 @@ class CardGamePageState extends State<CardGamePage>
         _service.fetchDuels(),
         _service.fetchPoints(),
       ]);
-      if (!mounted) return;
+      if (!mounted || !_service.isSignedIn) return;
       final overview = results[0] as CardOverview;
       final points = results[3] as PointsStatus;
       setState(() {
+        _needLogin = false;
         _profile = overview.profile;
         _cards = overview.cards;
         _market = results[1] as List<MarketListingData>;
@@ -141,7 +147,7 @@ class CardGamePageState extends State<CardGamePage>
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _friendlyError(error);
+        _error = error;
         _needLogin = error is UnauthorizedException;
       });
     }
@@ -149,44 +155,46 @@ class CardGamePageState extends State<CardGamePage>
 
   String _friendlyError(Object error) {
     if (error is UnauthorizedException) {
-      return '登录已失效，请重新登录';
+      return context.strings.error_sessionExpired;
     }
     if (error is ApiException) {
       return _friendlyCode(error.code, error.data);
     }
-    return '加载失败，请稍后重试';
+    return context.strings.common_loadFailed;
   }
 
   String _friendlyCode(String code, [Map<String, dynamic>? data]) {
     switch (code) {
       case 'card_already_minted':
-        return '这张分析已经铸成过卡牌了';
+        return context.strings.duel_alreadyMinted;
       case 'card_not_verified':
-        return '手动输入的卡牌未验证，不能挂到市场';
+        return context.strings.duel_unverifiedError;
       case 'market_slots_full':
-        return '挂卡位已满，先撤回一张或升级市场扩张';
+        return context.strings.duel_full;
       case 'card_already_listed':
-        return '这张卡已经在市场里了';
+        return context.strings.duel_alreadyListed;
       case 'card_already_used':
-        return '这张卡已经出战过了';
+        return context.strings.duel_usedError;
       case 'card_defense_exhausted':
-        return '这张卡已经被挑战过一次，不能再挂';
+        return context.strings.duel_defendedError;
       case 'daily_duel_limit':
-        return '今日出战次数已用完，明天再来或升级出战强化';
+        return context.strings.duel_limit;
       case 'cannot_challenge_self':
-        return '不能挑战自己的卡';
+        return context.strings.duel_own;
       case 'insufficient_points':
         final cost = data?['cost'];
-        return cost == null ? '积分不够' : '积分不够，还需要 $cost 分';
+        return cost == null
+            ? context.strings.duel_insufficient
+            : '${context.strings.duel_insufficient} · ${context.strings.duel_price(cost)}';
       case 'upgrade_max_level':
-        return '这一项已经满级了';
+        return context.strings.duel_maxError;
       case 'listing_closed':
       case 'listing_full':
-        return '这个挂单已经结束，换一张试试';
+        return context.strings.duel_closed;
       case 'card_ingredients_missing':
-        return '这张卡没有可用的配料数据';
+        return context.strings.duel_missing;
       default:
-        return '操作失败，请稍后再试';
+        return context.strings.common_failed;
     }
   }
 
@@ -198,145 +206,140 @@ class CardGamePageState extends State<CardGamePage>
   }
 
   void _navigateToLogin() {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const LoginPage()),
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const LoginPage()));
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_needLogin || !_service.isSignedIn) {
+      final l10n = AppLocalizations.of(context);
+      return Scaffold(
+        backgroundColor: const Color(0xFFF4F8F4),
+        body: LoginPrompt(
+          icon: Icons.style_rounded,
+          title: l10n.duel_loginPrompt,
+          description: l10n.duel_loginDesc,
+          onLogin: _navigateToLogin,
+        ),
+      );
+    }
     return Scaffold(
-      backgroundColor: _pageBg,
-      body: Column(
-        children: [
-          _buildHeader(),
-          if (_error != null) _buildErrorBanner(),
-          _buildTabBar(),
-          Expanded(
-            child: _loading && _profile == null
-                ? const Center(
-                    child: CircularProgressIndicator(color: _primary),
-                  )
-                : TabBarView(
-                    controller: _tabs,
-                    children: [
-                      _buildCardsTab(),
-                      _buildMarketTab(),
-                      _buildDuelsTab(),
-                    ],
-                  ),
+      backgroundColor: AppColors.pageBg,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            children: [
+              _buildHeader(),
+              if (_error != null) _buildErrorBanner(),
+              _buildTabBar(),
+              Expanded(
+                child: _loading && _profile == null
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : TabBarView(
+                        controller: _tabs,
+                        children: [
+                          _buildCardsTab(),
+                          _buildMarketTab(),
+                          _buildDuelsTab(),
+                        ],
+                      ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildHeader() {
     final profile = _profile;
-    if (profile == null) {
-      return const SizedBox.shrink();
-    }
+    if (profile == null) return const SizedBox.shrink();
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF153A25), Color(0xFF1F5236)],
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A17301A),
-            blurRadius: 20,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: AppDecorations.softPanel(),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    '侦探积分',
-                    style: TextStyle(fontSize: 11, color: Colors.white54),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.toll_rounded,
-                        size: 20,
-                        color: Color(0xFFFFC65C),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${profile.points}',
-                        style: const TextStyle(
-                          fontSize: 26,
-                          height: 1.05,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.toll_rounded,
+                          color: AppColors.primary,
+                          size: 19,
                         ),
+                        Text(
+                          context.strings.duel_points,
+                          style: AppText.sectionTitle,
+                        ),
+                        Text(
+                          '${profile.points}',
+                          style: AppText.pageTitle.copyWith(
+                            fontSize: 22,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      context.strings.duel_record(
+                        profile.draws,
+                        profile.losses,
+                        profile.wins,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${profile.wins} 胜 · ${profile.losses} 负 · ${profile.draws} 平',
-                    style: const TextStyle(fontSize: 10, color: Colors.white54),
-                  ),
-                ],
+                      style: AppText.body,
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _openUpgradeSheet,
-                    icon: const Icon(Icons.arrow_upward_rounded, size: 15),
-                    label: const Text('升级限额'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFFD98A),
-                      side: const BorderSide(color: Color(0x66FFD98A)),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: _openUpgradeSheet,
+                icon: const Icon(Icons.redeem_rounded, size: 16),
+                label: Text(context.strings.duel_redeem),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '升级后立刻生效',
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: Colors.white.withValues(alpha: 0.38),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.gap),
           Row(
             children: [
-              _limitChip('今日分析', '$_analysesUsed / $_analysesLimit'),
-              const SizedBox(width: 8),
-              _limitChip('今日出战', '$_duelsUsed / ${profile.limits.duelsPerDay}'),
+              _limitChip(
+                context.strings.duel_analyses,
+                '$_analysesUsed / $_analysesLimit',
+              ),
               const SizedBox(width: 8),
               _limitChip(
-                '挂卡位',
+                context.strings.duel_today,
+                '$_duelsUsed / ${profile.limits.duelsPerDay}',
+              ),
+              const SizedBox(width: 8),
+              _limitChip(
+                context.strings.duel_slots,
                 '${_listedCardIds.length} / ${profile.limits.marketSlots}',
               ),
             ],
@@ -349,27 +352,13 @@ class CardGamePageState extends State<CardGamePage>
   Widget _limitChip(String label, String value) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(10),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+        decoration: AppDecorations.softChip(),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 9, color: Colors.white54),
-            ),
+            Text(label, style: AppText.body.copyWith(fontSize: 11)),
             const SizedBox(height: 2),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
+            Text(value, style: AppText.sectionTitle),
           ],
         ),
       ),
@@ -391,20 +380,17 @@ class CardGamePageState extends State<CardGamePage>
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _error!,
+              _friendlyError(_error!),
               style: const TextStyle(fontSize: 11, color: Color(0xFF7A5618)),
             ),
           ),
-          if (_needLogin)
-            TextButton(
-              onPressed: _navigateToLogin,
-              child: const Text('去登录', style: TextStyle(fontSize: 11)),
-            )
-          else
-            TextButton(
-              onPressed: () => _load(),
-              child: const Text('重试', style: TextStyle(fontSize: 11)),
+          TextButton(
+            onPressed: () => _load(),
+            child: Text(
+              context.strings.common_retry,
+              style: TextStyle(fontSize: 11),
             ),
+          ),
         ],
       ),
     );
@@ -413,35 +399,57 @@ class CardGamePageState extends State<CardGamePage>
   Widget _buildTabBar() {
     final unseen = _duels.where((duel) => !duel.seen).length;
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _line),
-      ),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.all(4),
+      decoration: AppDecorations.card(radius: 16),
       child: TabBar(
         controller: _tabs,
-        labelColor: _primary,
-        unselectedLabelColor: _muted,
-        indicatorColor: _primary,
-        indicatorSize: TabBarIndicatorSize.label,
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.inkSoft,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+        indicator: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
+        splashBorderRadius: BorderRadius.circular(12),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         tabs: [
-          Tab(text: '我的卡牌 ${_cards.length}'),
-          Tab(text: '市场 ${_market.where((item) => !item.isMine).length}'),
           Tab(
+            height: 40,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('${context.strings.duel_cards} ${_cards.length}'),
+            ),
+          ),
+          Tab(
+            height: 40,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${context.strings.duel_market} ${_market.where((item) => !item.isMine).length}',
+              ),
+            ),
+          ),
+          Tab(
+            height: 40,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('战报'),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.strings.duel_reports),
+                  ),
+                ),
                 if (unseen > 0) ...[
                   const SizedBox(width: 4),
                   Container(
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFD64545),
+                      color: AppColors.danger,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -457,16 +465,17 @@ class CardGamePageState extends State<CardGamePage>
   Widget _buildCardsTab() {
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
-      color: _primary,
+      color: AppColors.primary,
       child: _cards.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               children: [
-                const SizedBox(height: 70),
+                const SizedBox(height: 8),
                 _emptyState(
                   icon: Icons.style_outlined,
-                  title: '还没有卡牌',
-                  subtitle: '分析一份配料表，就能把结果铸成一张卡。\n图片扫描的卡才能进入市场对决。',
+                  title: context.strings.duel_empty,
+                  subtitle: context.strings.duel_emptyHint,
                 ),
               ],
             )
@@ -475,9 +484,9 @@ class CardGamePageState extends State<CardGamePage>
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 230,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.58,
+                mainAxisSpacing: AppSpacing.gap,
+                crossAxisSpacing: AppSpacing.gap,
+                childAspectRatio: 0.65,
               ),
               itemCount: _cards.length,
               itemBuilder: (context, index) {
@@ -495,29 +504,31 @@ class CardGamePageState extends State<CardGamePage>
                     const SizedBox(height: 6),
                     SizedBox(
                       width: double.infinity,
-                      height: 34,
+                      height: 40,
                       child: FilledButton.tonal(
                         onPressed: listed || !card.canList
                             ? null
                             : () => _confirmList(card),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFDFF1E0),
-                          foregroundColor: _primary,
+                          backgroundColor: AppColors.primarySoft,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          foregroundColor: AppColors.primary,
                           disabledBackgroundColor: const Color(0xFFEDF1ED),
                           disabledForegroundColor: const Color(0xFF9AA69C),
-                          textStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          textStyle: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                         child: Text(
                           listed
-                              ? '已挂市场'
+                              ? context.strings.duel_listed
                               : !card.isVerified
-                              ? '未验证 · 仅收藏'
+                              ? context.strings.duel_unverified
                               : card.defendedCount > 0
-                              ? '已被挑战过'
-                              : '挂到市场',
+                              ? context.strings.duel_challenged
+                              : context.strings.duel_list,
                         ),
                       ),
                     ),
@@ -534,22 +545,28 @@ class CardGamePageState extends State<CardGamePage>
 
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
-      color: _primary,
+      color: AppColors.primary,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           if (mine.isNotEmpty) ...[
-            _sectionTitle('我的挂单', '防守胜出会继续留在市场'),
+            _sectionTitle(
+              context.strings.duel_listings,
+              context.strings.duel_keep,
+            ),
             for (final listing in mine) _listingRow(listing),
             const SizedBox(height: 10),
           ],
-          _sectionTitle('市场', '只看得到卡背，翻牌才知道胜负'),
+          _sectionTitle(
+            context.strings.duel_market,
+            context.strings.duel_flipHint,
+          ),
           if (others.isEmpty)
             _emptyState(
               icon: Icons.storefront_outlined,
-              title: '市场还是空的',
-              subtitle: '把一张已验证卡挂上来，\n等别的侦探来挑战。',
+              title: context.strings.duel_marketEmpty,
+              subtitle: context.strings.duel_wait,
             )
           else
             for (final listing in others) _listingRow(listing),
@@ -562,12 +579,8 @@ class CardGamePageState extends State<CardGamePage>
     final canChallenge = _battleCards.isNotEmpty;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
-      ),
+      padding: const EdgeInsets.all(12),
+      decoration: AppDecorations.card(),
       child: Row(
         children: [
           SizedBox(
@@ -580,50 +593,70 @@ class CardGamePageState extends State<CardGamePage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 2,
                   children: [
                     Text(
-                      rarityLabel(listing.rarity),
+                      context.strings.cardRarity(listing.rarity),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: rarityColor(listing.rarity),
                       ),
                     ),
-                    const Spacer(),
                     Text(
-                      '${listing.challengeCount}/${listing.maxChallenges} 次挑战',
-                      style: const TextStyle(fontSize: 9, color: _muted),
+                      context.strings.duel_challenges(
+                        '${listing.challengeCount}/${listing.maxChallenges}',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.inkSoft,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${listing.cardBack.category} ${listing.cardBack.cardNo}',
+                  '${context.strings.cardCategory(listing.cardBack.category)} ${listing.cardBack.cardNo}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: _ink,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '配料 ${listing.cardBack.ingredientCount} · 添加剂 ${listing.cardBack.additiveCount}',
-                  style: const TextStyle(fontSize: 10, color: _muted),
+                  context.strings.duel_counts(
+                    listing.cardBack.additiveCount,
+                    listing.cardBack.ingredientCount,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  listing.cardBack.hint,
+                  context.strings.cardClue(listing.cardBack.hint),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10, color: _muted),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  listing.isMine ? '你的挂单' : listing.ownerLabel,
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF8A9A8D)),
+                  listing.isMine
+                      ? context.strings.duel_yours
+                      : context.strings.cardOwner(listing.ownerLabel),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
@@ -633,27 +666,29 @@ class CardGamePageState extends State<CardGamePage>
             OutlinedButton(
               onPressed: () => _cancelListing(listing),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFC73535),
+                foregroundColor: AppColors.danger,
                 side: const BorderSide(color: Color(0xFFE6C5C5)),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 34),
-                textStyle: const TextStyle(fontSize: 11),
+                textStyle: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 11),
               ),
-              child: const Text('撤单'),
+              child: Text(context.strings.duel_withdraw),
             )
           else
             FilledButton(
               onPressed: canChallenge ? () => _openChallenge(listing) : null,
               style: FilledButton.styleFrom(
-                backgroundColor: _primary,
+                backgroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 34),
-                textStyle: const TextStyle(
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: const Text('挑战'),
+              child: Text(context.strings.duel_challenge),
             ),
         ],
       ),
@@ -663,16 +698,17 @@ class CardGamePageState extends State<CardGamePage>
   Widget _buildDuelsTab() {
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
-      color: _primary,
+      color: AppColors.primary,
       child: _duels.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               children: [
-                const SizedBox(height: 70),
+                const SizedBox(height: 8),
                 _emptyState(
                   icon: Icons.sports_martial_arts_outlined,
-                  title: '还没有战报',
-                  subtitle: '去市场挑一张卡背，\n选健康性或有害性翻牌。',
+                  title: context.strings.duel_noResults,
+                  subtitle: context.strings.duel_start,
                 ),
               ],
             )
@@ -689,39 +725,40 @@ class CardGamePageState extends State<CardGamePage>
     final isDraw = duel.outcome == 'draw';
     final isWin = !isDraw && duel.outcome == duel.myRole;
     final statusColor = isDraw
-        ? const Color(0xFF8A9A8D)
+        ? AppColors.inkSoft
         : isWin
-        ? const Color(0xFF2F7D32)
-        : const Color(0xFFC73535);
+        ? AppColors.primary
+        : AppColors.danger;
     final statusText = isDraw
-        ? '平'
+        ? context.strings.duel_drawShort
         : isWin
-        ? '胜'
-        : '负';
+        ? context.strings.duel_win
+        : context.strings.duel_loss;
 
     return GestureDetector(
       onTap: () => _showDuelResult(duel),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: duel.seen ? _line : const Color(0xFFBFDCC2),
-          ),
+        padding: const EdgeInsets.all(14),
+        decoration: AppDecorations.card(
+          color: duel.seen ? Colors.white : const Color(0xFFF9FFF9),
         ),
         child: Column(
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 4,
               children: [
                 Container(
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     statusText,
@@ -732,34 +769,42 @@ class CardGamePageState extends State<CardGamePage>
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+
                 Text(
-                  dimensionLabel(duel.dimension),
+                  context.strings.dimension(duel.dimension),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: _ink,
+                    color: AppColors.ink,
                   ),
                 ),
-                const SizedBox(width: 6),
+
                 Text(
-                  duel.myRole == 'challenger' ? '我发起' : '我防守',
-                  style: const TextStyle(fontSize: 10, color: _muted),
+                  duel.myRole == 'challenger'
+                      ? context.strings.duel_attacked
+                      : context.strings.duel_defended,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
-                const Spacer(),
+
                 if (!duel.seen)
                   Container(
                     width: 6,
                     height: 6,
                     margin: const EdgeInsets.only(right: 6),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFD64545),
+                      color: AppColors.danger,
                       shape: BoxShape.circle,
                     ),
                   ),
                 Text(
                   _formatTime(duel.createdAt),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF8A9A8D)),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
@@ -782,7 +827,7 @@ class CardGamePageState extends State<CardGamePage>
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF8A9A8D),
+                      color: AppColors.inkSoft,
                     ),
                   ),
                 ),
@@ -800,15 +845,19 @@ class CardGamePageState extends State<CardGamePage>
             const SizedBox(height: 8),
             Row(
               children: [
-                Text(
-                  duel.dimension == 'health'
-                      ? '健康值 ${duel.challengerCard.healthValue.toStringAsFixed(1)} vs ${duel.defenderCard.healthValue.toStringAsFixed(1)}'
-                      : '危害值 ${duel.challengerCard.harmValue.toStringAsFixed(1)} vs ${duel.defenderCard.harmValue.toStringAsFixed(1)}',
-                  style: const TextStyle(fontSize: 10, color: _muted),
+                Expanded(
+                  child: Text(
+                    duel.dimension == 'health'
+                        ? '${context.strings.duel_health} ${duel.challengerCard.healthValue.toStringAsFixed(1)} ↔ ${duel.defenderCard.healthValue.toStringAsFixed(1)}'
+                        : '${context.strings.duel_harm} ${duel.challengerCard.harmValue.toStringAsFixed(1)} ↔ ${duel.defenderCard.harmValue.toStringAsFixed(1)}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.inkSoft,
+                    ),
+                  ),
                 ),
-                const Spacer(),
                 Text(
-                  '+${duel.myPoints} 积分',
+                  context.strings.duel_earned(duel.myPoints),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -827,19 +876,20 @@ class CardGamePageState extends State<CardGamePage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('挂到市场？'),
+        title: Text(context.strings.duel_listQuestion),
         content: Text(
-          '${card.category} ${card.cardNo} 会进入市场，其他侦探只能看到卡背。\n'
-          '防守胜出会继续留在市场，输或平则下架；最多被挑战 3 次。',
+          context.strings.duel_listConfirm(
+            '${context.strings.cardCategory(card.category)} ${card.cardNo}',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.strings.common_cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('挂出'),
+            child: Text(context.strings.duel_publish),
           ),
         ],
       ),
@@ -848,9 +898,11 @@ class CardGamePageState extends State<CardGamePage>
 
     try {
       await _service.listCard(card.id);
-      _toast('已挂到市场，等待挑战');
+      if (!mounted) return;
+      _toast(context.strings.duel_waiting);
       await _load(silent: true);
     } catch (error) {
+      if (!mounted) return;
       if (error is UnauthorizedException) {
         _navigateToLogin();
         return;
@@ -858,7 +910,7 @@ class CardGamePageState extends State<CardGamePage>
       _toast(
         error is ApiException
             ? _friendlyCode(error.code, error.data)
-            : '挂卡失败，请稍后再试',
+            : context.strings.duel_listFailed,
       );
     }
   }
@@ -866,9 +918,11 @@ class CardGamePageState extends State<CardGamePage>
   Future<void> _cancelListing(MarketListingData listing) async {
     try {
       await _service.cancelListing(listing.id);
-      _toast('已撤回挂单');
+      if (!mounted) return;
+      _toast(context.strings.duel_withdrawn);
       await _load(silent: true);
     } catch (error) {
+      if (!mounted) return;
       if (error is UnauthorizedException) {
         _navigateToLogin();
         return;
@@ -876,14 +930,14 @@ class CardGamePageState extends State<CardGamePage>
       _toast(
         error is ApiException
             ? _friendlyCode(error.code, error.data)
-            : '撤单失败，请稍后再试',
+            : context.strings.duel_withdrawFailed,
       );
     }
   }
 
   Future<void> _openChallenge(MarketListingData listing) async {
     if (_battleCards.isEmpty) {
-      _toast('还没有可出战的已验证卡牌');
+      _toast(context.strings.duel_noVerified);
       return;
     }
 
@@ -906,6 +960,7 @@ class CardGamePageState extends State<CardGamePage>
       await _showDuelResult(duel);
       await _load(silent: true);
     } catch (error) {
+      if (!mounted) return;
       if (error is UnauthorizedException) {
         _navigateToLogin();
         return;
@@ -913,7 +968,7 @@ class CardGamePageState extends State<CardGamePage>
       _toast(
         error is ApiException
             ? _friendlyCode(error.code, error.data)
-            : '挑战失败，请稍后再试',
+            : context.strings.duel_failed,
       );
     }
   }
@@ -959,7 +1014,7 @@ class CardGamePageState extends State<CardGamePage>
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: _ink,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(width: 8),
@@ -968,7 +1023,7 @@ class CardGamePageState extends State<CardGamePage>
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 10, color: _muted),
+              style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
             ),
           ),
         ],
@@ -981,18 +1036,19 @@ class CardGamePageState extends State<CardGamePage>
     required String title,
     required String subtitle,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+      decoration: AppDecorations.card(),
       child: Column(
         children: [
           Container(
             width: 64,
             height: 64,
             decoration: const BoxDecoration(
-              color: Color(0xFFE8F2E9),
+              color: AppColors.primaryPale,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 30, color: _primary),
+            child: Icon(icon, size: 30, color: AppColors.primary),
           ),
           const SizedBox(height: 12),
           Text(
@@ -1000,25 +1056,20 @@ class CardGamePageState extends State<CardGamePage>
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: _ink,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, height: 1.5, color: _muted),
-          ),
+          Text(subtitle, textAlign: TextAlign.center, style: AppText.body),
         ],
       ),
     );
   }
 
-  static String _formatTime(DateTime? time) {
+  String _formatTime(DateTime? time) {
     if (time == null) return '';
     final local = time.toLocal();
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.month}-${local.day} ${local.hour}:$minute';
+    return '${MaterialLocalizations.of(context).formatShortDate(local)} ${TimeOfDay.fromDateTime(local).format(context)}';
   }
 }
 
@@ -1051,7 +1102,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: Color(0xFFF7FAF7),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1088,27 +1139,32 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          '翻牌挑战',
+                        Text(
+                          context.strings.duel_flip,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
-                            color: _ink,
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '对手：${widget.listing.cardBack.category} '
+                          '${context.strings.duel_opponent} · ${context.strings.cardCategory(widget.listing.cardBack.category)} '
                           '${widget.listing.cardBack.cardNo} · '
-                          '${widget.listing.ownerLabel}',
-                          style: const TextStyle(fontSize: 11, color: _muted),
+                          '${context.strings.cardOwner(widget.listing.ownerLabel)}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.inkSoft,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          widget.listing.cardBack.hint,
+                          context.strings.cardClue(
+                            widget.listing.cardBack.hint,
+                          ),
                           style: const TextStyle(
                             fontSize: 10,
-                            color: Color(0xFF8A9A8D),
+                            color: AppColors.inkSoft,
                           ),
                         ),
                       ],
@@ -1117,12 +1173,12 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
-                '选择出战卡牌',
+              Text(
+                context.strings.duel_select,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: _ink,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1142,7 +1198,9 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected ? _primary : Colors.transparent,
+                            color: selected
+                                ? AppColors.primary
+                                : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -1159,12 +1217,12 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '选择挑战维度',
+              Text(
+                context.strings.duel_dimension,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: _ink,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1173,20 +1231,20 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                   Expanded(
                     child: _dimensionOption(
                       value: 'health',
-                      title: '健康性',
-                      description: '比健康值，高者胜',
+                      title: context.strings.duel_healthMode,
+                      description: context.strings.duel_higherHealth,
                       myValue:
-                          '我的 ${selectedCard.healthValue.toStringAsFixed(1)}',
+                          '${context.strings.duel_mine} ${selectedCard.healthValue.toStringAsFixed(1)}',
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _dimensionOption(
                       value: 'harm',
-                      title: '有害性',
-                      description: '比危害值，高者胜',
+                      title: context.strings.duel_harmMode,
+                      description: context.strings.duel_higherHarm,
                       myValue:
-                          '我的 ${selectedCard.harmValue.toStringAsFixed(1)}',
+                          '${context.strings.duel_mine} ${selectedCard.harmValue.toStringAsFixed(1)}',
                     ),
                   ),
                 ],
@@ -1194,7 +1252,6 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 46,
                 child: FilledButton(
                   onPressed: () {
                     Navigator.of(context).pop(
@@ -1205,20 +1262,20 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                     );
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: _primary,
-                    textStyle: const TextStyle(
+                    backgroundColor: AppColors.primary,
+                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  child: const Text('翻牌挑战 · 消耗 1 次出战'),
+                  child: Text(context.strings.duel_play),
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                '对方卡面在结算前不可见，结果由服务端判定。'
-                '出战卡每张只能用一次；防守胜出的卡会继续留在市场。',
-                style: TextStyle(fontSize: 10, color: Color(0xFF8A9A8D)),
+              Text(
+                context.strings.duel_rules,
+
+                style: TextStyle(fontSize: 11, color: AppColors.inkSoft),
               ),
             ],
           ),
@@ -1240,10 +1297,10 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE8F2E9) : Colors.white,
+          color: selected ? AppColors.primaryPale : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? _primary : _line,
+            color: selected ? AppColors.primary : AppColors.line,
             width: selected ? 1.4 : 1,
           ),
         ),
@@ -1252,28 +1309,29 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
           children: [
             Row(
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: _ink,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 Icon(
                   selected
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
                   size: 16,
-                  color: selected ? _primary : const Color(0xFFB7C4B9),
+                  color: selected ? AppColors.primary : const Color(0xFFB7C4B9),
                 ),
               ],
             ),
             const SizedBox(height: 3),
             Text(
               description,
-              style: const TextStyle(fontSize: 10, color: _muted),
+              style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
             ),
             const SizedBox(height: 6),
             Text(
@@ -1281,7 +1339,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: _primary,
+                color: AppColors.primary,
               ),
             ),
           ],
@@ -1302,26 +1360,32 @@ class _DuelResultDialog extends StatelessWidget {
     final isWin = !isDraw && duel.outcome == duel.myRole;
     final isChallenger = duel.myRole == 'challenger';
     final title = isDraw
-        ? '平局'
+        ? context.strings.duel_draw
         : isWin
-        ? (isChallenger ? '挑战成功' : '防守成功')
-        : (isChallenger ? '翻牌失败' : '卡被攻破');
+        ? (isChallenger
+              ? context.strings.duel_attackWin
+              : context.strings.duel_defenseWin)
+        : (isChallenger
+              ? context.strings.duel_attackLoss
+              : context.strings.duel_defenseLoss);
     final color = isDraw
-        ? const Color(0xFF8A9A8D)
+        ? AppColors.inkSoft
         : isWin
-        ? const Color(0xFF2F7D32)
-        : const Color(0xFFC73535);
-    final myValue = duel.dimension == 'health'
+        ? AppColors.primary
+        : AppColors.danger;
+    final challengerValue = duel.dimension == 'health'
         ? duel.challengerCard.healthValue
         : duel.challengerCard.harmValue;
-    final otherValue = duel.dimension == 'health'
+    final defenderValue = duel.dimension == 'health'
         ? duel.defenderCard.healthValue
         : duel.defenderCard.harmValue;
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(
+      backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 460),
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1343,10 +1407,34 @@ class _DuelResultDialog extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${dimensionLabel(duel.dimension)}对决',
-              style: const TextStyle(fontSize: 11, color: _muted),
+              '${context.strings.home_duels} · ${context.strings.dimension(duel.dimension)}',
+              style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
             ),
             const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Expanded(
+                  child: Text(
+                    isChallenger
+                        ? context.strings.duel_youAttack
+                        : context.strings.duel_theyAttack,
+                    textAlign: TextAlign.center,
+                    style: AppText.body,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    isChallenger
+                        ? context.strings.duel_theyDefend
+                        : context.strings.duel_youDefend,
+                    textAlign: TextAlign.center,
+                    style: AppText.body,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -1365,7 +1453,7 @@ class _DuelResultDialog extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF8A9A8D),
+                      color: AppColors.inkSoft,
                     ),
                   ),
                 ),
@@ -1382,18 +1470,18 @@ class _DuelResultDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              '${duel.dimension == 'health' ? '健康值' : '危害值'} '
-              '${(isChallenger ? myValue : otherValue).toStringAsFixed(1)} vs '
-              '${(isChallenger ? otherValue : myValue).toStringAsFixed(1)}',
+              '${duel.dimension == 'health' ? context.strings.duel_health : context.strings.duel_harm} '
+              '${challengerValue.toStringAsFixed(1)} ↔ '
+              '${defenderValue.toStringAsFixed(1)}',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: _ink,
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              '+${duel.myPoints} 积分',
+              context.strings.duel_earned(duel.myPoints),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -1401,16 +1489,16 @@ class _DuelResultDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              '双方数值在铸卡时冻结，结果由服务端判定。',
-              style: TextStyle(fontSize: 9, color: Color(0xFF8A9A8D)),
+            Text(
+              context.strings.duel_fixed,
+              style: TextStyle(fontSize: 11, color: AppColors.inkSoft),
             ),
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('知道了'),
+                child: Text(context.strings.profile_ok),
               ),
             ),
           ],
@@ -1441,16 +1529,20 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('升级${offer.label}？'),
-        content: Text('消耗 $cost 积分，${offer.description}。\n升级后立即生效，长期有效。'),
+        title: Text(
+          context.strings.duel_redeemTitle(context.strings.offerTitle(offer)),
+        ),
+        content: Text(
+          '${context.strings.duel_price(cost)} · ${context.strings.offerDetails(offer)}',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.strings.common_cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('升级'),
+            child: Text(context.strings.duel_accept),
           ),
         ],
       ),
@@ -1465,15 +1557,19 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
         _profile = updated;
         _busyKind = null;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${offer.label} 已升级')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.strings.duel_redeemed(context.strings.offerTitle(offer)),
+          ),
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() => _busyKind = null);
       final message = error is ApiException
           ? _upgradeError(error)
-          : '升级失败，请稍后再试';
+          : context.strings.duel_redeemFailed;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -1482,12 +1578,12 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
 
   String _upgradeError(ApiException error) {
     if (error.code == 'insufficient_points') {
-      return '积分不够，再赢几场对决吧';
+      return context.strings.duel_earnMore;
     }
     if (error.code == 'upgrade_max_level') {
-      return '这一项已经满级了';
+      return context.strings.duel_maxError;
     }
-    return '升级失败，请稍后再试';
+    return context.strings.duel_redeemFailed;
   }
 
   @override
@@ -1497,7 +1593,7 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: Color(0xFFF7FAF7),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1521,15 +1617,16 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Text(
-                    '升级限额',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: _ink,
+                  Expanded(
+                    child: Text(
+                      context.strings.duel_redeem,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   const Icon(
                     Icons.toll_rounded,
                     size: 16,
@@ -1541,25 +1638,25 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: _ink,
+                      color: AppColors.ink,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
-              const Text(
-                '积分来自对决。出战与挂卡升级长期有效；分析次数按天加购，次日恢复。',
-                style: TextStyle(fontSize: 10, color: _muted),
+              Text(
+                context.strings.duel_expires,
+                style: TextStyle(fontSize: 11, color: AppColors.inkSoft),
               ),
               const SizedBox(height: 14),
               for (final offer in _profile.upgrades) ...[
                 Container(
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _line),
+                    border: Border.all(color: AppColors.line),
                   ),
                   child: Row(
                     children: [
@@ -1567,14 +1664,16 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              runSpacing: 4,
                               children: [
                                 Text(
-                                  offer.label,
+                                  context.strings.offerTitle(offer),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: _ink,
+                                    color: AppColors.ink,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -1584,17 +1683,17 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                                     vertical: 1,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F2E9),
+                                    color: AppColors.primaryPale,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     offer.daily
-                                        ? '今日 +${offer.level}'
+                                        ? '${context.strings.history_today} +${offer.level}'
                                         : 'Lv.${offer.level}',
                                     style: const TextStyle(
                                       fontSize: 9,
                                       fontWeight: FontWeight.w700,
-                                      color: _primary,
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -1602,10 +1701,10 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              offer.description,
+                              context.strings.offerDetails(offer),
                               style: const TextStyle(
                                 fontSize: 10,
-                                color: _muted,
+                                color: AppColors.inkSoft,
                               ),
                             ),
                           ],
@@ -1619,19 +1718,20 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                               ? null
                               : () => _upgrade(offer),
                           style: FilledButton.styleFrom(
-                            backgroundColor: _primary,
+                            backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            textStyle: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                           child: Text(
                             offer.isMaxed
-                                ? '已满级'
+                                ? context.strings.duel_max
                                 : _busyKind == offer.kind
-                                ? '升级中'
-                                : '${offer.nextCost} 分',
+                                ? context.strings.duel_pending
+                                : context.strings.duel_price(offer.nextCost!),
                           ),
                         ),
                       ),
@@ -1660,7 +1760,7 @@ class _CardDetailSheet extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: const BoxDecoration(
-        color: Color(0xFFF7FAF7),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1685,10 +1785,11 @@ class _CardDetailSheet extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 172,
-                    height: 252,
-                    child: DetectiveCard.face(card),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 0.68,
+                      child: DetectiveCard.face(card),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -1696,7 +1797,7 @@ class _CardDetailSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          rarityLabel(card.rarity),
+                          context.strings.cardRarity(card.rarity),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -1705,26 +1806,47 @@ class _CardDetailSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          card.face.highlight,
+                          context.strings.cardClue(card.face.highlight),
                           style: const TextStyle(
                             fontSize: 12,
                             height: 1.5,
-                            color: _ink,
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        _detailRow('配料数', '${card.ingredientCount}'),
-                        _detailRow('添加剂', '${card.additiveCount}'),
-                        _detailRow('高危成分', '${card.highRiskCount}'),
-                        _detailRow('谨慎成分', '${card.cautionCount}'),
-                        _detailRow('验证', card.isVerified ? '已验证' : '未验证（仅收藏）'),
                         _detailRow(
-                          '出战',
-                          card.usedAsChallenger ? '已使用' : '未使用（可用一次）',
+                          context.strings.duel_ingredientCount,
+                          '${card.ingredientCount}',
                         ),
                         _detailRow(
-                          '防守',
-                          card.defendedCount > 0 ? '已被挑战过' : '未被挑战（可挂一次）',
+                          context.strings.duel_additives,
+                          '${card.additiveCount}',
+                        ),
+                        _detailRow(
+                          context.strings.duel_highRisk,
+                          '${card.highRiskCount}',
+                        ),
+                        _detailRow(
+                          context.strings.duel_caution,
+                          '${card.cautionCount}',
+                        ),
+                        _detailRow(
+                          context.strings.duel_verification,
+                          card.isVerified
+                              ? context.strings.duel_verified
+                              : context.strings.duel_collection,
+                        ),
+                        _detailRow(
+                          context.strings.duel_attack,
+                          card.usedAsChallenger
+                              ? context.strings.duel_used
+                              : context.strings.duel_available,
+                        ),
+                        _detailRow(
+                          context.strings.duel_defense,
+                          card.defendedCount > 0
+                              ? context.strings.duel_challenged
+                              : context.strings.duel_canList,
                         ),
                       ],
                     ),
@@ -1732,12 +1854,12 @@ class _CardDetailSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
-                '完整配料表',
+              Text(
+                context.strings.duel_ingredients,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: _ink,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1769,7 +1891,7 @@ class _CardDetailSheet extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: _ink,
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                 ),
@@ -1784,8 +1906,8 @@ class _CardDetailSheet extends StatelessWidget {
                                       color: const Color(0xFFEDEFF0),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: const Text(
-                                      '添加剂',
+                                    child: Text(
+                                      context.strings.duel_additives,
                                       style: TextStyle(
                                         fontSize: 8,
                                         color: Color(0xFF6B7280),
@@ -1800,7 +1922,7 @@ class _CardDetailSheet extends StatelessWidget {
                                 ingredient.role,
                                 style: const TextStyle(
                                   fontSize: 9,
-                                  color: _muted,
+                                  color: AppColors.inkSoft,
                                 ),
                               ),
                           ],
@@ -1811,9 +1933,13 @@ class _CardDetailSheet extends StatelessWidget {
                 ),
               const SizedBox(height: 8),
               Text(
-                '数值在铸卡时冻结（评分版本 ${card.scoreVersion.isEmpty ? '未知' : card.scoreVersion}），'
-                '规则升级不会改变这张卡。',
-                style: const TextStyle(fontSize: 9, color: Color(0xFF8A9A8D)),
+                context.strings.duel_frozen(
+                  card.scoreVersion.isEmpty
+                      ? context.strings.analysis_processingUnknown
+                      : card.scoreVersion,
+                ),
+
+                style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
               ),
             ],
           ),
@@ -1827,14 +1953,22 @@ class _CardDetailSheet extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Text(label, style: const TextStyle(fontSize: 10, color: _muted)),
-          const Spacer(),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: _ink,
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: AppColors.inkSoft),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ],

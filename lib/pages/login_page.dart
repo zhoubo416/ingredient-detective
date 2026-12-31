@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../config/api_config.dart';
 import '../l10n/app_localizations.dart';
 import '../models/auth_feedback.dart';
@@ -71,8 +72,11 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     // Extra check: confirm password must match on sign up
-    if (_isSignUp && _passwordController.text != _confirmPasswordController.text) {
-      setState(() => _message = AppLocalizations.of(context).login_passwordsNotMatch);
+    if (_isSignUp &&
+        _passwordController.text != _confirmPasswordController.text) {
+      setState(
+        () => _message = AppLocalizations.of(context).login_passwordsNotMatch,
+      );
       return;
     }
 
@@ -100,8 +104,9 @@ class _LoginPageState extends State<LoginPage> {
         _navigateAfterLogin();
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _message = AuthFeedback.fromError(e);
+        _message = AuthFeedback.fromError(e, AppLocalizations.of(context));
       });
     } finally {
       if (mounted) {
@@ -121,7 +126,9 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final maxWidth = constraints.maxWidth > 420 ? 420.0 : constraints.maxWidth;
+            final maxWidth = constraints.maxWidth > 420
+                ? 420.0
+                : constraints.maxWidth;
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
               child: Center(
@@ -130,14 +137,25 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 40),
+                      if (Navigator.canPop(context))
+                        const Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: BackButton(),
+                        )
+                      else
+                        const SizedBox(height: 40),
                       Row(
                         children: [
-                          Icon(Icons.restaurant_menu, size: 32, color: Colors.green[800]),
+                          Icon(
+                            Icons.restaurant_menu,
+                            size: 32,
+                            color: Colors.green[800],
+                          ),
                           const SizedBox(width: 12),
                           Text(
                             AppLocalizations.of(context).home_title,
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.green[800],
                                 ),
@@ -146,7 +164,9 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _isSignUp ? AppLocalizations.of(context).login_subtitleSignUp : AppLocalizations.of(context).login_subtitleSignIn,
+                        _isSignUp
+                            ? AppLocalizations.of(context).login_subtitleSignUp
+                            : AppLocalizations.of(context).login_subtitleSignIn,
                         style: TextStyle(color: Colors.grey[700], fontSize: 16),
                       ),
                       const SizedBox(height: 32),
@@ -155,7 +175,13 @@ class _LoginPageState extends State<LoginPage> {
                           Expanded(child: Divider(color: Colors.grey[300])),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(AppLocalizations.of(context).login_emailLogin, style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                            child: Text(
+                              AppLocalizations.of(context).login_emailLogin,
+                              style: TextStyle(
+                                color: Colors.grey[500],
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                           Expanded(child: Divider(color: Colors.grey[300])),
                         ],
@@ -170,18 +196,28 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).login_emailLabel,
-                                hintText: AppLocalizations.of(context).login_emailHint,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).login_emailLabel,
+                                hintText: AppLocalizations.of(
+                                  context,
+                                ).login_emailHint,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 filled: true,
                                 fillColor: Colors.white,
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return AppLocalizations.of(context).login_emailRequired;
+                                  return AppLocalizations.of(
+                                    context,
+                                  ).login_emailRequired;
                                 }
                                 if (!value.contains('@')) {
-                                  return AppLocalizations.of(context).login_emailInvalid;
+                                  return AppLocalizations.of(
+                                    context,
+                                  ).login_emailInvalid;
                                 }
                                 return null;
                               },
@@ -191,25 +227,39 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _passwordController,
                               obscureText: _obscurePassword,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).login_passwordLabel,
-                                hintText: AppLocalizations.of(context).login_passwordHint,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).login_passwordLabel,
+                                hintText: AppLocalizations.of(
+                                  context,
+                                ).login_passwordHint,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 filled: true,
                                 fillColor: Colors.white,
                                 suffixIcon: IconButton(
                                   icon: Icon(
-                                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                    _obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
                                     size: 20,
                                   ),
-                                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
                                 ),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return AppLocalizations.of(context).login_passwordRequired;
+                                  return AppLocalizations.of(
+                                    context,
+                                  ).login_passwordRequired;
                                 }
                                 if (value.length < 6) {
-                                  return AppLocalizations.of(context).login_passwordMinLength;
+                                  return AppLocalizations.of(
+                                    context,
+                                  ).login_passwordMinLength;
                                 }
                                 return null;
                               },
@@ -220,25 +270,40 @@ class _LoginPageState extends State<LoginPage> {
                                 controller: _confirmPasswordController,
                                 obscureText: _obscureConfirmPassword,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).login_confirmPasswordLabel,
-                                  hintText: AppLocalizations.of(context).login_confirmPasswordHint,
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  labelText: AppLocalizations.of(
+                                    context,
+                                  ).login_confirmPasswordLabel,
+                                  hintText: AppLocalizations.of(
+                                    context,
+                                  ).login_confirmPasswordHint,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                   filled: true,
                                   fillColor: Colors.white,
                                   suffixIcon: IconButton(
                                     icon: Icon(
-                                      _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                                      _obscureConfirmPassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
                                       size: 20,
                                     ),
-                                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                                    onPressed: () => setState(
+                                      () => _obscureConfirmPassword =
+                                          !_obscureConfirmPassword,
+                                    ),
                                   ),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return AppLocalizations.of(context).login_confirmPasswordRequired;
+                                    return AppLocalizations.of(
+                                      context,
+                                    ).login_confirmPasswordRequired;
                                   }
                                   if (value != _passwordController.text) {
-                                    return AppLocalizations.of(context).login_passwordsNotMatch;
+                                    return AppLocalizations.of(
+                                      context,
+                                    ).login_passwordsNotMatch;
                                   }
                                   return null;
                                 },
@@ -248,10 +313,17 @@ class _LoginPageState extends State<LoginPage> {
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
-                                  onPressed: _isSubmitting ? null : _handleForgotPassword,
+                                  onPressed: _isSubmitting
+                                      ? null
+                                      : _handleForgotPassword,
                                   child: Text(
-                                    AppLocalizations.of(context).login_forgotPassword,
-                                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).login_forgotPassword,
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -260,16 +332,14 @@ class _LoginPageState extends State<LoginPage> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: _message!.contains('成功') ? Colors.green[50] : Colors.red[50],
+                                  color: Colors.red[50],
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: _message!.contains('成功') ? Colors.green[200]! : Colors.red[200]!,
-                                  ),
+                                  border: Border.all(color: Colors.red[200]!),
                                 ),
                                 child: Text(
                                   _message!,
                                   style: TextStyle(
-                                    color: _message!.contains('成功') ? Colors.green[700] : Colors.red[700],
+                                    color: Colors.red[700],
                                     fontSize: 13,
                                   ),
                                 ),
@@ -277,46 +347,80 @@ class _LoginPageState extends State<LoginPage> {
                             ],
                             const SizedBox(height: 24),
                             FilledButton(
-                              onPressed: !isConfigured || _isSubmitting ? null : _submit,
+                              onPressed: !isConfigured || _isSubmitting
+                                  ? null
+                                  : _submit,
                               style: FilledButton.styleFrom(
-                                backgroundColor: _isSignUp ? Colors.green[600] : Colors.green[700],
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                backgroundColor: _isSignUp
+                                    ? Colors.green[600]
+                                    : Colors.green[700],
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                               child: _isSubmitting
                                   ? const SizedBox(
                                       height: 18,
                                       width: 18,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
                                     )
                                   : Text(
-                                      _isSignUp ? AppLocalizations.of(context).login_signUpButton : AppLocalizations.of(context).login_signInButton,
+                                      _isSignUp
+                                          ? AppLocalizations.of(
+                                              context,
+                                            ).login_signUpButton
+                                          : AppLocalizations.of(
+                                              context,
+                                            ).login_signInButton,
                                       style: const TextStyle(fontSize: 16),
                                     ),
                             ),
                             const SizedBox(height: 16),
                             Center(
                               child: TextButton(
-                                onPressed: _isSubmitting ? null : () {
-                                  setState(() {
-                                    _isSignUp = !_isSignUp;
-                                    _message = null;
-                                    _confirmPasswordController.clear();
-                                    _obscurePassword = true;
-                                    _obscureConfirmPassword = true;
-                                  });
-                                },
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _isSignUp = !_isSignUp;
+                                          _message = null;
+                                          _confirmPasswordController.clear();
+                                          _obscurePassword = true;
+                                          _obscureConfirmPassword = true;
+                                        });
+                                      },
                                 child: Text(
-                                  _isSignUp ? AppLocalizations.of(context).login_toggleSignIn : AppLocalizations.of(context).login_toggleSignUp,
+                                  _isSignUp
+                                      ? AppLocalizations.of(
+                                          context,
+                                        ).login_toggleSignIn
+                                      : AppLocalizations.of(
+                                          context,
+                                        ).login_toggleSignUp,
                                   style: TextStyle(color: Colors.green[700]),
                                 ),
                               ),
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              _isSignUp ? AppLocalizations.of(context).login_agreementSignUp : AppLocalizations.of(context).login_agreementSignIn,
+                              _isSignUp
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).login_agreementSignUp
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).login_agreementSignIn,
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                              style: TextStyle(
+                                color: Colors.grey[500],
+                                fontSize: 12,
+                              ),
                             ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -325,35 +429,65 @@ class _LoginPageState extends State<LoginPage> {
                                   onPressed: () {
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (context) => const TermsOfServicePage()),
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const TermsOfServicePage(),
+                                      ),
                                     );
                                   },
-                                  child: Text(AppLocalizations.of(context).login_termsOfService, style: const TextStyle(fontSize: 12)),
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).login_termsOfService,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                                 ),
-                                Text(AppLocalizations.of(context).login_and, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                Text(
+                                  AppLocalizations.of(context).login_and,
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                  ),
+                                ),
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (context) => const PrivacyPolicyPage()),
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const PrivacyPolicyPage(),
+                                      ),
                                     );
                                   },
-                                  child: Text(AppLocalizations.of(context).login_privacyPolicy, style: const TextStyle(fontSize: 12)),
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).login_privacyPolicy,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 12),
                             GestureDetector(
                               onTap: () async {
-                                final uri = Uri.parse('https://beian.miit.gov.cn/');
+                                final uri = Uri.parse(
+                                  'https://beian.miit.gov.cn/',
+                                );
                                 if (await canLaunchUrl(uri)) {
-                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                  await launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  );
                                 }
                               },
                               child: Text(
                                 AppLocalizations.of(context).login_icp,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey[400], fontSize: 11),
+                                style: TextStyle(
+                                  color: Colors.grey[400],
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ],
@@ -371,4 +505,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-

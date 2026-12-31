@@ -2,7 +2,7 @@ name: ingredient_detective
 description: "配料侦探 - AI智能分析食品成分安全与营养价值。"
 publish_to: 'none'
 
-version: 3.0.3+8
+version: 3.1.1+11
 
 environment:
   sdk: ^3.10.1
@@ -26,8 +26,11 @@ dependencies:
   package_info_plus: ^10.2.2
   open_filex: ^5.0.0
   path_provider: ^2.1.6
+  exif: ^3.3.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

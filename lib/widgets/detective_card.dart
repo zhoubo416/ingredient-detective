@@ -1,30 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../models/card_game_models.dart';
+import '../theme/app_style.dart';
+import '../utils/analysis_labels.dart';
+import '../utils/card_labels.dart';
 
 Color rarityColor(String rarity) {
   switch (rarity) {
     case 'legendary':
-      return const Color(0xFFFFC65C);
+      return const Color(0xFF956012);
     case 'epic':
-      return const Color(0xFFC08CFF);
+      return const Color(0xFF775098);
     case 'rare':
-      return const Color(0xFF6FB4FF);
+      return const Color(0xFF246695);
     default:
-      return const Color(0xFF9BB8A2);
-  }
-}
-
-List<Color> rarityGradient(String rarity) {
-  switch (rarity) {
-    case 'legendary':
-      return const [Color(0xFF3A2A0E), Color(0xFF5C4313), Color(0xFF241A08)];
-    case 'epic':
-      return const [Color(0xFF281738), Color(0xFF412654), Color(0xFF1B1026)];
-    case 'rare':
-      return const [Color(0xFF102538), Color(0xFF1D3F63), Color(0xFF0C1A28)];
-    default:
-      return const [Color(0xFF1B2A22), Color(0xFF2A3B30), Color(0xFF141F19)];
+      return AppColors.primary;
   }
 }
 
@@ -156,136 +147,169 @@ class DetectiveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : 200.0;
-        // 市场列表里的缩略图只有 82 宽，低于 0.72 的缩小比例也要按比例缩放，
-        // 否则内部内容会撑破卡片（debug 下出现 OVERFLOWED 黄黑条）。
-        final scale = (width / 200).clamp(0.3, 1.5).toDouble();
+        final scale = (constraints.maxWidth / 180).clamp(0.32, 1.35).toDouble();
         final accent = rarityColor(rarity);
-        final gradient = rarityGradient(rarity);
-
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18 * scale),
-              border: Border.all(
-                color: accent.withValues(alpha: faceUp ? 0.55 : 0.35),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: faceUp ? 0.2 : 0.1),
-                  blurRadius: 18 * scale,
-                  offset: Offset(0, 8 * scale),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(17 * scale),
-              child: Stack(
-                fit: StackFit.expand,
+        final short = constraints.maxHeight < 210 * scale;
+        final radius = BorderRadius.circular(18 * scale);
+        final tint = Color.lerp(Colors.white, accent, 0.09)!;
+        return Material(
+          color: Colors.white,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: Color.lerp(AppColors.line, accent, 0.24)!),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: gradient,
-                      ),
+                  Ink(
+                    color: tint,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12 * scale,
+                      vertical: 8 * scale,
                     ),
-                  ),
-                  Positioned(
-                    right: -30 * scale,
-                    bottom: -20 * scale,
-                    child: Icon(
-                      faceUp ? Icons.manage_search_rounded : Icons.lock_outline,
-                      size: 130 * scale,
-                      color: Colors.white.withValues(alpha: 0.045),
-                    ),
-                  ),
-                  Positioned(
-                    left: -40 * scale,
-                    top: -50 * scale,
-                    child: Container(
-                      width: 130 * scale,
-                      height: 130 * scale,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.16),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(12 * scale),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        _buildTopRow(scale, accent),
-                        SizedBox(height: 8 * scale),
-                        Text(
-                          category,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16 * scale,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.2,
+                        Expanded(
+                          child: Text(
+                            cardNo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11 * scale,
+                              color: accent,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 3 * scale),
-                        Text(
-                          '配料 $ingredientCount · 添加剂 $additiveCount · ${_processingLabel(processingLevel)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 9 * scale,
-                            color: Colors.white.withValues(alpha: 0.58),
+                        if (unverified || !faceUp)
+                          Icon(
+                            unverified
+                                ? Icons.info_outline
+                                : Icons.lock_outline_rounded,
+                            size: 13 * scale,
+                            color: accent,
                           ),
-                        ),
-                        SizedBox(height: 8 * scale),
-                        Container(
-                          height: 1,
-                          color: Colors.white.withValues(alpha: 0.13),
-                        ),
-                        SizedBox(height: 8 * scale),
-                        _buildStats(scale, accent),
-                        const Spacer(),
-                        if (preview.isNotEmpty) ...[
-                          Wrap(
-                            spacing: 4 * scale,
-                            runSpacing: 4 * scale,
+                        for (var i = 0; i < rarityStars(rarity); i++)
+                          Icon(
+                            Icons.star_rounded,
+                            size: 13 * scale,
+                            color: accent,
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(12 * scale),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              for (var i = 0; i < preview.length && i < 3; i++)
-                                _buildPreviewChip(
-                                  preview[i],
-                                  i < previewMasked.length && previewMasked[i],
-                                  scale,
+                              Expanded(
+                                child: Text(
+                                  context.strings.cardCategory(category),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 17 * scale,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                              if (faceUp && highRiskCount > 0)
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      '${context.strings.duel_highRisk} $highRiskCount',
+                                      style: TextStyle(
+                                        fontSize: 10 * scale,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.danger,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                             ],
                           ),
-                          SizedBox(height: 6 * scale),
-                        ],
-                        if (!compact)
+                          SizedBox(height: 4 * scale),
                           Text(
-                            hint,
-                            maxLines: 2,
+                            '${context.strings.duel_counts(additiveCount, ingredientCount)} · ${processingLabel(context.strings, processingLevel)}',
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 9 * scale,
-                              height: 1.35,
-                              color: Colors.white.withValues(alpha: 0.55),
+                              fontSize: 10 * scale,
+                              color: AppColors.inkSoft,
                             ),
                           ),
-                      ],
+                          SizedBox(height: 10 * scale),
+                          const Spacer(),
+                          Row(
+                            children: [
+                              _stat(
+                                context.strings.duel_health,
+                                healthValue,
+                                AppColors.primary,
+                                scale,
+                              ),
+                              Container(
+                                width: 1,
+                                height: 32 * scale,
+                                color: AppColors.line,
+                              ),
+                              _stat(
+                                context.strings.duel_harm,
+                                harmValue,
+                                const Color(0xFFB14E30),
+                                scale,
+                              ),
+                            ],
+                          ),
+                          if (!short) ...[
+                            const Spacer(),
+                            SizedBox(height: 10 * scale),
+                            const Divider(height: 1, color: AppColors.line),
+                            SizedBox(height: 8 * scale),
+                            Row(
+                              spacing: 4 * scale,
+                              children: [
+                                for (
+                                  var i = 0;
+                                  i < preview.length && i < 3;
+                                  i++
+                                )
+                                  Flexible(
+                                    child: _buildPreviewChip(
+                                      preview[i],
+                                      i < previewMasked.length &&
+                                          previewMasked[i],
+                                      scale,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            if (!compact && hint.isNotEmpty)
+                              Text(
+                                context.strings.cardClue(hint),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10 * scale,
+                                  height: 1.4,
+                                  color: AppColors.inkSoft,
+                                ),
+                              ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -297,130 +321,29 @@ class DetectiveCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTopRow(double scale, Color accent) {
-    final stars = rarityStars(rarity);
-    return Row(
-      children: [
-        Text(
-          cardNo,
-          style: TextStyle(
-            fontSize: 9.5 * scale,
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            color: Colors.white.withValues(alpha: 0.55),
-          ),
-        ),
-        const Spacer(),
-        if (unverified)
-          Container(
-            margin: EdgeInsets.only(right: 5 * scale),
-            padding: EdgeInsets.symmetric(
-              horizontal: 5 * scale,
-              vertical: 1.5 * scale,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              '未验证',
-              style: TextStyle(
-                fontSize: 7.5 * scale,
-                color: Colors.white.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
-        for (var i = 0; i < 4; i++)
-          Icon(
-            i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: 11 * scale,
-            color: i < stars ? accent : Colors.white.withValues(alpha: 0.22),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildStats(double scale, Color accent) {
-    if (!faceUp) {
-      return Row(
+  Widget _stat(String label, double? value, Color color, double scale) {
+    return Expanded(
+      child: Column(
         children: [
-          _stat('健康值', '?', accent, scale),
-          SizedBox(width: 14 * scale),
-          _stat('危害值', '?', accent, scale),
-          const Spacer(),
-          Icon(
-            Icons.visibility_off_outlined,
-            size: 16 * scale,
-            color: Colors.white.withValues(alpha: 0.35),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: 11 * scale, color: AppColors.inkSoft),
+            ),
+          ),
+          Text(
+            faceUp ? (value?.toStringAsFixed(1) ?? '–') : '?',
+            style: TextStyle(
+              fontSize: 22 * scale,
+              height: 1.15,
+              fontWeight: FontWeight.w800,
+              color: faceUp ? color : AppColors.inkSoft,
+            ),
           ),
         ],
-      );
-    }
-
-    return Row(
-      children: [
-        _stat(
-          '健康值',
-          healthValue?.toStringAsFixed(1) ?? '-',
-          const Color(0xFF7BD88F),
-          scale,
-        ),
-        SizedBox(width: 14 * scale),
-        _stat(
-          '危害值',
-          harmValue?.toStringAsFixed(1) ?? '-',
-          const Color(0xFFF08A7E),
-          scale,
-        ),
-        const Spacer(),
-        if (highRiskCount > 0 && scale >= 0.95)
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: 6 * scale,
-              vertical: 2 * scale,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFFD64545).withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: const Color(0xFFD64545).withValues(alpha: 0.5),
-              ),
-            ),
-            child: Text(
-              '高危 $highRiskCount',
-              style: TextStyle(
-                fontSize: 8 * scale,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFFFFA39A),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _stat(String label, String value, Color color, double scale) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 8.5 * scale,
-            letterSpacing: 0.4,
-            color: Colors.white.withValues(alpha: 0.5),
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 21 * scale,
-            height: 1.05,
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -431,9 +354,7 @@ class DetectiveCard extends StatelessWidget {
         vertical: 2.5 * scale,
       ),
       decoration: BoxDecoration(
-        color: masked
-            ? Colors.black.withValues(alpha: 0.22)
-            : Colors.white.withValues(alpha: 0.1),
+        color: masked ? AppColors.inkSoft : AppColors.pageBg,
         borderRadius: BorderRadius.circular(5 * scale),
       ),
       child: Text(
@@ -441,26 +362,11 @@ class DetectiveCard extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 8.5 * scale,
+          fontSize: 10.5 * scale,
           letterSpacing: masked ? 1.2 : 0,
-          color: masked
-              ? Colors.white.withValues(alpha: 0.34)
-              : Colors.white.withValues(alpha: 0.76),
+          color: masked ? Colors.white : AppColors.inkSoft,
         ),
       ),
     );
-  }
-
-  static String _processingLabel(String level) {
-    switch (level) {
-      case 'light':
-        return '轻度加工';
-      case 'medium':
-        return '中度加工';
-      case 'high':
-        return '高度加工';
-      default:
-        return '加工程度未知';
-    }
   }
 }

@@ -8,7 +8,9 @@ import '../config/api_config.dart';
 import '../models/analysis_event.dart';
 import '../utils/image_media_type.dart';
 import 'auth_service.dart';
-import 'backend_api_service.dart' show ApiException, ForbiddenException, UnauthorizedException;
+import 'backend_api_service.dart'
+    show ApiException, ForbiddenException, UnauthorizedException;
+import 'guest_trial.dart';
 import 'locale_provider.dart';
 import 'sse_decoder.dart';
 
@@ -17,11 +19,12 @@ const Duration _idleTimeout = Duration(seconds: 90);
 
 /// 通过 SSE 发起流式分析。
 ///
-/// 事件顺序：meta → stage → [ocr] → header → ingredient × N → result → done
+/// 事件顺序：meta → stage → [ocr] → header → [summary] → ingredient × N → result → done
 class AnalysisStreamClient {
   final AuthService _authService = AuthService();
 
   Stream<AnalysisEvent> analyze({
+    GuestTrial? trial,
     XFile? image,
     String? ingredientsText,
     String? productName,
@@ -37,13 +40,13 @@ class AnalysisStreamClient {
       final imageBytes = image == null ? null : await image.readAsBytes();
       final imageName = image?.name ?? 'image.jpg';
 
-      Future<http.StreamedResponse> open(String accessToken) {
+      Future<http.StreamedResponse> open(String authorization) {
         final request = http.MultipartRequest(
           'POST',
           _buildUri('/api/analysis/stream'),
         );
 
-        request.headers['Authorization'] = 'Bearer $accessToken';
+        request.headers['Authorization'] = authorization;
         request.headers.addAll(_langHeader());
         request.headers['Accept'] = 'text/event-stream';
 
@@ -53,7 +56,9 @@ class AnalysisStreamClient {
         if (ingredientsText != null && ingredientsText.trim().isNotEmpty) {
           request.fields['ingredientsText'] = ingredientsText.trim();
         }
-        if (healthProfile != null && healthProfile.isNotEmpty) {
+        if (trial == null &&
+            healthProfile != null &&
+            healthProfile.isNotEmpty) {
           request.fields['userHealthProfile'] = jsonEncode(healthProfile);
         }
         if (imageBytes != null) {
@@ -72,20 +77,22 @@ class AnalysisStreamClient {
         return client.send(request).timeout(_connectTimeout);
       }
 
-      final session = await _authService.getValidSession();
-      final token = session?.accessToken;
-      if (token == null || token.isEmpty) {
-        throw UnauthorizedException('当前未登录，请重新登录后再试');
-      }
-
-      var streamed = await open(token);
-
-      // 服务端判定 token 失效时续期后重试一次，避免让用户重新登录。
-      if (streamed.statusCode == 401) {
-        await streamed.stream.drain<void>();
-        final renewed = await _authService.getValidSession(forceRefresh: true);
-        if (renewed != null) {
-          streamed = await open(renewed.accessToken);
+      http.StreamedResponse streamed;
+      if (trial != null) {
+        streamed = await open(await trial.authorization());
+      } else {
+        final session = await _authService.getValidSession();
+        if (session == null || session.accessToken.isEmpty) {
+          throw UnauthorizedException('当前未登录，请重新登录后再试');
+        }
+        streamed = await open('Bearer ${session.accessToken}');
+        if (streamed.statusCode == 401) {
+          await streamed.stream.drain<void>();
+          final renewed = await _authService.getValidSession(
+            forceRefresh: true,
+          );
+          if (renewed == null) throw UnauthorizedException('登录已失效，请重新登录');
+          streamed = await open('Bearer ${renewed.accessToken}');
         }
       }
 
@@ -94,28 +101,38 @@ class AnalysisStreamClient {
         _throwFromResponse(streamed.statusCode, body);
       }
 
-      final decoder = SseDecoder();
-
-      await for (final chunk in streamed.stream
-          .transform(utf8.decoder)
-          .timeout(_idleTimeout)) {
-        for (final frame in decoder.add(chunk)) {
-          final event = _decodeEvent(frame);
-          if (event != null) {
-            yield event;
-          }
+      await for (final event in _events(streamed)) {
+        if (trial != null &&
+            (event is AnalysisResultEvent ||
+                event is AnalysisErrorEvent &&
+                    event.code == GuestTrial.usedCode)) {
+          await trial.markUsed();
         }
+        yield event;
       }
+    } finally {
+      client.close();
+    }
+  }
 
-      final tail = decoder.flush();
-      if (tail != null) {
-        final event = _decodeEvent(tail);
+  Stream<AnalysisEvent> _events(http.StreamedResponse streamed) async* {
+    final decoder = SseDecoder();
+    await for (final chunk
+        in streamed.stream.transform(utf8.decoder).timeout(_idleTimeout)) {
+      for (final frame in decoder.add(chunk)) {
+        final event = decodeAnalysisEvent(frame);
         if (event != null) {
           yield event;
         }
       }
-    } finally {
-      client.close();
+    }
+
+    final tail = decoder.flush();
+    if (tail != null) {
+      final event = decodeAnalysisEvent(tail);
+      if (event != null) {
+        yield event;
+      }
     }
   }
 
@@ -130,7 +147,7 @@ class AnalysisStreamClient {
   Map<String, String> _langHeader() {
     try {
       final locale = LocaleProvider.instance.currentLocale;
-      return {'Accept-Language': locale.toLanguageTag()};
+      return {'Accept-Language': LocaleProvider.requestTag(locale)};
     } catch (_) {
       return {'Accept-Language': 'zh'};
     }
@@ -167,7 +184,7 @@ class AnalysisStreamClient {
   }
 }
 
-AnalysisEvent? _decodeEvent(SseFrame frame) {
+AnalysisEvent? decodeAnalysisEvent(SseFrame frame) {
   if (frame.data.isEmpty) {
     if (frame.event == 'done') {
       return const AnalysisDoneEvent();
@@ -195,6 +212,8 @@ AnalysisEvent? _decodeEvent(SseFrame frame) {
       return AnalysisOcrEvent.fromMap(payload);
     case 'header':
       return AnalysisHeaderEvent.fromMap(payload);
+    case 'summary':
+      return AnalysisSummaryEvent.fromMap(payload);
     case 'ingredient':
       return AnalysisIngredientEvent.fromMap(payload);
     case 'result':

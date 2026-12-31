@@ -6,6 +6,32 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>en</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>ar</string>
+		<string>de</string>
+		<string>es</string>
+		<string>es-MX</string>
+		<string>fr</string>
+		<string>fr-CA</string>
+		<string>hi</string>
+		<string>id</string>
+		<string>it</string>
+		<string>ms</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>pt-BR</string>
+		<string>pt-PT</string>
+		<string>ru</string>
+		<string>th</string>
+		<string>tr</string>
+		<string>vi</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>配料侦探</string>
 	<key>CFBundleExecutable</key>
@@ -50,7 +76,7 @@
 		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>配料侦探需要访问相机来拍摄食品配料照片进行营养分析</string>
+	<string>配料侦探需要访问相机来拍摄餐食或食品配料照片进行营养分析</string>
 	<!-- iOS 14+ 访问局域网地址（真机连电脑上的调试后端）需要此声明，
 	     缺失时系统直接拒绝连接且不弹权限提示。正式环境走后端域名，不依赖局域网。 -->
 	<key>NSLocalNetworkUsageDescription</key>
@@ -62,7 +88,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>配料侦探需要访问相册来保存分析结果图片</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>配料侦探需要访问相册来选择食品配料照片进行营养分析</string>
+	<string>配料侦探需要访问相册来选择餐食或食品配料照片进行营养分析</string>
 	<key>NSPrivacyManifestFile</key>
 	<string>PrivacyInfo.xcprivacy</string>
 	<key>UIApplicationSceneManifest</key>

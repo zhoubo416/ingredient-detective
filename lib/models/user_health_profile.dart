@@ -14,8 +14,8 @@ class UserHealthProfile {
   Map<String, dynamic> toMap() {
     return {
       'gender': gender,
-      'heightCm': heightCm,
-      'weightKg': weightKg,
+      if (heightCm != null) 'heightCm': heightCm,
+      if (weightKg != null) 'weightKg': weightKg,
       'healthConditions': healthConditions,
     };
   }

@@ -84,6 +84,23 @@ class AnalysisHeaderEvent extends AnalysisEvent {
   }
 }
 
+class AnalysisSummaryEvent extends AnalysisEvent {
+  final String recommendations;
+  final List<String> warnings;
+  final bool personalized;
+
+  AnalysisSummaryEvent.fromMap(Map<String, dynamic> map)
+    : recommendations = map['recommendations']?.toString().trim() ?? '',
+      warnings = map['warnings'] is List
+          ? (map['warnings'] as List)
+                .whereType<String>()
+                .map((warning) => warning.trim())
+                .where((warning) => warning.isNotEmpty)
+                .toList()
+          : const [],
+      personalized = map['personalized'] == true;
+}
+
 class AnalysisIngredientEvent extends AnalysisEvent {
   final int index;
   final IngredientAnalysis ingredient;

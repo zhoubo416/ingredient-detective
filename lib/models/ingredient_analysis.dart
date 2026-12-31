@@ -163,6 +163,7 @@ class FoodAnalysisResult {
   final ProcessingAnalysis processing;
   final String overallAssessment;
   final String recommendations;
+  final bool personalized;
   final List<String> warnings;
   final String detailedStatus; // pending / complete / failed
   final String detailedError;
@@ -181,6 +182,7 @@ class FoodAnalysisResult {
     required this.processing,
     required this.overallAssessment,
     required this.recommendations,
+    this.personalized = false,
     this.warnings = const [],
     this.detailedStatus = 'complete',
     this.detailedError = '',
@@ -201,6 +203,7 @@ class FoodAnalysisResult {
       'processing': processing.toMap(),
       'overallAssessment': overallAssessment,
       'recommendations': recommendations,
+      'personalized': personalized,
       'warnings': warnings,
       'detailedStatus': detailedStatus,
       'detailedError': detailedError,
@@ -240,6 +243,7 @@ class FoodAnalysisResult {
         input['overallAssessment'] ?? input['overall_assessment'],
       ),
       recommendations: _asString(input['recommendations']),
+      personalized: input['personalized'] == true,
       warnings: _asStringList(input['warnings']),
       detailedStatus: _normalizeDetailedStatus(
         input['detailedStatus'] ?? input['detailed_status'],

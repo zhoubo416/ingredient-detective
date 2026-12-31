@@ -27,7 +27,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_error => '오류가 발생했습니다';
 
   @override
-  String get common_retry => '재시도';
+  String get common_retry => '다시 시도';
 
   @override
   String get home_title => '배합 탐정';
@@ -36,7 +36,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_scanButton => '스캔';
 
   @override
-  String get home_inputButton => '수동 입력';
+  String get home_inputButton => '직접 입력';
 
   @override
   String get profile_language => '언어';
@@ -99,7 +99,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_scoreBasisFatFirst => '유지류가 상위 3위 안에 포함';
 
   @override
-  String get analysis_scoreBasisUltraProcessed => '향료·착색료·증점제가 동시에 포함';
+  String get analysis_scoreBasisUltraProcessed => '향료·착색료·증점제가 모두 포함됨';
 
   @override
   String get analysis_scoreBasisProcessingHigh => '가공도가 높음';
@@ -131,7 +131,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_cachedHint => '같은 원재료 목록을 이미 분석해 결과를 재사용했습니다';
 
   @override
-  String get analysis_retry => '다시 분석';
+  String get analysis_retry => '다시 시도';
 
   @override
   String get analysis_errorGeneric => '분석에 실패했습니다. 잠시 후 다시 시도해 주세요.';
@@ -157,7 +157,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_overallAssessment => '종합 평가';
 
   @override
-  String get analysis_recommendations => '권장사항';
+  String get analysis_personalizedAdvice => '맞춤 식단 조언';
+
+  @override
+  String get analysis_streamAdvice => '식단 조언을 정리하고 있어요…';
+
+  @override
+  String get analysis_recommendations => '종합 제안';
 
   @override
   String get analysis_ingredients => '성분 분석';
@@ -211,7 +217,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_history => '기록';
 
   @override
-  String get home_profile => '내 정보';
+  String get home_profile => '프로필';
 
   @override
   String get home_tagline => '원료 스캔, 건강 평가 획득';
@@ -220,16 +226,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_permissionTest => '권한 테스트';
 
   @override
-  String get home_analysisTab => '분석';
+  String get home_analysisTab => '스캔';
 
   @override
   String get home_historyTab => '기록';
 
   @override
-  String get camera_loginPrompt => '로그인하고 사진 분석 및 기록 이용';
+  String get guest_trial => '게스트는 1회 무료로 분석할 수 있습니다. 결과는 저장되지 않습니다.';
 
   @override
-  String get camera_loginRegister => '로그인 / 회원가입';
+  String get guest_mealUpload =>
+      '확인하면 식사 사진이 Qwen으로 전송됩니다. 개인 정보가 담긴 사진은 피하세요.';
+
+  @override
+  String get camera_loginPrompt => '무료 체험을 사용했습니다. 계속하려면 로그인하세요.';
+
+  @override
+  String get camera_loginRegister => '로그인 / 계정 만들기';
 
   @override
   String get camera_proExclusive => 'Pro 전용';
@@ -264,7 +277,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get camera_manualInputTitle => '원재료 수동 입력';
 
   @override
-  String get camera_imagePrefix => '이미지: ';
+  String get camera_imagePrefix => '이미지:';
 
   @override
   String get camera_productName => '제품명(선택사항)';
@@ -320,10 +333,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get camera_takePhotoDesc => '카메라 미리보기로 원재료표를 직접 촬영합니다.';
 
   @override
-  String get camera_recommended => '추천';
+  String get camera_recommended => '원재료 표시 촬영';
 
   @override
-  String get camera_fromGallery => '갤러리에서 선택';
+  String get camera_fromGallery => '앨범';
 
   @override
   String get camera_galleryDesc => '저장된 패키지 이미지를 업로드하여 인식 및 분석을 진행합니다.';
@@ -332,34 +345,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get camera_manualInputDesc => '선명한 이미지가 없을 때 제품명과 원재료 텍스트를 직접 입력하세요.';
 
   @override
-  String get camera_manualInputButton => '수동 입력';
+  String get camera_manualInputButton => '직접 입력';
 
   @override
-  String get camera_analysisDimensions => '분석 차원';
+  String get camera_photoTipsTitle => '더 정확하게 찍는 방법';
 
   @override
-  String get camera_complianceTitle => '규정 준수';
+  String get camera_mealTips =>
+      '음식이 가려지지 않도록 접시 전체를 담아 주세요. 여러 요리를 함께 찍고 나중에 각각의 양을 조절할 수 있어요.';
 
   @override
-  String get camera_complianceDesc => '원재료 표시의 명확성과 위험 요소를 확인합니다.';
+  String get camera_mealNote =>
+      '사진으로 기름의 양과 숨은 재료를 파악하기 어려워 열량은 참고용으로만 사용해 주세요.';
 
   @override
-  String get camera_processingTitle => '가공도';
+  String get camera_packageTips =>
+      '포장지를 평평하게 펴고 빛 반사를 피해 원재료명 전체가 보이도록 정면에서 찍어 주세요.';
 
   @override
-  String get camera_processingDesc => '원재료의 복잡성과 가공 정도를 평가합니다.';
-
-  @override
-  String get camera_dietAdviceTitle => '식이 조언';
-
-  @override
-  String get camera_dietAdviceDesc => '종합 결과를 바탕으로 실행 가능한 일상 섭취 제안을 제공합니다.';
+  String get camera_packageNote =>
+      '인식된 원재료를 확인하고 수정한 뒤 가공 정도와 표시 사항, 식단 조언을 확인할 수 있어요.';
 
   @override
   String get login_subtitleSignUp => '계정을 만들어 시작하세요';
 
   @override
-  String get login_subtitleSignIn => '로그인하여 분석 기능 사용';
+  String get login_subtitleSignIn => '로그인하면 분석 결과를 저장하고 다시 볼 수 있습니다.';
 
   @override
   String get login_emailLogin => '이메일로 로그인';
@@ -485,7 +496,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_ingredientSafe => '안전';
 
   @override
-  String get analysis_ingredientCaution => '주의 필요';
+  String get analysis_ingredientCaution => '주의';
 
   @override
   String get analysis_ingredientAdditive => '첨가물';
@@ -500,16 +511,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_pendingModel => '모델 응답 대기 중';
 
   @override
-  String get analysis_processingLabel => '가공 ';
+  String get analysis_processingLabel => '가공';
 
   @override
   String get analysis_resultTitle => '분석 결과';
 
   @override
-  String get analysis_ingredientSection => '원재료 정보';
+  String get analysis_ingredientSection => '원재료 분석';
 
   @override
-  String get analysis_fieldFunction => '기능 분석';
+  String get analysis_fieldFunction => '역할';
 
   @override
   String get analysis_fieldNutrition => '영양가';
@@ -518,10 +529,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysis_fieldComplianceProcessing => '규정 준수/가공';
 
   @override
-  String get analysis_fieldRisk => '위험提示';
+  String get analysis_fieldRisk => '위험';
 
   @override
-  String get analysis_fieldAdvice => '조언';
+  String get analysis_fieldAdvice => '제안';
 
   @override
   String get analysis_expandAll => '모든 원재료 보기';
@@ -608,17 +619,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get history_sourceImage => '이미지 인식';
 
   @override
-  String get history_sourceManual => '수동 입력';
+  String get history_sourceManual => '직접 입력';
 
   @override
   String get history_sourceDefault => '성분 분석';
 
   @override
+  String get history_all => '전체';
+
+  @override
+  String get history_meals => '열량';
+
+  @override
+  String get history_adjusted => '분량 변경됨';
+
+  @override
   String get history_title => '분석 기록';
 
   @override
-  String get history_description =>
-      '당겨서 새로고침, 왼쪽으로 스와이프하여 삭제합니다. 각 기록에는 점수, 결론 및 성분별 설명이 포함됩니다.';
+  String get history_description => '눌러서 자세히 보고 아래로 당겨 새로고침하거나 왼쪽으로 밀어 삭제하세요.';
 
   @override
   String history_metricTotal(Object count) {
@@ -639,7 +658,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get history_emptyTitle => '분석 기록이 아직 없습니다';
 
   @override
-  String get history_emptyDesc => '원재료표를 업로드하세요. 분석 기록이 자동 저장되어 추후 확인할 수 있습니다.';
+  String get history_emptyDesc => '식사나 원재료표를 촬영하면 분석 결과가 저장됩니다.';
 
   @override
   String get history_deleteTitle => '삭제 확인';
@@ -662,13 +681,23 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get duel_loginPrompt => '로그인하고 대결에 참여하세요';
+
+  @override
+  String get duel_loginDesc => '카드를 모으고 다른 탐정에게 도전한 뒤 결과를 확인하세요.';
+
+  @override
+  String get camera_ocrUnavailable =>
+      '문자 인식을 사용할 수 없습니다. 나중에 다시 시도하거나 원재료를 직접 입력하세요.';
+
+  @override
   String get history_loginPrompt => '로그인하여 분석 기록 보기';
 
   @override
-  String get history_loginDesc => '로그인하면 각 분석이 자동 저장되어 언제든 확인하고 비교할 수 있습니다.';
+  String get history_loginDesc => '로그인하여 열량 추정과 원재료 분석을 확인하고 분량을 조절하세요.';
 
   @override
-  String get history_loginButton => '로그인 / 회원가입';
+  String get history_loginButton => '로그인 / 계정 만들기';
 
   @override
   String get history_syncing => '기록 동기화 중...';
@@ -746,7 +775,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscription_unitYear => '년';
 
   @override
-  String get subscription_trialPrefix => '무료 체험 ';
+  String get subscription_trialPrefix => '무료 체험';
 
   @override
   String get subscription_title => '배합 탐정 Pro 업그레이드';
@@ -848,7 +877,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccountDesc => '계정 및 모든 분석 기록 영구 삭제';
 
   @override
-  String get profile_signOutDesc => '로그아웃하고 로그인 페이지로 돌아가기';
+  String get profile_signOutDesc => '로그아웃하고 게스트로 계속하기';
 
   @override
   String get profile_pro => '배합 탐정 Pro';
@@ -876,7 +905,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_signOutTitle => '로그아웃';
 
   @override
-  String get profile_signOutContent => '분석 기능을 사용하려면 다시 로그인해야 합니다. 로그아웃하시겠습니까?';
+  String get profile_signOutContent => '기록을 보려면 다시 로그인해야 합니다. 로그아웃할까요?';
 
   @override
   String get profile_cancel => '취소';
@@ -892,7 +921,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '계정, 모든 분석 기록 및 건강 정보가 영구적으로 삭제되며 복구할 수 없습니다. 확인하시겠습니까?';
 
   @override
-  String get profile_deleteAccountConfirm => '삭제 확인';
+  String get profile_deleteAccountConfirm => '계정 삭제';
 
   @override
   String get profile_finalConfirmTitle => '최종 확인';
@@ -908,7 +937,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_accountDeleted => '계정이 삭제되었습니다';
 
   @override
-  String get profile_deleteFailed => '삭제 실패: ';
+  String get profile_deleteFailed => '삭제 실패:';
 
   @override
   String get profile_healthDialogTitle => '개인 및 건강 정보';
@@ -937,7 +966,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_healthConsent =>
-      '위 건강 정보를 이번 분석 결과 생성 목적으로만 제3자 AI 서비스에 전송하는 데 동의합니다.';
+      '이번 분석에 한해 위 건강 정보를 외부 AI 서비스에 전송하는 데 동의합니다.';
 
   @override
   String get profile_healthConsentRequired => '먼저 건강 정보 이용 안내를 확인하고 동의해 주세요.';
@@ -1002,7 +1031,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '로그인하면 분석 기록 보기, 건강 프로필 관리, 개인 맞춤 식이 알림을 받을 수 있습니다.';
 
   @override
-  String get profile_loginButton => '로그인 / 가입';
+  String get profile_loginButton => '로그인 / 계정 만들기';
 
   @override
   String get ocr_review_title => '성분 내용 확인';
@@ -1022,7 +1051,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ocr_review_productNameHint => '예: 플레이버 요거트';
 
   @override
-  String get ocr_review_ingredients => '성분 내용';
+  String get ocr_review_ingredients => '원재료';
 
   @override
   String get ocr_review_ingredientsHint => '예: 밀가루, 설탕, 식물성 기름, 소금, 향료';
@@ -1041,7 +1070,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ocr_review_upgradePro => 'Pro로 업그레이드';
 
   @override
-  String get ocr_review_back => '돌아가서 수정';
+  String get ocr_review_back => '뒤로';
 
   @override
   String get ocr_review_analyzing => '분석 중…';
@@ -1050,9 +1079,808 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ocr_review_startAnalysis => '분석 시작';
 
   @override
-  String get ocr_review_analysisFailed => '분석 실패: ';
+  String get ocr_review_analysisFailed => '분석 실패:';
 
   @override
   String get login_forgotPasswordUnavailable =>
       '비밀번호 셀프 재설정은 아직 지원되지 않습니다. 등록된 이메일에서 support@ingredient-detective.com 으로 문의해 주세요.';
+
+  @override
+  String get common_ok => '확인';
+
+  @override
+  String get common_close => '닫기';
+
+  @override
+  String get common_view => '보기';
+
+  @override
+  String get common_remove => '제거';
+
+  @override
+  String get common_undo => '실행 취소';
+
+  @override
+  String get common_failed => '나중에 다시 시도하십시오.';
+
+  @override
+  String get common_loadFailed => '적재할 수 없습니다. 다시 시도하십시오.';
+
+  @override
+  String get home_feedback => '의견 보내기';
+
+  @override
+  String get home_duels => '대결';
+
+  @override
+  String get home_duelTitle => '탐정 대결';
+
+  @override
+  String get camera_unavailable => '사용할 수 없습니다.';
+
+  @override
+  String get camera_initFailure => '카메라를 시작할 수 없습니다.';
+
+  @override
+  String get camera_takeFailure => '사진을 찍지 못했습니다.';
+
+  @override
+  String get camera_pickFailure => '사진을 선택 할 수 없습니다.';
+
+  @override
+  String get camera_frameMeal => '프레임의 전체 식사에 적합합니다.';
+
+  @override
+  String get camera_frameLabel => '프레임의 전체 성분 목록을 적합합니다.';
+
+  @override
+  String get camera_capture => '사진 찍기';
+
+  @override
+  String get camera_angle => '좋은 빛에 있는 각에 위에서 전체적인 판을 그림하십시오.';
+
+  @override
+  String get camera_center => '성분 리스트를 중심으로 모든 텍스트를 유지합니다.';
+
+  @override
+  String get camera_switch => '카메라 전환';
+
+  @override
+  String get camera_quotaLoading => '매일 제한을 확인 ...';
+
+  @override
+  String get camera_quick => '빠른 분석';
+
+  @override
+  String get camera_meal => '칼로리';
+
+  @override
+  String get camera_label => '원재료';
+
+  @override
+  String get camera_question => '이 식사의 열량은?';
+
+  @override
+  String get camera_selectLabel => '원재료 표시 사진 선택';
+
+  @override
+  String get camera_nutrients => '접시 전체를 촬영하면 열량, 단백질, 지방, 탄수화물을 추정합니다.';
+
+  @override
+  String get camera_clearLabel => '전체 성분 목록의 명확한 이미지를 선택하십시오.';
+
+  @override
+  String get camera_selectPhoto => '사진 선택';
+
+  @override
+  String get camera_takeMeal => '식사 촬영';
+
+  @override
+  String get camera_mealCost => '음식 인식에 성공하면 분석 횟수가 1회 차감됩니다.';
+
+  @override
+  String get camera_cardRule => '대결 카드는 사진 분석 결과로만 만들 수 있습니다.';
+
+  @override
+  String get meal_breakfast => '아침';
+
+  @override
+  String get meal_lunch => '점심';
+
+  @override
+  String get meal_dinner => '저녁';
+
+  @override
+  String get meal_snack => '간식';
+
+  @override
+  String get meal_energy => '열량';
+
+  @override
+  String get meal_carbs => '탄수화물';
+
+  @override
+  String get meal_fat => '지방';
+
+  @override
+  String get meal_protein => '단백질';
+
+  @override
+  String get meal_grams => 'g';
+
+  @override
+  String get meal_kcal => 'kcal';
+
+  @override
+  String get meal_unchanged => '원래 식사와 거의 같음';
+
+  @override
+  String meal_more(Object amount) {
+    return '원래 식사보다 $amount 많음';
+  }
+
+  @override
+  String meal_less(Object amount) {
+    return '원래 식사보다 $amount 적음';
+  }
+
+  @override
+  String get meal_recheck => '음식과 분량을 확인하세요.';
+
+  @override
+  String meal_tip(Object food, Object nutrient) {
+    return '$nutrient 섭취량을 조절하려면 가장 큰 공급원인 $food부터 조절해 보세요.';
+  }
+
+  @override
+  String meal_summary(
+    Object amount,
+    Object change,
+    Object nutrient,
+    Object tip,
+  ) {
+    return '$nutrient ≈ $amount. $change. $tip';
+  }
+
+  @override
+  String get meal_editTime => '식사 시간 변경';
+
+  @override
+  String get meal_future => '미래 시간은 선택할 수 없습니다.';
+
+  @override
+  String get meal_timeAuto => '시간을 바꾸면 식사 유형이 자동으로 바뀝니다. 직접 선택할 수도 있습니다.';
+
+  @override
+  String get meal_time => '식사 시간';
+
+  @override
+  String get meal_prev => '이전 날';
+
+  @override
+  String get meal_next => '다음 날';
+
+  @override
+  String meal_today(Object count) {
+    return '오늘 섭취량 · $count끼';
+  }
+
+  @override
+  String meal_day(Object count) {
+    return '하루 섭취량 · $count끼';
+  }
+
+  @override
+  String meal_estimate(Object value) {
+    return '≈ $value kcal';
+  }
+
+  @override
+  String meal_range(Object range) {
+    return '추정 범위: $range kcal';
+  }
+
+  @override
+  String get meal_selectionTime => '촬영 시간을 확인할 수 없어 사진을 선택한 시간을 사용합니다.';
+
+  @override
+  String get meal_photoTime => '사진을 촬영한 시간을 사용합니다.';
+
+  @override
+  String get meal_badPhoto => '사진을 읽을 수 없습니다. JPEG 또는 PNG 이미지를 선택하세요.';
+
+  @override
+  String get meal_noFood => '음식을 찾지 못했습니다. 더 선명한 사진을 사용해 보세요.';
+
+  @override
+  String get meal_quota => '오늘 분석 횟수를 모두 사용했습니다. 내일 다시 시도하거나 포인트로 횟수를 추가하세요.';
+
+  @override
+  String get meal_invalid => '정확히 추정하기 어렵습니다. 다른 각도에서 촬영해 보세요.';
+
+  @override
+  String get meal_failed => '추정할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get meal_confirm => '식사 사진 확인';
+
+  @override
+  String get meal_title => '열량 추정';
+
+  @override
+  String get meal_review => '이 식사의 열량 추정';
+
+  @override
+  String get meal_uploadNotice =>
+      '확인하면 식사 사진과 공유에 동의한 건강 정보가 Qwen으로 전송됩니다. 서버에는 추정 결과만 저장되며 사진은 저장되지 않습니다. 개인 정보가 포함된 사진은 피하세요.';
+
+  @override
+  String get meal_cost => '음식 인식에 성공하면 분석 횟수가 1회 차감됩니다.';
+
+  @override
+  String get meal_busy => '음식 인식 중…';
+
+  @override
+  String get meal_send => '업로드하고 추정';
+
+  @override
+  String get meal_again => '다시 추정';
+
+  @override
+  String get meal_reselect => '다른 사진 선택';
+
+  @override
+  String get meal_weight => '실제 섭취량';
+
+  @override
+  String get meal_weightHint => '0.1–10000 g';
+
+  @override
+  String get meal_unsaved => '저장하지 않은 변경 사항';
+
+  @override
+  String get meal_discard => '변경 사항 취소';
+
+  @override
+  String meal_saved(Object date, Object type) {
+    return '✓ $date · $type';
+  }
+
+  @override
+  String get meal_advice => '식사 도움말';
+
+  @override
+  String get meal_include => '하루 섭취량에 포함';
+
+  @override
+  String get meal_includeHint => '현재 분량으로 열량과 영양소를 합산합니다.';
+
+  @override
+  String get meal_excludeHint => '합계에는 포함하지 않고 추정 결과만 저장합니다.';
+
+  @override
+  String get meal_scale => '남은 음식의 원래 분량을 기준으로 일괄 조절';
+
+  @override
+  String get meal_half => '반 인분';
+
+  @override
+  String get meal_one => '1인분';
+
+  @override
+  String get meal_two => '2인분';
+
+  @override
+  String get meal_items => '음식 상세 정보';
+
+  @override
+  String get meal_edit => '음식을 눌러 무게를 변경하세요.';
+
+  @override
+  String get meal_autoSave =>
+      '음식을 눌러 무게를 바꾸세요. 변경 사항은 자동으로 저장되며 추가 분석 횟수가 차감되지 않습니다.';
+
+  @override
+  String get meal_saveFailed => '저장하지 못했습니다. 눌러서 다시 시도하세요.';
+
+  @override
+  String get meal_restore => '원래 식사로 복원';
+
+  @override
+  String get meal_editWeight => '무게 변경';
+
+  @override
+  String meal_removed(Object food) {
+    return '$food 삭제됨';
+  }
+
+  @override
+  String get meal_disclaimer =>
+      '사진만으로는 정확한 양과 기름, 소스의 양을 알 수 없습니다. 열량과 영양소는 추정치이며 의학적 조언이 아닙니다.';
+
+  @override
+  String get meal_back => '기록으로 돌아가기';
+
+  @override
+  String get meal_new => '다른 식사 촬영';
+
+  @override
+  String get history_today => '오늘';
+
+  @override
+  String get history_daily => '날짜별';
+
+  @override
+  String get history_recent => '최근 기록';
+
+  @override
+  String get history_excluded => 'intake에서 제외';
+
+  @override
+  String history_counted(Object value) {
+    return '✓ ≈ $value kcal';
+  }
+
+  @override
+  String history_moved(Object date) {
+    return '이동 $date';
+  }
+
+  @override
+  String get history_emptyDay => '이 날에 일치하는 기록 없음';
+
+  @override
+  String get duel_alreadyMinted => '이 분석은 이미 카드가 있습니다.';
+
+  @override
+  String get duel_unverifiedError => '수동 항목의 카드는 나열 할 수 없습니다.';
+
+  @override
+  String get duel_full => '빈자리가 없습니다. 카드를 내리거나 포인트로 자리를 추가하세요.';
+
+  @override
+  String get duel_alreadyListed => '이 카드는 이미 시장에 있습니다.';
+
+  @override
+  String get duel_usedError => '이 카드는 이미 싸웠습니다.';
+
+  @override
+  String get duel_defendedError => '이 카드는 이미 도전하고 다시 나열 할 수 없습니다.';
+
+  @override
+  String get duel_limit => '오늘 대결 횟수를 모두 사용했습니다. 내일 다시 시도하거나 포인트로 횟수를 추가하세요.';
+
+  @override
+  String get duel_own => '당신은 당신의 자신의 카드를 도전할 수 없습니다.';
+
+  @override
+  String get duel_insufficient => '포인트 부족';
+
+  @override
+  String get duel_maxError => '최대 수준 도달.';
+
+  @override
+  String get duel_closed => '닫힌 목록. 다른 카드를 시도하십시오.';
+
+  @override
+  String get duel_missing => '이 카드에 사용할 수 있는 성분 없음.';
+
+  @override
+  String get duel_points => '탐정 포인트';
+
+  @override
+  String duel_record(Object draws, Object losses, Object wins) {
+    return '승리 $wins · 패배 $losses · 무승부 $draws';
+  }
+
+  @override
+  String get duel_redeem => '교환';
+
+  @override
+  String get duel_analyses => '오늘의 분석';
+
+  @override
+  String get duel_today => '오늘의 대결';
+
+  @override
+  String get duel_slots => '마켓 등록 칸';
+
+  @override
+  String get duel_cards => '내 카드';
+
+  @override
+  String get duel_market => '마켓';
+
+  @override
+  String get duel_reports => '전적';
+
+  @override
+  String get duel_empty => '아직 카드가 없어요';
+
+  @override
+  String get duel_emptyHint => '원재료 표시 사진 선택 › 분석 시작 › 카드 만들기';
+
+  @override
+  String get duel_listed => '등록됨';
+
+  @override
+  String get duel_unverified => '수집 전용';
+
+  @override
+  String get duel_challenged => 'Already 도전';
+
+  @override
+  String get duel_list => '등록하기';
+
+  @override
+  String get duel_listings => '내 등록 목록';
+
+  @override
+  String get duel_keep => '방어에 성공한 카드는 시장에 남습니다.';
+
+  @override
+  String get duel_flipHint => '공개 전에는 카드 뒷면만 보입니다.';
+
+  @override
+  String get duel_marketEmpty => '도전할 카드가 없어요';
+
+  @override
+  String get duel_wait => '카드를 등록하고 다른 탐정의 도전을 기다리세요.';
+
+  @override
+  String duel_challenges(Object count) {
+    return '도전: $count';
+  }
+
+  @override
+  String duel_counts(Object additives, Object ingredients) {
+    return '원재료 $ingredients · 첨가물 $additives';
+  }
+
+  @override
+  String get duel_yours => '자주 묻는 질문';
+
+  @override
+  String get duel_withdraw => '회수';
+
+  @override
+  String get duel_challenge => '도전';
+
+  @override
+  String get duel_noResults => '아직 대결 기록이 없어요';
+
+  @override
+  String get duel_start => '시장에서 카드를 선택하고 건강도 또는 유해도를 비교한 뒤 카드를 뒤집어 결과를 확인하세요.';
+
+  @override
+  String get duel_drawShort => '무승부';
+
+  @override
+  String get duel_win => '승리';
+
+  @override
+  String get duel_loss => '패배';
+
+  @override
+  String get duel_attacked => '내 공격';
+
+  @override
+  String get duel_defended => '내 방어';
+
+  @override
+  String get duel_health => '건강도';
+
+  @override
+  String get duel_harm => '유해도';
+
+  @override
+  String duel_earned(Object points) {
+    return '+$points 포인트';
+  }
+
+  @override
+  String get duel_listQuestion => '마켓에 등록할까요?';
+
+  @override
+  String duel_listConfirm(Object card) {
+    return '$card 뒷면만 마켓에 공개됩니다. 방어에 성공하면 유지되고 지거나 비기면 내려갑니다. 도전은 최대 3회입니다.';
+  }
+
+  @override
+  String get duel_publish => '등록하기';
+
+  @override
+  String get duel_waiting => '등록했습니다. 도전을 기다리는 중입니다.';
+
+  @override
+  String get duel_listFailed => '등록하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get duel_withdrawn => '등록을 취소했습니다.';
+
+  @override
+  String get duel_withdrawFailed => '등록 취소에 실패했습니다. 다시 시도하세요.';
+
+  @override
+  String get duel_noVerified => '대결에 사용할 인증 카드가 없습니다.';
+
+  @override
+  String get duel_failed => '도전이 실패했습니다. 다시 시도하십시오.';
+
+  @override
+  String get duel_flip => '카드 대결';
+
+  @override
+  String get duel_opponent => '상대';
+
+  @override
+  String get duel_select => '대결할 카드 선택';
+
+  @override
+  String get duel_dimension => '비교 항목 선택';
+
+  @override
+  String get duel_healthMode => '건강도';
+
+  @override
+  String get duel_harmMode => '유해도';
+
+  @override
+  String get duel_higherHealth => '건강도가 높으면 승리';
+
+  @override
+  String get duel_higherHarm => '유해도가 높으면 승리';
+
+  @override
+  String get duel_mine => '내 점수';
+
+  @override
+  String get duel_play => '카드 뒤집기 · 대결 1회 사용';
+
+  @override
+  String get duel_rules =>
+      '서버가 승패를 결정할 때까지 상대 카드는 보이지 않습니다. 카드마다 한 번만 공격할 수 있으며 방어에 성공하면 시장에 남습니다.';
+
+  @override
+  String get duel_draw => '무승부';
+
+  @override
+  String get duel_attackWin => '도전 성공';
+
+  @override
+  String get duel_defenseWin => '방어 성공';
+
+  @override
+  String get duel_attackLoss => '도전 실패';
+
+  @override
+  String get duel_defenseLoss => '방어 실패';
+
+  @override
+  String get duel_youAttack => '당신의 공격';
+
+  @override
+  String get duel_theyAttack => '그들의 공격';
+
+  @override
+  String get duel_youDefend => '당신의 방어';
+
+  @override
+  String get duel_theyDefend => '그들의 방어';
+
+  @override
+  String get duel_fixed => '점수는 카드가 생성될 때 고정됩니다. 서버는 결과를 결정합니다.';
+
+  @override
+  String duel_redeemTitle(Object item) {
+    return '$item 교환할까요?';
+  }
+
+  @override
+  String duel_price(Object cost) {
+    return '$cost 포인트';
+  }
+
+  @override
+  String get duel_accept => '교환 확인';
+
+  @override
+  String duel_redeemed(Object item) {
+    return '교환 완료 · $item';
+  }
+
+  @override
+  String get duel_redeemFailed => 'Exchange가 실패했습니다. 다시 시도하십시오.';
+
+  @override
+  String get duel_earnMore => '포인트가 부족합니다. 대결에서 승리해 포인트를 모으세요.';
+
+  @override
+  String get duel_expires => '대결에서 포인트를 얻으세요. 교환한 추가 이용권은 당일만 유효합니다.';
+
+  @override
+  String get duel_max => '최대';
+
+  @override
+  String get duel_pending => '교환 중…';
+
+  @override
+  String get duel_ingredientCount => '원재료';
+
+  @override
+  String get duel_additives => '첨가물';
+
+  @override
+  String get duel_highRisk => '고위험';
+
+  @override
+  String get duel_caution => '주의';
+
+  @override
+  String get duel_verification => '인증 및 인증';
+
+  @override
+  String get duel_verified => '인증됨';
+
+  @override
+  String get duel_collection => '수집 전용';
+
+  @override
+  String get duel_attack => '공격';
+
+  @override
+  String get duel_used => '사용함';
+
+  @override
+  String get duel_available => '1회 가능';
+
+  @override
+  String get duel_defense => '방어';
+
+  @override
+  String get duel_canList => '한 번 등록 가능';
+
+  @override
+  String get duel_ingredients => '전체 원재료 목록';
+
+  @override
+  String duel_frozen(Object version) {
+    return '카드 점수는 생성에 고정됩니다 (버전 $version). 새로운 규칙은이 카드를 변경하지 않습니다.';
+  }
+
+  @override
+  String get duel_legendary => '전설';
+
+  @override
+  String get duel_epic => '영웅';
+
+  @override
+  String get duel_rare => '희귀';
+
+  @override
+  String get duel_common => '일반';
+
+  @override
+  String get duel_detective => '탐정';
+
+  @override
+  String get duel_reset => '내일 초기화';
+
+  @override
+  String get duel_simple => '원재료 수가 매우 적음';
+
+  @override
+  String get duel_clean => '눈에 띄는 위험 없음';
+
+  @override
+  String get duel_reveal => '카드를 뒤집어 점수를 확인하세요.';
+
+  @override
+  String get duel_created => '컬렉션에 추가됨 · 대결 › 내 카드';
+
+  @override
+  String get duel_manual => '수동 입력 대신 사진을 사용하여 카드를 만듭니다.';
+
+  @override
+  String get duel_noData => '이 분석에 사용할 수 있는 성분 없음.';
+
+  @override
+  String get duel_mintFailed => '카드를 만들 수 없습니다. 다시 시도하십시오.';
+
+  @override
+  String get duel_manualHint =>
+      '수동 항목은 카드가 될 수 없습니다. 사진을 분석하고 결과의 하단에 카드를 만듭니다.';
+
+  @override
+  String get duel_added => '컬렉션에 추가됨';
+
+  @override
+  String get duel_create => '분석 결과로 카드 만들기';
+
+  @override
+  String get duel_listHint => '대결 › 내 카드 › 등록하기';
+
+  @override
+  String get duel_canTrade => '대결 › 등록하기';
+
+  @override
+  String get duel_cardHint => '이 점수가 카드에 저장됩니다. 시장에서는 뒷면의 단서만 보입니다.';
+
+  @override
+  String get duel_mint => '카드 만들기';
+
+  @override
+  String get auth_invalid => '잘못된 이메일 또는 비밀번호.';
+
+  @override
+  String get auth_registered => '이미 등록 된 이메일. 대신 로그인하십시오.';
+
+  @override
+  String get auth_unavailable => '서비스 사용 불가. 나중에 다시 시도하십시오.';
+
+  @override
+  String get profile_version => '현재 버전';
+
+  @override
+  String get profile_update => '자주 묻는 질문';
+
+  @override
+  String get profile_appStore => 'App Store에서 앱을 업데이트하십시오.';
+
+  @override
+  String get profile_upToDate => '귀하의 앱은 최신 버전입니다.';
+
+  @override
+  String get profile_checking => '업데이트에 대해...';
+
+  @override
+  String get update_downloadError => '다운로드 실패';
+
+  @override
+  String get update_browser => '브라우저에서 다운로드 페이지를 엽니다.';
+
+  @override
+  String get update_retry => '다운로드 실패. 연결 확인 및 다시 시도.';
+
+  @override
+  String get update_open => '다운로드 페이지 열기';
+
+  @override
+  String get update_permission => '자주 묻는 질문';
+
+  @override
+  String get update_installHelp => '이 앱을 사용하여 시스템 설정에서 업데이트를 설치하고 다시 시도하십시오.';
+
+  @override
+  String get update_busy => '다운로드 업데이트';
+
+  @override
+  String get update_available => '업데이트 가능';
+
+  @override
+  String get update_changes => '이 업데이트는 개선 및 버그 수정이 포함되어 있습니다.';
+
+  @override
+  String get update_distributor => 'Pgyer의 이 업데이트는 현재 버전을 대체하고 분석 기록을 유지합니다.';
+
+  @override
+  String get update_now => '지금 업데이트';
+
+  @override
+  String get permission_camera => '관련 동영상';
+
+  @override
+  String get permission_photos => '관련 상품';
+
+  @override
+  String get permission_cameraPurpose => '식사나 원재료 표시를 촬영해 분석하기 위해 카메라를 사용합니다.';
+
+  @override
+  String get permission_photosPurpose => '분석할 식사 또는 원재료 표시 사진을 선택합니다.';
+
+  @override
+  String get permission_hint => '장치 설정에서이 응용 프로그램에 대한 액세스 권한을 허용하고 다시 시도하십시오.';
+
+  @override
+  String get permission_closeApp => '앱 닫기';
 }

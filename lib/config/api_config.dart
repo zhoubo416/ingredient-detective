@@ -6,7 +6,10 @@ class ApiConfig {
     return dotenv.env[key]?.trim() ?? '';
   }
 
-  static String get backendApiUrl => _read('BACKEND_API_URL');
+  static String get backendApiUrl {
+    const override = String.fromEnvironment('BACKEND_API_URL');
+    return override.isEmpty ? _read('BACKEND_API_URL') : override;
+  }
 
   static bool get isBackendConfigured {
     return backendApiUrl.isNotEmpty;

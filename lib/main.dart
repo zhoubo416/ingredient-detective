@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'l10n/app_localizations.dart';
 import 'pages/splash_page.dart';
 import 'services/auth_service.dart';
 import 'services/locale_provider.dart';
 import 'theme/app_style.dart';
-import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
       listenable: localeProvider,
       builder: (context, _) {
         return MaterialApp(
-          title: '配料侦探',
+          onGenerateTitle: (context) => AppLocalizations.of(context).home_title,
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
             useMaterial3: true,

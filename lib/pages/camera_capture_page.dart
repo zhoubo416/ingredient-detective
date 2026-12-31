@@ -1,8 +1,11 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
+
 class CameraCapturePage extends StatefulWidget {
-  const CameraCapturePage({super.key});
+  final bool meal;
+  const CameraCapturePage({super.key, this.meal = false});
 
   @override
   State<CameraCapturePage> createState() => _CameraCapturePageState();
@@ -31,9 +34,10 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
   Future<void> _initializeCamera() async {
     try {
       final cameras = await availableCameras();
+      if (!mounted) return;
       if (cameras.isEmpty) {
         setState(() {
-          _errorMessage = '未检测到可用摄像头';
+          _errorMessage = context.strings.camera_unavailable;
           _isInitializing = false;
         });
         return;
@@ -44,7 +48,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = '相机初始化失败: $error';
+        _errorMessage = context.strings.camera_initFailure;
         _isInitializing = false;
       });
     }
@@ -73,7 +77,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = '相机初始化失败: $error';
+        _errorMessage = context.strings.camera_initFailure;
         _isInitializing = false;
       });
     }
@@ -102,14 +106,15 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     });
 
     try {
+      final capturedAt = DateTime.now();
       final file = await controller.takePicture();
       if (!mounted) return;
-      Navigator.of(context).pop(file);
+      Navigator.of(context).pop((file, capturedAt));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('拍照失败: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.strings.camera_takeFailure)),
+      );
       setState(() {
         _isCapturing = false;
       });
@@ -181,8 +186,10 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                   color: Colors.black.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: const Text(
-                  '请将整块配料表放入框内',
+                child: Text(
+                  widget.meal
+                      ? context.strings.camera_frameMeal
+                      : context.strings.camera_frameLabel,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 12,
@@ -204,7 +211,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('拍照分析'),
+        title: Text(context.strings.camera_capture),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
@@ -266,8 +273,10 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                       color: Colors.black.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Text(
-                      '将配料表尽量放在取景框中央，保持文字清晰完整',
+                    child: Text(
+                      widget.meal
+                          ? context.strings.camera_angle
+                          : context.strings.camera_center,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,
@@ -340,7 +349,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                                     color: Colors.white,
                                     size: 28,
                                   ),
-                                  tooltip: '切换摄像头',
+                                  tooltip: context.strings.camera_switch,
                                 ),
                               ),
                             ),

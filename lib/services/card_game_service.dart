@@ -23,6 +23,8 @@ class CardGameService {
 
   final AuthService _authService = AuthService();
 
+  bool get isSignedIn => _authService.isSignedIn;
+
   /// 查询参数必须交给 Uri 处理：直接拼进 path 会把 `?` 编码成 `%3F`，
   /// 服务端收到的是错误路径。
   Uri _buildUri(String path, [Map<String, String>? query]) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/strings.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_style.dart';
@@ -27,7 +28,9 @@ class _HomePageState extends State<HomePage> {
   StreamSubscription<bool>? _authSubscription;
 
   late final List<Widget> _pages = [
-    const CameraPage(),
+    CameraPage(
+      onMealSaved: (day) => _historyKey.currentState?.focusNextMeal(day),
+    ),
     HistoryPage(key: _historyKey),
     CardGamePage(key: _cardGameKey),
     const ProfilePage(),
@@ -37,7 +40,10 @@ class _HomePageState extends State<HomePage> {
     final uri = Uri(
       scheme: 'mailto',
       path: 'zhou.2516@qq.com',
-      query: 'subject=配料侦探%20意见反馈',
+      queryParameters: {
+        'subject':
+            '${context.strings.home_title} ${context.strings.home_feedback}',
+      },
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
@@ -85,7 +91,7 @@ class _HomePageState extends State<HomePage> {
       case 1:
         return l10n.home_history;
       case 2:
-        return '侦探对决';
+        return context.strings.home_duelTitle;
       case 3:
         return l10n.home_profile;
       default:
@@ -170,10 +176,10 @@ class _HomePageState extends State<HomePage> {
           selectedIcon: const Icon(Icons.history),
           label: Text(AppLocalizations.of(context).home_history),
         ),
-        const NavigationRailDestination(
+        NavigationRailDestination(
           icon: Icon(Icons.style_outlined),
           selectedIcon: Icon(Icons.style),
-          label: Text('对决'),
+          label: Text(context.strings.home_duels),
         ),
         NavigationRailDestination(
           icon: const Icon(Icons.person_outline),
@@ -189,7 +195,7 @@ class _HomePageState extends State<HomePage> {
             child: IconButton(
               onPressed: _sendFeedback,
               icon: const Icon(Icons.feedback_outlined),
-              tooltip: '意见反馈',
+              tooltip: context.strings.home_feedback,
             ),
           ),
         ),
@@ -216,7 +222,7 @@ class _HomePageState extends State<HomePage> {
                     IconButton(
                       onPressed: _sendFeedback,
                       icon: const Icon(Icons.feedback_outlined),
-                      tooltip: '意见反馈',
+                      tooltip: context.strings.home_feedback,
                     ),
                   ],
           ),
@@ -277,10 +283,10 @@ class _HomePageState extends State<HomePage> {
                       selectedIcon: Icon(Icons.history),
                       label: AppLocalizations.of(context).home_historyTab,
                     ),
-                    const NavigationDestination(
+                    NavigationDestination(
                       icon: Icon(Icons.style_outlined),
                       selectedIcon: Icon(Icons.style),
-                      label: '对决',
+                      label: context.strings.home_duels,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline),
