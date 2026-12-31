@@ -7,6 +7,9 @@
 
 ## 权限
 
+- 首次打开默认选中配料分析。切换到热量估算或切回配料分析后，客户端会在本机保存选择。
+- 游客每次安装可免费完成一次分析，配料与热量共用。拍照、选图、OCR、取消和分析失败不扣次。游客不发送健康档案，不保存结果、不铸卡，登录后使用账号独立的日配额。
+- 游客凭据为首次游客请求时在本机生成的随机标识，仅 OCR、流式配料分析和热量估算接受 `Authorization: Guest <64 位十六进制标识>`。清除本地数据或重装可能获得新标识。服务端按标识摘要记录体验状态，按 IP 限流，部署时反向代理须用实际来源地址覆盖 `X-Forwarded-For`。
 - 所有**已登录**用户均可使用拍照分析、相册上传分析、手动输入配料分析，不再区分 Pro
 - 当前处于免费模式：`apps/web/server/utils/subscription.ts` 中的 `FREE_MODE = true` 会跳过 Pro 门禁，并让 `/api/subscription/status` 对旧版本客户端返回 `isPro: true`
 - 免费模式仍有**服务端日配额**：默认每个用户每天 3 次真实分析（命中缓存不计数），由 `DAILY_ANALYSIS_QUOTA` 控制
@@ -15,11 +18,11 @@
 
 ## 分析管线
 
-- 新客户端使用 `POST /api/analysis/stream`（SSE）：`meta → stage → [ocr] → header → ingredient × N → result → done`
+- 新客户端使用 `POST /api/analysis/stream`（SSE）：`meta → stage → [ocr] → header → [summary] → ingredient × N → result → done`
 - 旧版 v1.2.x 仍使用 `POST /api/analysis`，服务端内部走同一套 v2 管线并返回真实记录 ID
 - 一次分析只调用一次大模型；评分由 `apps/web/shared/scoring.ts` 的确定性规则计算，模型不参与打分
 - 常见添加剂由 `apps/web/server/utils/rules/additives.ts` 静态规则表校正，命中后标注依据
-- 相同配料表 + 同一语言 + 同一版本会命中 `analysis_cache`，不消耗配额；带健康档案的请求完全绕过缓存
+- 已登录用户的相同配料表、同一语言、同一版本会命中 `analysis_cache`，不消耗配额。游客和带健康档案的请求绕过缓存。
 - 多语言 OCR：中/英/日/韩标签优先走正则，解析不足时用一次小请求兜底提取
 
 ### 数据库
@@ -32,6 +35,7 @@ cd apps/web && node scripts/db-init.mjs   # 幂等，创建 ingredient_detective
 
 - 连接串与 schema 由 `NUXT_DATABASE_URL` / `NUXT_DATABASE_SCHEMA` 控制
 - 表结构见 `apps/web/db/schema.sql`
+- **游客体验上线顺序**　先执行上面的幂等脚本创建 `guest_trials`，再更新后端，最后发布客户端。全站日用量查询会读取此表，运行账号需要该表的查询、插入、更新和删除权限。
 - 生产环境把连接串指向 `127.0.0.1`，不要走公网
 
 ### 认证
@@ -115,6 +119,7 @@ BACKEND_API_URL=http://127.0.0.1:3000
   - 模型名与 provider 不匹配时自动回退到默认模型：`deepseek` → `deepseek-v4-flash`，`qwen` → `qwen-plus`
   - 一个 provider 报错（如余额不足）时不会自动切换，需要改这两项后重启
 - `NUXT_DASHSCOPE_API_KEY`、`NUXT_DEEPSEEK_API_KEY`
+- `NUXT_CALORIE_MODEL` 可选，默认 `qwen3-vl-plus`，使用上述 DashScope 密钥识别餐食。
 - `NUXT_ALIYUN_ACCESS_KEY_ID`、`NUXT_ALIYUN_ACCESS_KEY_SECRET`
 - 成本护栏：`NUXT_DAILY_ANALYSIS_QUOTA`（默认 3）、`NUXT_GLOBAL_DAILY_ANALYSIS_CAP`（默认 3000）、`NUXT_ANALYSIS_RATE_LIMIT_PER_MINUTE`（默认 6）、`NUXT_QUOTA_TIMEZONE_OFFSET_MINUTES`（默认 480）
 
@@ -280,3 +285,11 @@ iOS 的 ATS 默认禁止明文 HTTP，`Info.plist` 里的 `NSAllowsLocalNetworki
 ├── windows/
 └── linux/
 ```
+
+## 拍照估算热量
+
+先在目标后端环境的 `apps/web` 目录执行 `node scripts/db-init.mjs` 创建 `calorie_results`，再启动或更新服务。配料分析和热量估算共用额度，两者查询用量时都需要这张表。
+
+测试时可用 `flutter run -d macos --dart-define=BACKEND_API_URL=http://127.0.0.1:3100` 连接运行在本机 3100 端口的后端。真机测试请将设备参数换为 iPhone 的设备 ID，地址换为手机可访问且已更新的 HTTPS 后端。省略参数时客户端使用 .env 中的地址。
+
+在餐食模式选图或拍照，确认后才会向 `POST /api/calories/analyze` 上传。每次成功估算消耗一次额度。调整克数、切换份量和移除食物均在本地计算，修改后的分量按账号自动保存到历史记录，不重复扣费。更新服务前再次执行 db-init.mjs 添加 portions 和 deleted_at 字段。

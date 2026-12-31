@@ -1,165 +1,43 @@
-# 应用图标生成指南
+# 配料侦探图标
 
-## 📱 图标规格要求
+主图是 `assets/app_icon_1024.png`，使用 1024 × 1024 的不透明 PNG。海军蓝背景铺满画布，白色包装上叠加蜜橙色放大镜。保留四角的底色，让系统按设备裁切。
 
-### App Store 图标
-- **尺寸**: 1024×1024像素
-- **格式**: PNG（推荐）或JPEG
-- **背景**: 透明或纯色背景
-- **风格**: 简洁、易识别
+## 更新图标
 
-### iOS 应用图标
-需要准备以下尺寸的图标：
+在 macOS 上替换主图后，从项目根目录运行以下命令。`flutter_launcher_icons.yaml` 管理 Android、iOS、macOS、Windows 和 Flutter Web 的桌面图标。
 
-| 设备 | 尺寸 | 用途 |
-|------|------|------|
-| iPhone/iPad | 1024×1024 | App Store |
-| iPhone | 180×180 | iPhone 6 Plus @3x |
-| iPhone | 120×120 | iPhone @2x |
-| iPhone | 167×167 | iPad Pro @2x |
-| iPad | 152×152 | iPad @2x |
-| iPad | 76×76 | iPad @1x |
-
-## 🎨 图标设计建议
-
-### 设计元素
-- **主色调**: 蓝色系（与当前应用主题一致）
-- **图标元素**: 放大镜 + 食品图标
-- **文字**: 避免使用文字，保持简洁
-- **风格**: 扁平化设计，现代感
-
-### 设计工具推荐
-- **Figma**（免费在线设计工具）
-- **Adobe Illustrator**（专业矢量设计）
-- **Canva**（模板化设计）
-- **Sketch**（Mac专用设计工具）
-
-## 📁 iOS 图标文件配置
-
-### 图标文件命名规范
-```
-AppIcon.appiconset/
-├── icon-1024.png          (1024×1024)
-├── icon-180.png           (180×180)
-├── icon-167.png           (167×167)
-├── icon-152.png           (152×152)
-├── icon-120.png           (120×120)
-└── icon-76.png            (76×76)
-```
-
-### Contents.json 配置文件
-在 `ios/Runner/Assets.xcassets/AppIcon.appiconset/` 目录下创建 `Contents.json`：
-
-```json
-{
-  "images" : [
-    {
-      "size" : "20x20",
-      "idiom" : "iphone",
-      "filename" : "icon-40.png",
-      "scale" : "2x"
-    },
-    {
-      "size" : "20x20",
-      "idiom" : "iphone",
-      "filename" : "icon-60.png",
-      "scale" : "3x"
-    },
-    // ... 更多尺寸配置
-  ],
-  "info" : {
-    "version" : 1,
-    "author" : "xcode"
-  }
-}
-```
-
-## 🔧 Flutter 图标配置
-
-### 更新 pubspec.yaml
-在 `pubspec.yaml` 中添加图标配置：
-
-```yaml
-flutter:
-  uses-material-design: true
-  
-  # 应用图标配置
-  icons:
-    android: true
-    ios: true
-    
-  # 启动画面配置（可选）
-  splash:
-    image: assets/splash.png
-    color: "#2196F3"
-```
-
-### 生成图标命令
-使用 Flutter 命令生成图标：
-```bash
-# 确保有 icons/ 目录和图标文件
-flutter pub run flutter_launcher_icons:main
-```
-
-## 🚀 快速生成图标的方法
-
-### 方法1：使用在线工具
-1. 访问 [App Icon Generator](https://appicon.co/)
-2. 上传1024×1024的主图标
-3. 下载生成的图标包
-4. 解压并替换到项目中
-
-### 方法2：使用 Flutter 插件
-安装图标生成插件：
-```yaml
-dev_dependencies:
-  flutter_launcher_icons: ^0.13.1
-```
-
-配置 `flutter_launcher_icons.yaml`：
-```yaml
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: "assets/icon.png"
-  min_sdk_android: 21
-```
-
-## ✅ 图标检查清单
-
-### 设计检查
-- [ ] 图标在不同背景下清晰可见
-- [ ] 没有模糊或锯齿边缘
-- [ ] 颜色对比度足够
-- [ ] 在小尺寸下仍然可识别
-
-### 技术检查
-- [ ] 所有尺寸的图标都已准备
-- [ ] 文件格式正确（PNG推荐）
-- [ ] 没有透明背景问题
-- [ ] 文件命名规范
-
-### 测试检查
-- [ ] 在真实设备上测试图标显示
-- [ ] 检查不同屏幕尺寸的适配
-- [ ] 验证启动画面的显示效果
-
-## 📝 常见问题
-
-### Q: 图标显示模糊怎么办？
-A: 确保使用矢量源文件生成各尺寸图标，不要简单缩放。
-
-### Q: 图标在设备上显示不正确？
-A: 检查 Contents.json 配置是否正确，尺寸是否匹配。
-
-### Q: 如何更新现有图标？
-A: 替换图标文件后，需要清理缓存并重新构建：
-```bash
-flutter clean
+```sh
 flutter pub get
-flutter build ios
+dart run flutter_launcher_icons
+
+# 应用内 Logo 和 Android 启动页共用 384 像素的图案。
+res=android/app/src/main/res
+src=assets/app_icon_1024.png
+sips -z 384 384 "$src" --out assets/app_logo.png
+cp assets/app_logo.png "$res/drawable-xxxhdpi/launch_logo.png"
+for dir in "$res"/mipmap-*dpi; do
+  cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+done
+
+# iOS 启动页的图标为 96 点。
+launch=ios/Runner/Assets.xcassets/LaunchImage.imageset
+cp "$res/mipmap-xhdpi/ic_launcher.png" "$launch/LaunchImage.png"
+cp web/icons/Icon-192.png "$launch/LaunchImage@2x.png"
+sips -z 288 288 "$src" --out "$launch/LaunchImage@3x.png"
+
+# 同步网站导航、浏览器标签和主屏幕图标。
+site=apps/web/public
+cp web/favicon.png "$site/favicon-16x16.png"
+cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png "$site/favicon-32x32.png"
+cp ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png "$site/apple-touch-icon.png"
+for size in 192 512; do
+  cp "web/icons/Icon-$size.png" "$site/android-chrome-${size}x${size}.png"
+done
 ```
 
----
+## 检查显示效果
 
-*本指南最后更新于2024年12月*
+- 核对生成后的文件变更，特别是 Xcode 项目的构建设置和 Web 清单中原有的应用名称与描述。
+- Android 8 及以上通过 `mipmap-anydpi-v26/ic_launcher.xml` 使用自适应图标，检查圆形裁切时放大镜手柄是否完整。
+- 冷启动时，检查原生启动页与 Flutter 启动页的浅色背景和居中图标是否对齐。
+- 检查小尺寸的浏览器图标、首页标题栏和登录页，确认包装与放大镜仍清晰可辨。
