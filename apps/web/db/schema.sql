@@ -27,6 +27,17 @@ create table if not exists ingredient_detective.refresh_tokens (
 create index if not exists refresh_tokens_user_idx
   on ingredient_detective.refresh_tokens (user_id);
 
+-- 每个安装标识共用一次体验。仅保存摘要和占用状态，不关联账号或分析内容。
+create table if not exists ingredient_detective.guest_trials (
+  token_hash text primary key,
+  request_id uuid not null,
+  started_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+create index if not exists guest_trials_completed_idx
+  on ingredient_detective.guest_trials (completed_at) where completed_at is not null;
+
 create table if not exists ingredient_detective.analysis_results (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references ingredient_detective.users(id) on delete cascade,
@@ -171,3 +182,32 @@ alter table ingredient_detective.analysis_boosts
 
 create index if not exists analysis_boosts_user_kind_created_idx
   on ingredient_detective.analysis_boosts (user_id, kind, created_at desc);
+
+-- Meal estimates store only the original structured estimate, never the photo.
+create table if not exists ingredient_detective.calorie_results (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references ingredient_detective.users(id) on delete cascade,
+  result jsonb not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists calorie_results_created_idx
+  on ingredient_detective.calorie_results(created_at, user_id);
+
+-- Original nutritional values remain immutable during edits. Null entries mean removed foods.
+alter table ingredient_detective.calorie_results
+  add column if not exists portions jsonb,
+  add column if not exists deleted_at timestamptz;
+create index if not exists calorie_history_user_created_idx
+  on ingredient_detective.calorie_results(user_id, created_at desc) where deleted_at is null;
+
+-- Existing estimates participate by default, and can be excluded individually.
+alter table ingredient_detective.calorie_results
+  add column if not exists included boolean not null default true;
+
+-- Keep the meal time separate from the server-side quota event.
+alter table ingredient_detective.calorie_results
+  add column if not exists captured_at timestamptz,
+  add column if not exists meal_type text check (meal_type in ('breakfast','lunch','dinner','snack'));
+create index if not exists calorie_history_capture_idx
+  on ingredient_detective.calorie_results(user_id, (coalesce(captured_at,created_at)) desc)
+  where deleted_at is null;

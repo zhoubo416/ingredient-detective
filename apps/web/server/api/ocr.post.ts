@@ -3,22 +3,28 @@ import { resolveRequestLang } from '~/server/utils/analysis-input'
 import { decodeBase64Image, extractIngredientsFromImageBuffer } from '~/server/utils/ocr'
 import { checkRateLimit } from '~/server/utils/rate-limit'
 import { assertImageBuffer, assertImageType, assertUploadSize } from '~/server/utils/request-guard'
-import { requireApiUser } from '~/server/utils/auth'
+import { getAnalysisAccess, checkGuestTrial } from '~/server/utils/guest-trial'
+import { assertGlobalCapacity } from '~/server/utils/quota'
 import type { TimingMap } from '~/server/utils/timing'
 import { flattenTimingMap, measureTiming, recordTiming } from '~/server/utils/timing'
 
 export default defineEventHandler(async event => {
   const startedAt = Date.now()
   const timings: TimingMap = {}
-  const user = await measureTiming(timings, 'auth', () => requireApiUser(event))
+  const { userId, guestKey } = await measureTiming(timings, 'auth', () => getAnalysisAccess(event))
 
-  const rateLimit = checkRateLimit(`ocr:${user.id}`, 12)
+  const rateLimit = checkRateLimit(`ocr:${userId ?? guestKey}`, guestKey ? 3 : 12)
   if (!rateLimit.allowed) {
     throw createError({
       statusCode: 429,
       statusMessage: 'rate_limited',
       data: { retryAfterSeconds: rateLimit.retryAfterSeconds }
     })
+  }
+
+  if (guestKey) {
+    await checkGuestTrial(guestKey)
+    await assertGlobalCapacity()
   }
 
   const contentType = event.node.req.headers['content-type'] ?? ''

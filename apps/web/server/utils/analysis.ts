@@ -1,3 +1,4 @@
+import { analysisLabels } from './analysis-labels'
 import { useRuntimeConfig } from '#imports'
 import type {
   ComplianceStatus,
@@ -129,6 +130,7 @@ export interface RunAnalysisOptions {
   signal?: AbortSignal
   timings?: TimingMap
   onHeader?: (header: AnalysisHeader) => void
+  onSummary?: (summary: SummaryPayload & { personalized: boolean }) => void
   onIngredient?: (ingredient: IngredientAnalysis, index: number) => void
 }
 
@@ -168,10 +170,26 @@ export async function runAnalysisStream(
   const onExternalAbort = () => controller.abort()
   options.signal?.addEventListener('abort', onExternalAbort)
 
-  const state: { header: AnalysisHeader | null } = { header: null }
-  let summary: SummaryPayload = { recommendations: '', warnings: [] }
+  const state: { header?: AnalysisHeader; summary?: SummaryPayload } = {}
+  const personalized = Boolean(healthPrompt)
   const ingredients: IngredientAnalysis[] = []
   const rawChunks: string[] = []
+  let summarySent = false
+  let sentIngredients = 0
+
+  // 模型偶尔仍按旧顺序输出，先暂存配料。缺少建议时也要在结束前发出明细。
+  const emitReady = (finished = false) => {
+    if (!state.header) return
+    if (state.summary && !summarySent) {
+      options.onSummary?.({ ...state.summary, personalized })
+      summarySent = true
+    }
+    if (!summarySent && !finished) return
+    while (sentIngredients < ingredients.length) {
+      options.onIngredient?.(ingredients[sentIngredients]!, sentIngredients + 1)
+      sentIngredients++
+    }
+  }
 
   const handleObject = (obj: Record<string, unknown>) => {
     const type = typeof obj.type === 'string' ? obj.type : ''
@@ -179,20 +197,24 @@ export async function runAnalysisStream(
       const parsedHeader = normalizeHeader(obj)
       state.header = parsedHeader
       options.onHeader?.(parsedHeader)
-      return
-    }
-    if (type === 'ingredient') {
+    } else if (type === 'summary' && !state.summary) {
+      const summary = normalizeSummary(obj)
+      if (summary.recommendations || summary.warnings.length) state.summary = summary
+    } else if (type === 'ingredient') {
       const normalized = normalizeIngredientEntry(obj, ingredients.length + 1)
       if (!normalized) {
         return
       }
-      const ingredient = applyAdditiveRules(normalized)
-      ingredients.push(ingredient)
-      options.onIngredient?.(ingredient, ingredients.length)
-      return
+      ingredients.push(applyAdditiveRules(normalized))
     }
-    if (type === 'summary') {
-      summary = normalizeSummary(obj)
+    emitReady()
+  }
+
+  // 重新解析整段文本时只补缺失部分，避免重复发送、计分。
+  const recoverMissing = (objects: Record<string, unknown>[]) => {
+    const needIngredients = ingredients.length === 0
+    for (const obj of objects) {
+      if (obj.type !== 'ingredient' || needIngredients) handleObject(obj)
     }
   }
 
@@ -232,20 +254,10 @@ export async function runAnalysisStream(
 
     const leftovers = parser.flush()
 
-    if (!state.header || ingredients.length === 0) {
+    if (!state.header || ingredients.length === 0 || (!state.summary && leftovers.length)) {
       const fullText = rawChunks.join('')
       const recovered = extractJsonObjects(fullText)
-      if (recovered.length > 0) {
-        for (const obj of recovered) {
-          handleObject(obj)
-        }
-      } else if (leftovers.length > 0) {
-        for (const line of leftovers) {
-          for (const obj of extractJsonObjects(line)) {
-            handleObject(obj)
-          }
-        }
-      }
+      recoverMissing(recovered.length ? recovered : leftovers.flatMap(extractJsonObjects))
     }
 
     if (!state.header || ingredients.length === 0) {
@@ -257,15 +269,14 @@ export async function runAnalysisStream(
         rawChunks.join(''),
         controller.signal
       )
-      for (const obj of repaired) {
-        handleObject(obj)
-      }
+      recoverMissing(repaired)
     }
 
     const resolvedHeader = state.header
     if (!resolvedHeader || ingredients.length === 0) {
       throw new Error('analysis_output_invalid')
     }
+    emitReady(true)
 
     ingredients.forEach((item, index) => {
       item.position = index + 1
@@ -278,7 +289,8 @@ export async function runAnalysisStream(
 
     const result: FoodAnalysisResult = {
       schemaVersion: ANALYSIS_SCHEMA_VERSION,
-      foodName: resolvedHeader.foodName || guessFoodName(options.ingredients),
+      foodName: resolvedHeader.foodName || options.productName.trim() ||
+        (lang === 'zh-CN' || lang === 'zh' ? guessFoodName(options.ingredients) : analysisLabels(lang).unknownFood),
       ingredients,
       healthScore: scored.score,
       scoreVersion: SCORE_VERSION,
@@ -286,8 +298,9 @@ export async function runAnalysisStream(
       compliance: resolvedHeader.compliance,
       processing: resolvedHeader.processing,
       overallAssessment: resolvedHeader.overallAssessment,
-      recommendations: summary.recommendations,
-      warnings: summary.warnings,
+      recommendations: state.summary?.recommendations ?? '',
+      warnings: state.summary?.warnings ?? [],
+      personalized,
       analysisTime: new Date().toISOString()
     }
     result.rawMarkdown = buildRawMarkdown(result, lang)
@@ -372,10 +385,14 @@ export function normalizeHeader(input: Record<string, unknown>): AnalysisHeader 
 }
 
 export function normalizeSummary(input: Record<string, unknown>): SummaryPayload {
+  const clean = (value: unknown) => {
+    const text = asString(value)
+    return /^(无|none|なし|없음)[。.]?$/i.test(text) ? '' : text
+  }
   return {
-    recommendations: asString(input.recommendations),
+    recommendations: clean(input.recommendations),
     warnings: Array.isArray(input.warnings)
-      ? input.warnings.map(item => asString(item)).filter(Boolean)
+      ? input.warnings.map(clean).filter(Boolean)
       : []
   }
 }
@@ -507,10 +524,8 @@ export function normalizeFoodAnalysisResult(
           : Number(processing.score) || 0
     },
     overallAssessment: asString(data.overallAssessment),
-    recommendations: asString(data.recommendations),
-    warnings: Array.isArray(data.warnings)
-      ? data.warnings.map(item => asString(item)).filter(Boolean)
-      : [],
+    ...normalizeSummary(data),
+    personalized: data.personalized === true,
     analysisTime:
       asString(data.analysisTime) || fallback.analysisTime || new Date(0).toISOString(),
     rawMarkdown: asString(data.rawMarkdown ?? data.raw_markdown),
@@ -640,59 +655,8 @@ function clampNumber(value: number, min: number, max: number, fallback: number) 
 // Markdown 投影（供 Web 历史页与旧记录展示）
 // ---------------------------------------------------------------------------
 
-const MARKDOWN_LABELS: Record<
-  string,
-  {
-    ingredients: string
-    function: string
-    risk: string
-    advice: string
-    summary: string
-    warnings: string
-    riskLabels: Record<string, string>
-  }
-> = {
-  zh: {
-    ingredients: '配料分析',
-    function: '作用',
-    risk: '风险',
-    advice: '建议',
-    summary: '综合建议',
-    warnings: '注意事项',
-    riskLabels: { high: '🔴高风险', caution: '🟡需注意', safe: '🟢安全', normal: '🟢常规' }
-  },
-  en: {
-    ingredients: 'Ingredient Analysis',
-    function: 'Purpose',
-    risk: 'Risk',
-    advice: 'Advice',
-    summary: 'Recommendations',
-    warnings: 'Warnings',
-    riskLabels: { high: '🔴High risk', caution: '🟡Caution', safe: '🟢Safe', normal: '🟢Normal' }
-  },
-  ja: {
-    ingredients: '原材料分析',
-    function: '役割',
-    risk: 'リスク',
-    advice: '提案',
-    summary: '総合的な提案',
-    warnings: '注意事項',
-    riskLabels: { high: '🔴高リスク', caution: '🟡注意', safe: '🟢安全', normal: '🟢通常' }
-  },
-  ko: {
-    ingredients: '원재료 분석',
-    function: '역할',
-    risk: '위험',
-    advice: '제안',
-    summary: '종합 제안',
-    warnings: '주의사항',
-    riskLabels: { high: '🔴고위험', caution: '🟡주의', safe: '🟢안전', normal: '🟢일반' }
-  }
-}
-
 export function buildRawMarkdown(result: FoodAnalysisResult, lang: string): string {
-  const primary = lang.split('-')[0]!.toLowerCase()
-  const labels = MARKDOWN_LABELS[primary] ?? MARKDOWN_LABELS.zh!
+  const labels = analysisLabels(lang)
   const lines: string[] = [`## ${labels.ingredients}`]
 
   for (const item of result.ingredients) {

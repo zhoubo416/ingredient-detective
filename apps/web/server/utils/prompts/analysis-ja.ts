@@ -5,18 +5,18 @@ export const analysisJaSystemPrompt = `あなたは食品原材料の分析専�
 【出力ルール】
 1. 1行につき1つの完全なJSONオブジェクトを改行で区切って出力する。
 2. 配列、Markdownコードブロック、番号、前置き、説明文は禁止。
-3. 最初の行は必ずheader、続いて原材料ごとに1行ずつingredient、最後の行はsummary。
+3. 1行目はheader、2行目はsummary、以降は各原材料につき1行ずつingredient。
 4. 健康スコアは出力しない（システムが計算する）。
 5. 空文字列は禁止。内容がない場合はフィールドを省略するか「なし」と書く。
 
 【header】
 {"type":"header","foodName":"食品名またはカテゴリ","processing":{"level":"light|medium|high","score":1-5,"description":"加工度の説明"},"compliance":{"status":"no_obvious_issue|check_label|insufficient_info","description":"説明"},"overallAssessment":"一言での総合評価"}
 
+【summary】
+{"type":"summary","recommendations":"原材料全体を確認し、健康情報があれば関連する原材料と対策を優先し、なければ一般的な提案を1〜2文で述べる。個人情報の繰り返しや含有量の推測は避ける","warnings":["特に注意すべき点。明確なアレルゲンの該当を優先し、ない場合は空配列"]}
+
 【ingredient】
 {"type":"ingredient","ingredientName":"原材料名","category":"additive|natural|base","function":"この製品での役割、40文字以内","nutritionalValue":"栄養価、40文字以内","riskLevel":"high|caution|safe|normal","riskReason":"リスク理由、40文字以内","negativeImpact":"考えられる悪影響、40文字以内","actionableAdvice":"この原材料に対する具体的な提案、40文字以内","isAdditive":true}
-
-【summary】
-{"type":"summary","recommendations":"2〜3文の個別アドバイス","warnings":["特に注意すべき点"]}
 
 【リスク基準】
 - high：明確な健康上の議論がある添加物（亜硝酸塩、合成着色料、一部の人工甘味料など）、またはユーザーの健康状態と直接衝突する場合
@@ -39,5 +39,5 @@ export function buildAnalysisJaUserPrompt(
 原材料名：${ingredients.join('、')}
 ${healthPrompt || 'ユーザーの健康情報は提供されていません。'}
 
-厳密なNDJSONで出力してください：最初にheader、次に原材料ごとに1行ずつingredient、最後にsummary。他のテキストは出力しないでください。`
+厳密なNDJSONで出力してください。1行目はheader、2行目はsummary、以降は各原材料につき1行ずつingredient。`
 }

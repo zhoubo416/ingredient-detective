@@ -1,3 +1,4 @@
+import { parseAcceptLanguage } from './analysis-locale'
 import type { H3Event } from 'h3'
 import { createError, getHeader, readBody, readMultipartFormData } from 'h3'
 import { z } from 'zod'
@@ -12,10 +13,11 @@ import { assertImageBuffer, assertImageType, assertUploadSize } from '~/server/u
 import type { TimingMap } from '~/server/utils/timing'
 import { measureTiming } from '~/server/utils/timing'
 
-const healthProfileSchema = z.object({
+export const healthProfileSchema = z.object({
   gender: z.string().trim().optional(),
-  heightCm: z.number().positive().max(260).optional(),
-  weightKg: z.number().positive().max(500).optional(),
+  // 旧版 Flutter 未填写的数值会传 null，不能因此丢弃已填写的健康情况。
+  heightCm: z.number().positive().max(260).nullish().transform(value => value ?? undefined),
+  weightKg: z.number().positive().max(500).nullish().transform(value => value ?? undefined),
   healthConditions: z.array(z.string().trim().min(1).max(100)).max(20).optional()
 })
 
@@ -35,14 +37,6 @@ export interface ParsedAnalysisInput {
   imageFilename: string | null
   userHealthProfile: UserHealthProfileContext | null
   lang: string
-}
-
-const SUPPORTED_LANGS = ['zh', 'en', 'ja', 'ko']
-
-export function parseAcceptLanguage(header: string): string {
-  const primary = header.split(',')[0]!.trim()
-  const code = primary.split('-')[0]!.toLowerCase()
-  return SUPPORTED_LANGS.includes(code) ? (code === 'zh' ? 'zh-CN' : code) : 'zh-CN'
 }
 
 export function resolveRequestLang(event: H3Event) {

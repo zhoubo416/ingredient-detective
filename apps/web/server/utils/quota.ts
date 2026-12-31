@@ -39,18 +39,17 @@ export function getQuotaWindow(offsetMinutes = 480, now = new Date()) {
 }
 
 async function countAnalyses(userId: string | null, start: Date, end: Date) {
-  const row = userId
-    ? await queryOne<{ count: number }>(
-        `select count(*)::int as count from analysis_results
-         where user_id = $1 and created_at >= $2 and created_at < $3 and cache_hit = false`,
-        [userId, start.toISOString(), end.toISOString()]
-      )
-    : await queryOne<{ count: number }>(
-        `select count(*)::int as count from analysis_results
-         where created_at >= $1 and created_at < $2 and cache_hit = false`,
-        [start.toISOString(), end.toISOString()]
-      )
-
+  const row = await queryOne<{ count: number }>(
+    `select (
+       (select count(*) from analysis_results where cache_hit = false
+         and created_at >= $1 and created_at < $2 and ($3::uuid is null or user_id = $3))
+       + (select count(*) from calorie_results
+         where created_at >= $1 and created_at < $2 and ($3::uuid is null or user_id = $3))
+       + (select count(*) from guest_trials
+         where $3::uuid is null and completed_at >= $1 and completed_at < $2)
+     )::int as count`,
+    [start.toISOString(), end.toISOString(), userId]
+  )
   return Number(row?.count ?? 0)
 }
 
@@ -87,32 +86,21 @@ export async function getQuotaStatus(userId: string): Promise<QuotaStatus> {
   }
 }
 
-export async function assertWithinQuota(userId: string): Promise<QuotaStatus> {
-  const { dailyLimit, globalCap, offsetMinutes } = readConfig()
+export async function assertGlobalCapacity() {
+  const { globalCap, offsetMinutes } = readConfig()
   const { start, end } = getQuotaWindow(offsetMinutes)
-  const limit = dailyLimit + (await getAnalysisBonus(userId, start, end))
-
-  const [used, globalUsed] = await Promise.all([
-    countAnalyses(userId, start, end),
-    countAnalyses(null, start, end)
-  ])
-
-  if (globalUsed >= globalCap) {
+  if (await countAnalyses(null, start, end) >= globalCap) {
     throw createError({
       statusCode: 503,
       statusMessage: 'service_capacity_reached',
       data: { globalCap }
     })
   }
+}
 
-  const status: QuotaStatus = {
-    limit,
-    used,
-    remaining: Math.max(0, limit - used),
-    resetAt: end.toISOString()
-  }
-
-  if (used >= limit) {
+export async function assertWithinQuota(userId: string): Promise<QuotaStatus> {
+  const [status] = await Promise.all([getQuotaStatus(userId), assertGlobalCapacity()])
+  if (status.used >= status.limit) {
     throw createError({
       statusCode: 429,
       statusMessage: 'daily_quota_exceeded',

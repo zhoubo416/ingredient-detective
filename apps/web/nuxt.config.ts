@@ -44,6 +44,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     llmProvider: '',
     llmModel: '',
+    calorieModel: 'qwen3-vl-plus',
     dashscopeApiKey: '',
     deepseekApiKey: '',
     aliyunAccessKeyId: '',

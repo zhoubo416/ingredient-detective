@@ -44,14 +44,22 @@ export default defineEventHandler(async event => {
   const queryParams = getQuery(event)
   const limit = Math.min(Math.max(Number(queryParams.limit ?? 12), 1), 50)
 
+  // The client supplies consecutive local midnights in UTC, including DST changes.
+  const byDay = queryParams.start !== undefined || queryParams.end !== undefined
+  const start = Date.parse(String(queryParams.start))
+  const end = Date.parse(String(queryParams.end))
+  if (byDay && (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end - start > 26 * 3600000)) {
+    throw createError({ statusCode: 400, statusMessage: 'invalid_day' })
+  }
+  const window = byDay ? 'and created_at >= $2 and created_at < $3' : ''
+  const order = byDay ? 'order by created_at desc' : 'order by created_at desc limit $2'
+  const params = byDay ? [user.id, new Date(start), new Date(end)] : [user.id, limit]
   const rows = await query<HistoryRow>(
     `select id, source_type, image_filename, ingredient_lines, raw_ocr_text,
             food_name, health_score, result, created_at
      from analysis_results
-     where user_id = $1
-     order by created_at desc
-     limit $2`,
-    [user.id, limit]
+     where user_id = $1 ${window} ${order}`,
+    params
   )
 
   if (!rows) {
@@ -61,7 +69,17 @@ export default defineEventHandler(async event => {
     })
   }
 
+  // Older clients only consume ingredient results.
+  const meals = queryParams.includeMeals === '1' ? await query(
+    `select id, logged_at as "createdAt", result, portions, included, meal_type as "mealType"
+     from (select id, coalesce(captured_at, created_at) as logged_at, result, portions, included, meal_type
+           from calorie_results where user_id = $1 and deleted_at is null) entries
+     ${byDay ? 'where logged_at >= $2 and logged_at < $3' : ''}
+     order by logged_at desc ${byDay ? '' : 'limit $2'}`, params
+  ) : undefined
+
   return {
+    meals,
     items: rows.map(row => mapHistoryRow(row))
   }
 })

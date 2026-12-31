@@ -9,7 +9,7 @@ import { buildAnalysisCacheKey } from '~/server/utils/cache-key'
 import { assertWithinQuota, getQuotaStatus } from '~/server/utils/quota'
 import { checkRateLimit } from '~/server/utils/rate-limit'
 import { requireProAccess } from '~/server/utils/subscription'
-import { requireApiUser } from '~/server/utils/auth'
+import { getAnalysisAccess, runGuestTrial } from '~/server/utils/guest-trial'
 import type { TimingMap } from '~/server/utils/timing'
 import { measureTiming } from '~/server/utils/timing'
 
@@ -18,7 +18,7 @@ const HEARTBEAT_MS = 15_000
 /**
  * 流式分析接口（SSE）。
  *
- * 事件顺序：meta → stage → [ocr] → header → ingredient × N → result → done
+ * 事件顺序：meta → stage → [ocr] → header → [summary] → ingredient × N → result → done
  * 缓存命中时：meta → result → done
  */
 export default defineEventHandler(async event => {
@@ -26,11 +26,13 @@ export default defineEventHandler(async event => {
   const requestId = randomUUID()
   const timings: TimingMap = {}
 
-  const user = await measureTiming(timings, 'auth', () => requireApiUser(event))
-  await measureTiming(timings, 'subscription', () => requireProAccess(user.id))
+  const { userId, guestKey } = await measureTiming(timings, 'auth', () => getAnalysisAccess(event))
+  if (userId !== null) {
+    await measureTiming(timings, 'subscription', () => requireProAccess(userId))
+  }
 
   const rateLimit = checkRateLimit(
-    `analysis:${user.id}`,
+    `analysis:${userId ?? guestKey}`,
     Number(useRuntimeConfig().analysisRateLimitPerMinute) || 6
   )
   if (!rateLimit.allowed) {
@@ -41,7 +43,7 @@ export default defineEventHandler(async event => {
     })
   }
 
-  const quota = await getQuotaStatus(user.id)
+  const quota = userId === null ? null : await getQuotaStatus(userId)
 
   setResponseHeaders(event, {
     'Content-Type': 'text/event-stream; charset=utf-8',
@@ -82,6 +84,27 @@ export default defineEventHandler(async event => {
     send('meta', { requestId, cached: false, quota })
     send('stage', { stage: 'parsing' })
 
+    if (userId === null) {
+      // 游客只在体验成功入账后收到结果，不写入账号历史、卡牌或共享缓存。
+      const result = await runGuestTrial(guestKey, async () => {
+        const input = await parseAnalysisInput(event, timings)
+        controller.signal.throwIfAborted()
+        send('stage', { stage: 'analyzing' })
+        const analysis = await runAnalysisStream({
+          ingredients: input.ingredientLines,
+          productName: input.productName,
+          lang: input.lang,
+          timings,
+          signal: controller.signal
+        })
+        controller.signal.throwIfAborted()
+        return analysis
+      })
+      send('result', { id: null, result })
+      send('done', {})
+      return
+    }
+
     const input = await parseAnalysisInput(event, timings)
 
     if (input.sourceType === 'image') {
@@ -100,7 +123,7 @@ export default defineEventHandler(async event => {
 
     if (result) {
       const id = await persistAnalysisResult({
-        userId: user.id,
+        userId,
         sourceType: input.sourceType,
         imageFilename: input.imageFilename,
         rawOcrText: input.rawOcrText,
@@ -109,7 +132,7 @@ export default defineEventHandler(async event => {
         cacheHit: true
       })
 
-      logCompletion(requestId, user.id, true, startedAt, result.ingredients.length)
+      logCompletion(requestId, userId, true, startedAt, result.ingredients.length)
       // 缓存结果在 meta 之后才能确定，这里补发一次带 cached 标记的 meta
       send('meta', { requestId, cached: true, quota })
       send('result', { id, result })
@@ -117,7 +140,7 @@ export default defineEventHandler(async event => {
       return
     }
 
-    await assertWithinQuota(user.id)
+    await assertWithinQuota(userId)
     send('stage', { stage: 'analyzing' })
 
     result = await runAnalysisStream({
@@ -128,6 +151,7 @@ export default defineEventHandler(async event => {
       timings,
       signal: controller.signal,
       onHeader: header => send('header', header),
+      onSummary: summary => send('summary', summary),
       onIngredient: (ingredient, index) => send('ingredient', { index, ingredient })
     })
 
@@ -136,7 +160,7 @@ export default defineEventHandler(async event => {
     }
 
     const id = await persistAnalysisResult({
-      userId: user.id,
+      userId,
       sourceType: input.sourceType,
       imageFilename: input.imageFilename,
       rawOcrText: input.rawOcrText,
@@ -145,9 +169,9 @@ export default defineEventHandler(async event => {
       cacheHit: false
     })
 
-    logCompletion(requestId, user.id, false, startedAt, result.ingredients.length)
+    logCompletion(requestId, userId, false, startedAt, result.ingredients.length)
     // 带上落库后的最新额度，避免客户端自己猜剩余次数
-    send('result', { id, result, quota: await getQuotaStatus(user.id) })
+    send('result', { id, result, quota: await getQuotaStatus(userId) })
     send('done', {})
   } catch (error) {
     const code = clientGone ? 'client_aborted' : resolveErrorCode(error)

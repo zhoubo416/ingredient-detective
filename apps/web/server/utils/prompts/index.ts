@@ -1,3 +1,4 @@
+import { analysisLanguages, parseAcceptLanguage } from '../analysis-locale'
 import {
   analysisZhSystemPrompt,
   buildAnalysisZhUserPrompt
@@ -53,10 +54,13 @@ const promptSets: Record<string, AnalysisPromptSet> = {
 }
 
 export function getPromptSet(lang: string): AnalysisPromptSet {
-  const primaryLang = lang.split('-')[0]!.split(',')[0]!.trim().toLowerCase()
-  const exact = promptSets[lang]
-  if (exact) return exact
-  const byPrimary = promptSets[primaryLang]
-  if (byPrimary) return byPrimary
-  return promptSets['zh-CN']!
+  const tag = parseAcceptLanguage(lang)
+  const existing = promptSets[tag]
+  if (existing) return existing
+
+  const instruction = `Write all user-facing descriptions, advice, warnings and food names in ${analysisLanguages[tag]}. Preserve the original ingredientName for matching labels. Keep JSON keys, type values and enum codes unchanged.`
+  return {
+    system: `${enPromptSet.system}\n${instruction}`,
+    buildUserPrompt: (...args) => `${enPromptSet.buildUserPrompt(...args)}\n${instruction}`
+  }
 }

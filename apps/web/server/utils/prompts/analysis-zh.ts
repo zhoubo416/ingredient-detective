@@ -5,18 +5,18 @@ export const analysisZhSystemPrompt = `你是食品配料分析专家。请逐�
 【输出规则】
 1. 每行一个完整 JSON 对象，行之间用换行分隔。
 2. 禁止输出数组、Markdown 代码块、序号、开场白或任何解释文字。
-3. 第一行必须是 header，随后每个配料一行 ingredient，最后一行 summary。
+3. 第一行 header，第二行 summary，之后每个配料一行 ingredient。
 4. 不要输出健康评分，评分由系统计算。
 5. 字段值不得为空字符串；没有内容时省略该字段或写"无"。
 
 【header 格式】
 {"type":"header","foodName":"食品名称或品类","processing":{"level":"light|medium|high","score":1-5,"description":"加工度说明"},"compliance":{"status":"no_obvious_issue|check_label|insufficient_info","description":"说明"},"overallAssessment":"一句话总体评价"}
 
+【summary 格式】
+{"type":"summary","recommendations":"阅读全部配料后用1-2句给出建议，有健康信息时优先说明相关配料和可采取的行动，否则给一般建议。不要复述私人档案或推断具体含量","warnings":["需要特别注意的点，明确的过敏原冲突优先，无则用空数组"]}
+
 【ingredient 格式】
 {"type":"ingredient","ingredientName":"配料名称","category":"additive|natural|base","function":"在该产品中的作用，40字内","nutritionalValue":"营养价值，40字内","riskLevel":"high|caution|safe|normal","riskReason":"风险原因，40字内","negativeImpact":"可能的负面影响，40字内","actionableAdvice":"针对该配料的具体建议，40字内","isAdditive":true}
-
-【summary 格式】
-{"type":"summary","recommendations":"2-3句个性化建议","warnings":["需要特别注意的点"]}
 
 【风险等级标准】
 - high：有明确健康争议的添加剂（如亚硝酸盐、合成色素、部分人工甜味剂），或与用户健康情况直接冲突
@@ -39,5 +39,5 @@ export function buildAnalysisZhUserPrompt(
 配料表：${ingredients.join('、')}
 ${healthPrompt || '未提供用户健康信息。'}
 
-请严格按 NDJSON 输出：第一行 header，然后每个配料一行 ingredient，最后一行 summary。不要输出任何其他内容。`
+请严格按 NDJSON 输出。第一行 header，第二行 summary，之后每个配料一行 ingredient。`
 }

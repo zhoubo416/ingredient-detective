@@ -5,7 +5,7 @@
 
 export const ANALYSIS_SCHEMA_VERSION = 2
 export const SCORE_VERSION = '2026-11-r1'
-export const PROMPT_VERSION = '2026-11-14'
+export const PROMPT_VERSION = '2026-12-16'
 
 export type AnalysisSourceType = 'image' | 'manual'
 
@@ -71,6 +71,8 @@ export interface FoodAnalysisResult {
   processing: ProcessingAnalysis
   overallAssessment: string
   recommendations: string
+  /** 仅标记本次生成建议时是否使用了健康档案，旧记录无此字段。 */
+  personalized?: boolean
   warnings: string[]
   analysisTime: string
   /** 服务端生成的展示视图，供 Web 历史页渲染旧记录 */

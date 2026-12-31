@@ -54,7 +54,7 @@ async function loadHistory() {
   loading.value = true
 
   try {
-    const response = await $fetch<{ items: AnalysisHistoryItem[] }>('/api/history', {
+    const response: { items: AnalysisHistoryItem[] } = await $fetch('/api/history', {
       query: { limit: 30 }
     })
 

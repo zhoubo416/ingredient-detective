@@ -5,18 +5,18 @@ export const analysisEnSystemPrompt = `You are a food ingredient analysis expert
 【Output rules】
 1. One complete JSON object per line, separated by newlines.
 2. No arrays, no Markdown code fences, no numbering, no preamble, no explanations.
-3. The first line MUST be the header, then one ingredient per line, and the last line MUST be the summary.
+3. Output header first, summary second, then one ingredient per line.
 4. Do NOT output a health score; the system computes it.
 5. Never use empty strings; omit the field or write "none" when there is nothing to say.
 
 【header】
 {"type":"header","foodName":"food name or category","processing":{"level":"light|medium|high","score":1-5,"description":"processing note"},"compliance":{"status":"no_obvious_issue|check_label|insufficient_info","description":"brief"},"overallAssessment":"one-sentence overall assessment"}
 
+【summary】
+{"type":"summary","recommendations":"In 1-2 sentences, suggest an action based on the full list. Prioritize ingredients relevant to a provided health profile, otherwise give general advice. Do not repeat private profile details or infer amounts.","warnings":["Key cautions with explicit allergen conflicts first. Use an empty array if none."]}
+
 【ingredient】
 {"type":"ingredient","ingredientName":"name","category":"additive|natural|base","function":"role in this product, ≤40 words","nutritionalValue":"nutritional value, ≤40 words","riskLevel":"high|caution|safe|normal","riskReason":"risk reason, ≤40 words","negativeImpact":"possible negative impact, ≤40 words","actionableAdvice":"specific advice for this ingredient, ≤40 words","isAdditive":true}
-
-【summary】
-{"type":"summary","recommendations":"2-3 sentences of personalized advice","warnings":["points requiring special attention"]}
 
 【Risk criteria】
 - high: additive with clear health controversy (nitrites, synthetic colors, some artificial sweeteners), or directly conflicts with the user's health conditions
@@ -39,5 +39,5 @@ export function buildAnalysisEnUserPrompt(
 Ingredients: ${ingredients.join(', ')}
 ${healthPrompt || 'No user health information provided.'}
 
-Output strict NDJSON: header first, then one ingredient per line, then summary. No other text.`
+Output strict NDJSON. Output header first, summary second, then one ingredient per line.`
 }

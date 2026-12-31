@@ -110,7 +110,7 @@ async function pgyerLatest(): Promise<AppLatestRelease | null> {
     `&appKey=${encodeURIComponent(appKey)}`
 
   try {
-    const response = await $fetch<{ code: number; message?: string; data?: Record<string, unknown> }>(url, {
+    const response: { code: number; message?: string; data?: Record<string, unknown> } = await $fetch(url, {
       timeout: 6000
     })
 
